@@ -1,7 +1,7 @@
 import { Analytics } from '@vercel/analytics/next';
 import { FACTS } from '../lib/facts';
 import { SITE_URL, PERSON_ID, PERSON_REF, WEBSITE_ID, SAME_AS } from '../lib/site';
-import { LANGUAGE_CHOICE_KEY } from '../lib/language';
+import { LANGUAGE_CHOICE_KEY, LANGUAGE_FLIP_KEY } from '../lib/language';
 import JsonLd from './JsonLd';
 
 // Structured data so search engines can attach name, photo, role and profiles
@@ -101,6 +101,16 @@ const NOT_FOUND_LANGUAGE = `if(/^\\/ar(\\/|$)/.test(location.pathname)){document
 // has to exist before then: this inline script is the only code that early.
 const VIEW_TRANSITION_GUARD = `(function(){var n=function(){};function q(e){var t=e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){if(p&&p.catch)p.catch(n)})}addEventListener('pagereveal',q);addEventListener('pageswap',q)})()`;
 
+// The language switch mirrors the page instead of fading it. The switch
+// leaves a flag for the document it opens (src/lib/language.js); this reads
+// and removes it at once, so a navigation that never becomes a view
+// transition (an older browser, reduced motion) cannot leave it behind for a
+// later one. When the browser does run a transition into this page,
+// `data-flip` on <html> swaps the fade for the flip in globals.css: the old
+// page turns away on its vertical axis and this one turns in, in its own
+// reading direction. Removed when the transition ends, however it ends.
+const LANGUAGE_FLIP = `(function(){var f;try{f=sessionStorage.getItem('${LANGUAGE_FLIP_KEY}');sessionStorage.removeItem('${LANGUAGE_FLIP_KEY}')}catch(e){}if(f!=='ar'&&f!=='en')return;addEventListener('pagereveal',function(e){var t=e.viewTransition,d=document.documentElement;if(!t)return;d.setAttribute('data-flip',f);var c=function(){d.removeAttribute('data-flip')};t.finished.then(c,c)},{once:true})})()`;
+
 // The parts of a page whose rendering globals.css defers while it loads
 // (`content-visibility: auto`; see "Rendering deferred" there, and keep the
 // two lists in step). This script decides when that stops, and it lives
@@ -131,9 +141,9 @@ const RENDER_ANCHORS = '.site-main > *, .m-page-top > *, #project-results > arti
 const RENDER_CONTROL = `(function(){var d=document.documentElement,r='data-rendered',done=0,y=0;function anchor(){var c=document.querySelectorAll('${RENDER_ANCHORS}'),best=null,bt=1/0;for(var i=0;i<c.length;i++){var b=c[i].getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight&&Math.abs(b.top)<bt){best=c[i];bt=Math.abs(b.top)}}return best}function keep(f){var a=scrollY>0?anchor():null,t=a&&a.getBoundingClientRect().top;f();if(a){var dy=a.getBoundingClientRect().top-t;if(dy>.5||dy<-.5)scrollBy({top:dy,behavior:'instant'})}y=scrollY}function all(){if(done)return;done=1;keep(function(){d.setAttribute(r,'')})}try{var n=performance.getEntriesByType('navigation')[0];if(location.hash||(n&&n.type!=='navigate')){done=1;d.setAttribute(r,'')}}catch(e){done=1;d.setAttribute(r,'')}var o={capture:true,passive:true};['keydown','wheel','touchstart','pointerdown'].forEach(function(t){addEventListener(t,all,o)});addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href*="#"]');if(a&&a.pathname===location.pathname)all()},true);addEventListener('hashchange',all);addEventListener('beforeprint',all);addEventListener('scroll',function(){if(!done&&Math.abs(scrollY-y)>innerHeight)all()},o);var idle=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:500})}:function(f){setTimeout(f,50)};function step(){if(done)return;var p=null;try{p=document.querySelector(':is(${DEFERRED_RENDER}):not([data-rendered])')}catch(e){}if(!p)return all();keep(function(){p.setAttribute(r,'')});idle(step)}addEventListener('load',function(){idle(step)})})()`;
 
 const INIT_SCRIPTS = {
-  en: `${JS_FLAG};${THEME_INIT};${HOME_LANGUAGE_REDIRECT};${VIEW_TRANSITION_GUARD};${RENDER_CONTROL}`,
-  ar: `${JS_FLAG};${THEME_INIT};${VIEW_TRANSITION_GUARD};${RENDER_CONTROL}`,
-  'not-found': `${JS_FLAG};${THEME_INIT};${NOT_FOUND_LANGUAGE};${VIEW_TRANSITION_GUARD};${RENDER_CONTROL}`,
+  en: `${JS_FLAG};${THEME_INIT};${HOME_LANGUAGE_REDIRECT};${VIEW_TRANSITION_GUARD};${LANGUAGE_FLIP};${RENDER_CONTROL}`,
+  ar: `${JS_FLAG};${THEME_INIT};${VIEW_TRANSITION_GUARD};${LANGUAGE_FLIP};${RENDER_CONTROL}`,
+  'not-found': `${JS_FLAG};${THEME_INIT};${NOT_FOUND_LANGUAGE};${VIEW_TRANSITION_GUARD};${LANGUAGE_FLIP};${RENDER_CONTROL}`,
 };
 
 /**

@@ -15,6 +15,10 @@ export const DEFAULT_LANGUAGE = 'en';
 // auto-detection, so it never proved anyone had chosen anything.
 export const LANGUAGE_CHOICE_KEY = 'lang-choice';
 
+// Set for the length of one navigation by the language switch; the document
+// it opens reads it before first paint.
+export const LANGUAGE_FLIP_KEY = 'lang-flip';
+
 // Accessible name of the language switch, in the language it switches TO and
 // starting with the word the button shows ('عربي' / 'EN'), so a reader of
 // either language recognises it and a voice user can say what they see
@@ -45,6 +49,14 @@ export const switchLanguage = (language) => {
     window.localStorage.setItem(LANGUAGE_CHOICE_KEY, language);
   } catch {
     // Storage blocked (private mode, cookies off): the navigation still happens.
+  }
+  try {
+    // Tells the page being opened that this navigation is a language switch,
+    // so its view transition is the mirror flip (see LANGUAGE_FLIP in
+    // RootDocument and `data-flip` in globals.css). Read once and removed.
+    window.sessionStorage.setItem(LANGUAGE_FLIP_KEY, language);
+  } catch {
+    // No session storage: the switch still happens, with the plain fade.
   }
   const { pathname, search, hash } = window.location;
   window.location.assign(`${twinPath(pathname, language)}${search}${hash}`);
