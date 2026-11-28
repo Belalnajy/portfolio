@@ -837,6 +837,48 @@
   }
 }
 
+/* The client wall (components/BrandLogos.jsx): tiles with a logo on each
+   side, turning over one at a time. With reduced motion the two sides swap
+   without the turn. */
+.logo-flip {
+  perspective: 700px;
+  aspect-ratio: 3 / 2;
+}
+.logo-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.4, 0.1, 0.2, 1);
+}
+.logo-flip-inner[data-flipped] {
+  transform: rotateX(180deg);
+}
+.logo-face {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.logo-face-back {
+  transform: rotateX(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-flip-inner,
+  .logo-flip-inner[data-flipped],
+  .logo-face-back {
+    transform: none;
+    transition: none;
+  }
+  .logo-face-back,
+  .logo-flip-inner[data-flipped] .logo-face-front {
+    visibility: hidden;
+  }
+  .logo-flip-inner[data-flipped] .logo-face-back {
+    visibility: visible;
+  }
+}
+
 /* A walk through a project's screens inside its cover's frame
    (components/FramePreview.jsx). Each screen fades in over the cover, top
    edge kept like the cover's; the marks say which one is showing. */

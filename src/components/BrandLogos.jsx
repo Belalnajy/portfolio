@@ -43,9 +43,15 @@ const logos = [
   ['waferlee.webp', 261, 80, 'white'],
 ];
 
-const half = Math.ceil(logos.length / 2);
-const row1 = logos.slice(0, half);
-const row2 = logos.slice(half);
+// The wall is twelve tiles (3 across on phones, 4 on tablets, 6 on desktop)
+// and each tile owns the logos whose index lands on it, so all of them come
+// round and no client shows on two tiles at once.
+const TILES = 12;
+const queues = Array.from({ length: TILES }, (_, tile) =>
+  logos.map((_, index) => index).filter((index) => index % TILES === tile),
+);
+// How often one tile somewhere on the wall turns over.
+const FLIP_EVERY_MS = 1300;
 
 // Logo file -> case-study slug, so the alt text is the client's real name
 // from the registry ("Itimad Tibbi", not "CME"). Files with no case study
@@ -85,55 +91,45 @@ const logoName = (file) =>
     .replace(/-/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
-const MarqueeRow = ({ items, direction }) => {
-  // The array runs twice so the loop is seamless. The second copy is only
-  // there for the eye: hidden from assistive tech, with empty alts, so each
-  // client is announced once and not under two names.
-  const duplicatedItems = [...items, ...items];
-  const animationClass = direction === 'left' ? 'animate-marquee-left' : 'animate-marquee-right';
-  
+/** One face of a tile: the white chip and the mark on it. */
+const Face = ({ index, side, shown }) => {
+  const [logo, width, height, flag] = logos[index];
   return (
-    <div className="marquee-container flex overflow-hidden w-full select-none py-3 max-md:py-1.5 relative" dir="ltr">
-      {/* Fading gradient masks for the edges */}
-      <div className="absolute top-0 left-0 w-20 md:w-40 h-full bg-gradient-to-r from-[rgb(var(--background))] to-transparent z-20 pointer-events-none"></div>
-      <div className="absolute top-0 right-0 w-20 md:w-40 h-full bg-gradient-to-l from-[rgb(var(--background))] to-transparent z-20 pointer-events-none"></div>
-
-      <div className={`flex w-max gap-3 md:gap-8 px-1.5 md:px-4 ${animationClass}`}>
-        {duplicatedItems.map(([logo, width, height, flag], index) => (
-          <div
-            key={index}
-            aria-hidden={index >= items.length ? 'true' : undefined}
-            className={`logo-tile ${flag ? `logo-${flag}` : ''} w-36 md:w-64 h-24 md:h-36 flex-shrink-0 relative group glass-card p-4 md:p-7 rounded-2xl max-md:rounded-[1.125rem] flex justify-center items-center transition-[background-color,opacity] duration-300`}>
-            <img
-              src={`/logos/${logo}`}
-              alt={index >= items.length ? '' : logoName(logo)}
-              width={width}
-              height={height}
-              // w-auto/h-auto: the width/height attributes only describe the
-              // file; the CSS box decides the drawn size. In dark mode the
-              // tile itself is the plate (.logo-tile in globals.css).
-              className="logo-mark w-auto h-auto max-w-full max-h-full object-contain group-hover:scale-110"
-              loading="lazy"
-            />
-          </div>
-        ))}
-      </div>
+    <div
+      // The face turned away is only there for the next flip: not announced.
+      aria-hidden={shown ? undefined : 'true'}
+      className={`logo-tile logo-face logo-face-${side} ${flag ? `logo-${flag}` : ''} group glass-card p-4 md:p-6 rounded-2xl max-md:rounded-[1.125rem] flex justify-center items-center transition-[background-color,opacity] duration-300`}>
+      <img
+        src={`/logos/${logo}`}
+        alt={shown ? logoName(logo) : ''}
+        width={width}
+        height={height}
+        // w-auto/h-auto: the width/height attributes only describe the
+        // file; the CSS box decides the drawn size. In dark mode the
+        // tile itself is the plate (.logo-tile in globals.css).
+        className="logo-mark w-auto h-auto max-w-full max-h-full object-contain group-hover:scale-110"
+        loading="lazy"
+      />
     </div>
   );
 };
 
+// What the server renders and the wall starts from: every tile showing its
+// first logo, with its second waiting on the back.
+const INITIAL_TILES = queues.map((queue) => ({ faces: [queue[0], queue[1 % queue.length]], flipped: false, at: 1 }));
+
 const BrandLogos = () => {
   const { t } = useTranslation();
 
-  // The two rows loop forever. Nobody sees them while the section is off
-  // screen, so they are paused there instead of being animated (and keeping
-  // the compositor awake) for the whole visit. A paused row resumes from
-  // where it stopped, so the pause itself is never visible.
+  // The wall keeps turning for as long as it is on the page. Nobody sees it
+  // while the section is off screen, so it rests there instead of flipping
+  // (and re-rendering) for the whole visit.
   const sectionRef = useRef(null);
   const [offscreen, setOffscreen] = useState(false);
-  // Moving content that lasts more than five seconds needs a way to stop it
-  // (WCAG 2.2.2): hover pauses it for a mouse, this button for everyone else.
+  // Content that keeps changing on its own needs a way to stop it
+  // (WCAG 2.2.2): this button, for everyone.
   const [paused, setPaused] = useState(false);
+  const [tiles, setTiles] = useState(INITIAL_TILES);
   useEffect(() => {
     const section = sectionRef.current;
     if (!section || typeof IntersectionObserver === 'undefined') return undefined;
@@ -145,68 +141,55 @@ const BrandLogos = () => {
     return () => observer.disconnect();
   }, []);
 
+  // One tile at a time, never the same one twice running: its hidden face
+  // takes the tile's next logo, then the tile turns over to show it.
+  const lastFlipped = useRef(-1);
+  useEffect(() => {
+    if (paused || offscreen) return undefined;
+    const timer = setInterval(() => {
+      let pick = Math.floor(Math.random() * (TILES - 1));
+      if (pick >= lastFlipped.current && lastFlipped.current >= 0) pick += 1;
+      lastFlipped.current = pick;
+      setTiles((current) =>
+        current.map((tile, index) => {
+          if (index !== pick) return tile;
+          const queue = queues[index];
+          const hidden = tile.flipped ? 0 : 1;
+          const faces = [...tile.faces];
+          faces[hidden] = queue[tile.at % queue.length];
+          return { faces, flipped: !tile.flipped, at: tile.at + 1 };
+        }),
+      );
+    }, FLIP_EVERY_MS);
+    return () => clearInterval(timer);
+  }, [paused, offscreen]);
+
   return (
     <section
       ref={sectionRef}
-      data-offscreen={offscreen || undefined}
-      data-paused={paused || undefined}
       className="m-section relative overflow-hidden"
       id="brands">
-      {/* Injecting CSS Keyframes directly for the Marquee */}
-      <style>
-        {`
-          @keyframes marquee-left {
-            from { transform: translateX(0); }
-            to { transform: translateX(-50%); }
-          }
-          @keyframes marquee-right {
-            from { transform: translateX(-50%); }
-            to { transform: translateX(0); }
-          }
-          .animate-marquee-left {
-            animation: marquee-left 40s linear infinite;
-          }
-          .animate-marquee-right {
-            animation: marquee-right 40s linear infinite;
-          }
-          .marquee-container:hover .animate-marquee-left,
-          .marquee-container:hover .animate-marquee-right,
-          [data-offscreen] .animate-marquee-left,
-          [data-offscreen] .animate-marquee-right,
-          [data-paused] .animate-marquee-left,
-          [data-paused] .animate-marquee-right {
-            animation-play-state: paused;
-          }
-          @media (prefers-reduced-motion: reduce) {
-            .animate-marquee-left,
-            .animate-marquee-right {
-              animation: none;
-            }
-          }
-        `}
-      </style>
-
-      {/* The heading shares the page column; the marquee below runs wider. */}
       <div className="shell relative z-10">
         <SectionHeading
           eyebrow={t('mHome.eyebrow.brands')}
           title={t('brands.title')}
           subtitle={t('brands.subtitle')}
         />
-      </div>
 
-      <div className="bleed container mx-auto px-0 md:px-4 relative z-10 w-full max-w-[100vw]">
+        {/* The wall. Left-to-right in both languages: it is a set of marks,
+            not a sentence, and the order carries no meaning. */}
+        <ul className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 md:gap-4" dir="ltr">
+          {tiles.map((tile, index) => (
+            <li key={index} className="logo-flip">
+              <div className="logo-flip-inner" data-flipped={tile.flipped ? '' : undefined}>
+                <Face index={tile.faces[0]} side="front" shown={!tile.flipped} />
+                <Face index={tile.faces[1]} side="back" shown={tile.flipped} />
+              </div>
+            </li>
+          ))}
+        </ul>
 
-        {/* The Marquee Display */}
-        <div className="flex flex-col gap-4 max-md:gap-1.5 w-full">
-          <MarqueeRow items={row1} direction="left" />
-          <MarqueeRow items={row2} direction="right" />
-        </div>
-
-        {/* Hidden when the rows do not move anyway (reduced motion). A
-            Tailwind variant, so it sits in the same layer as `flex` and is
-            ordered after it, instead of racing it from the inline <style>. */}
-        <div className="mt-6 max-md:mt-4 flex motion-reduce:hidden justify-center px-4">
+        <div className="mt-6 max-md:mt-4 flex justify-center">
           <button
             type="button"
             onClick={() => setPaused((was) => !was)}

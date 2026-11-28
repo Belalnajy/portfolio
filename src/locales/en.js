@@ -1404,8 +1404,8 @@ const en = {
         review_prev: 'Previous review',
         review_next: 'Next review',
         review_n: 'Review {{n}} of {{count}}',
-        logos_pause: 'Pause the logo scroll',
-        logos_play: 'Play the logo scroll'
+        logos_pause: 'Pause the logo wall',
+        logos_play: 'Play the logo wall'
       },
       // Home page sections on phones: section eyebrows and the few labels
       // the mobile layouts add.
