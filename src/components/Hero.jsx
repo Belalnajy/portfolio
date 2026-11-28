@@ -1,7 +1,7 @@
 'use client';
 import { FaGithub, FaLinkedin, FaArrowDown, FaStar, FaCheckCircle, FaMapMarkerAlt, FaRegClock } from 'react-icons/fa';
 import MagneticButton from './MagneticButton';
-import { useTranslation } from 'react-i18next';
+import { useTranslation, Trans } from 'react-i18next';
 import { useCtaVariant } from '../lib/use-cta-variant';
 import { FACTS } from '../lib/facts';
 import BlockNumber from './BlockNumber';
@@ -77,7 +77,14 @@ const Hero = () => {
             {/* The offer is the page's heading. On phones .type-display (the
                 mobile display size) takes over from text-display-lg. */}
             <h1 className="font-display text-display-lg type-display font-bold text-[rgb(var(--foreground))] mb-6 max-md:mb-5 max-w-3xl">
-              {t('hero.headline')}
+              {/* The sentence acts itself out, once, in CSS (.hero-zero and
+                  .hero-stuck in globals.css): "from zero" starts as an empty
+                  outline and fills in; "got stuck" starts knocked out of line
+                  and is set straight. The words are ordinary text throughout. */}
+              <Trans
+                i18nKey="hero.headline"
+                components={{ 1: <span className="hero-zero" />, 3: <span className="hero-stuck" /> }}
+              />
             </h1>
 
             {/* Role line. The proof (projects, clients) is the stat card in

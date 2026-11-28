@@ -777,6 +777,128 @@
   opacity: 1;
 }
 
+/* The hero headline acts out its own sentence (components/Hero.jsx).
+   Without animation (reduced motion, print) both phrases are simply the
+   finished state: "from zero" in copper, "got stuck" straight. */
+.hero-zero {
+  color: rgb(var(--accent-vivid));
+  white-space: nowrap;
+  text-decoration: underline dashed transparent 2px;
+  text-underline-offset: 0.16em;
+}
+.hero-stuck {
+  display: inline-block;
+  transform-origin: 0% 100%;
+}
+[dir='rtl'] .hero-stuck {
+  transform-origin: 100% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    /* The words as a faint placeholder on a dashed rule, then the fill runs
+       through them from the start of the phrase, like a build coming up. */
+    .hero-zero {
+      color: transparent;
+      background-image: linear-gradient(rgb(var(--accent-vivid)), rgb(var(--accent-vivid))),
+        linear-gradient(rgb(var(--foreground) / 0.22), rgb(var(--foreground) / 0.22));
+      background-repeat: no-repeat;
+      background-position: 0 0;
+      background-size: 100% 100%, 100% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: heroZero 2.4s cubic-bezier(0.6, 0, 0.2, 1) 0.5s both;
+    }
+    [dir='rtl'] .hero-zero {
+      background-position: 100% 0;
+    }
+  }
+  .hero-stuck {
+    animation: heroStuck 3s cubic-bezier(0.3, 0, 0.2, 1) 0.5s both;
+  }
+}
+@keyframes heroZero {
+  0%,
+  25% {
+    background-size: 0% 100%, 100% 100%;
+    text-decoration-color: rgb(var(--accent-vivid) / 0.7);
+  }
+  80% {
+    background-size: 100% 100%, 100% 100%;
+    text-decoration-color: rgb(var(--accent-vivid) / 0.7);
+  }
+  100% {
+    background-size: 100% 100%, 100% 100%;
+    text-decoration-color: transparent;
+  }
+}
+/* Knocked out of line and dimmed, a couple of failed nudges, then set
+   straight with a small overshoot. */
+@keyframes heroStuck {
+  0%,
+  52% {
+    transform: rotate(-5deg) translateY(0.1em);
+    opacity: 0.5;
+  }
+  58% {
+    transform: rotate(-3.5deg) translateY(0.07em);
+    opacity: 0.5;
+  }
+  64% {
+    transform: rotate(-5deg) translateY(0.1em);
+    opacity: 0.5;
+  }
+  70% {
+    transform: rotate(-3deg) translateY(0.06em);
+    opacity: 0.6;
+  }
+  76% {
+    transform: rotate(-5deg) translateY(0.1em);
+    opacity: 0.6;
+  }
+  90% {
+    transform: rotate(1.2deg) translateY(-0.02em);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+[dir='rtl'] .hero-stuck {
+  animation-name: heroStuckRtl;
+}
+@keyframes heroStuckRtl {
+  0%,
+  52% {
+    transform: rotate(5deg) translateY(0.1em);
+    opacity: 0.5;
+  }
+  58% {
+    transform: rotate(3.5deg) translateY(0.07em);
+    opacity: 0.5;
+  }
+  64% {
+    transform: rotate(5deg) translateY(0.1em);
+    opacity: 0.5;
+  }
+  70% {
+    transform: rotate(3deg) translateY(0.06em);
+    opacity: 0.6;
+  }
+  76% {
+    transform: rotate(5deg) translateY(0.1em);
+    opacity: 0.6;
+  }
+  90% {
+    transform: rotate(-1.2deg) translateY(-0.02em);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
 /* The 404 (components/NotFound.jsx): the same modules, fallen out of place.
    Each one's offset and tilt come from its index, so the mess is the same on
    every visit. `data-rebuilt` on the button puts them back, one after another. */

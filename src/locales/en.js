@@ -7,7 +7,7 @@ const en = {
         available: 'Open to freelance projects',
         greeting_start: 'Hi, I\'m ',
         name: 'Belal Nagy',
-        headline: 'I build web platforms from zero, and fix the ones that got stuck.',
+        headline: 'I build web platforms <1>from zero</1>, and fix the ones that <3>got stuck</3>.',
         view_projects: 'View Projects',
         freelance_title: 'Verified freelancer',
         freelance_rating: '100% positive client reviews',
