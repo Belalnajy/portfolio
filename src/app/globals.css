@@ -837,6 +837,122 @@
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Blueprint mode (components/Blueprint.jsx, src/lib/useBlueprint.js)
+   <html data-blueprint> shows the page's construction: the column guides the
+   content hangs on, a dashed frame and a name on every section, and a hair
+   line around each piece inside it. Nothing moves and nothing is hidden;
+   only outlines, which take no space, are added.
+   --------------------------------------------------------------------------- */
+[data-blueprint] .site-main > section,
+[data-blueprint] .site-main + footer {
+  outline: 1px dashed rgb(var(--accent-vivid) / 0.75);
+  outline-offset: -1px;
+}
+[data-blueprint] .site-main > section[id]::before {
+  content: attr(id);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 30;
+  padding: 2px 8px;
+  font: 600 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(var(--accent-contrast));
+  background: rgb(var(--accent-vivid));
+  pointer-events: none;
+}
+[data-blueprint] .site-main :is(h1, h2, h3, p, a, button, img, li, article, aside, form, input, textarea) {
+  outline: 1px solid rgb(var(--accent-vivid) / 0.28);
+  outline-offset: 0;
+}
+[data-blueprint] .site-main :is(.glass-card, .m-card) {
+  outline: 1px solid rgb(var(--foreground) / 0.35);
+}
+/* The twelve columns (four on phones) behind every section. */
+.bp-columns {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+}
+.bp-columns .shell {
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+.bp-columns span {
+  background: rgb(var(--accent-vivid) / 0.06);
+  border-inline: 1px solid rgb(var(--accent-vivid) / 0.22);
+}
+.bp-columns span:nth-child(n + 5) {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .bp-columns .shell {
+    grid-template-columns: repeat(12, 1fr);
+    gap: 2rem;
+  }
+  .bp-columns span:nth-child(n + 5) {
+    display: block;
+  }
+}
+/* The readout: viewport, breakpoint, and the size of what is under the
+   pointer. Above the page, below the header on phones. */
+.bp-readout {
+  position: fixed;
+  z-index: 9998;
+  inset-block-start: calc(var(--header-h, 56px) + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.3rem 0.35rem 0.3rem 0.85rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  font: 600 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgb(var(--foreground));
+  background: rgb(var(--surface-raised));
+  border: 1px dashed rgb(var(--accent-vivid));
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.6);
+}
+.bp-readout-title {
+  color: rgb(var(--accent));
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.bp-readout-target {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: rgb(var(--muted-foreground));
+}
+.bp-readout-exit {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  color: rgb(var(--foreground));
+  background: rgb(var(--foreground) / 0.08);
+}
+@media (max-width: 47.99rem) {
+  .bp-readout-title {
+    display: none;
+  }
+}
+@media print {
+  .bp-columns,
+  .bp-readout {
+    display: none;
+  }
+}
+
 /* The hero headline acts out its own sentence (components/Hero.jsx).
    Without animation (reduced motion, print) both phrases are simply the
    finished state: "from zero" in copper, "got stuck" straight. */

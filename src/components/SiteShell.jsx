@@ -26,6 +26,8 @@ const ScrollProgress = dynamic(() => import('./ScrollProgress'), { ssr: false })
 // Decoration that reacts to the pointer or to the phone's tilt: never part
 // of the first download.
 const PointerLight = dynamic(() => import('./PointerLight'), { ssr: false });
+// The page's construction lines, for whoever switches them on in the footer.
+const Blueprint = dynamic(() => import('./Blueprint'), { ssr: false });
 
 /**
  * Everything a page needs from the shell: toasts and the CV download, without
@@ -168,6 +170,7 @@ const ShellContent = ({ children }) => {
           </aside>
           <DarkModeToggle />
           <CommandPalette />
+          <Blueprint />
         </div>
       </SiteContext.Provider>
     </MotionProvider>

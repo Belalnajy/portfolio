@@ -1102,6 +1102,12 @@ const en = {
         back_to_top: 'Back to Top',
         connect: 'Connect',
       },
+      blueprint: {
+        title: 'Blueprint',
+        turn_on: 'See how this page is built',
+        turn_off: 'Hide the blueprint',
+        exit: 'Close blueprint mode',
+      },
       notifications: {
         cv_success: 'CV downloaded successfully!',
         cv_error: 'Failed to download CV. Please try again.'

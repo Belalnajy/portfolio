@@ -11,12 +11,14 @@ import {
   FaArrowUp,
   FaChevronRight,
   FaChevronLeft,
+  FaDraftingCompass,
 } from 'react-icons/fa';
 import PlatformLinks from './PlatformLinks';
 import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import { homeAnchor } from '../lib/home-anchor';
 import { TEACHING_PUBLIC } from '../lib/teaching';
+import { useBlueprint } from '../lib/useBlueprint';
 
 // Column headings. Phones: the eyebrow style (12px, semibold, uppercase,
 // tracked, accent), no underline bar. From md: as before.
@@ -26,6 +28,7 @@ const FOOTER_HEADING =
 const Footer = () => {
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
+  const blueprint = useBlueprint();
 
   // Anchors live on the home page; routes are their own pages. `home` keeps
   // every link inside the language being read.
@@ -218,6 +221,20 @@ const Footer = () => {
               </m.a>
             </div>
           </Reveal>
+        </div>
+
+        {/* Blueprint mode: the page with its grid, outlines and sizes
+            showing (components/Blueprint.jsx). A look behind the page for
+            the curious, so it lives down here and not in the navigation. */}
+        <div className="pb-8 md:pb-10 flex justify-start md:justify-center">
+          <button
+            type="button"
+            onClick={blueprint.toggle}
+            aria-pressed={blueprint.on}
+            className="press inline-flex items-center gap-2.5 min-h-[44px] px-4 rounded-full border border-dashed border-[rgb(var(--accent))]/60 text-sm font-semibold text-[rgb(var(--foreground))] hover:border-[rgb(var(--accent))] hover:text-[rgb(var(--primary))] transition-colors">
+            <FaDraftingCompass aria-hidden="true" className="text-[rgb(var(--primary))]" />
+            {t(blueprint.on ? 'blueprint.turn_off' : 'blueprint.turn_on')}
+          </button>
         </div>
 
         {/* Platform Links Section (from md; phones have it in the contact
