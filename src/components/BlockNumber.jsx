@@ -3,6 +3,9 @@ import { GLYPHS, GLYPH_MODULES, UNIT, MODULE, RADIUS, cellsOf } from '../lib/blo
 const GLYPH_CELLS = Object.fromEntries(Object.entries(GLYPHS).map(([char, pattern]) => [char, cellsOf(pattern)]));
 const ROWS = 5;
 const widthOf = (char) => GLYPHS[char][0].length;
+// Space between characters, in columns: a little under one module, so a
+// figure reads as one number instead of separate digits.
+const LETTER_GAP = 0.7;
 
 /**
  * A number drawn with the brand mark's modules: "31+", "5.0", "04".
@@ -29,7 +32,7 @@ const BlockNumber = ({ value, height = 24, assemble, className = '' }) => {
     const cells = GLYPH_CELLS[char];
     const sign = char === '+' || char === '.';
     const start = column;
-    column += widthOf(char) + 1;
+    column += widthOf(char) + LETTER_GAP;
     // Signs draw only their own modules; numerals always draw thirteen.
     const count = sign ? cells.length : GLYPH_MODULES;
     return (
@@ -50,7 +53,7 @@ const BlockNumber = ({ value, height = 24, assemble, className = '' }) => {
       </g>
     );
   });
-  const columns = Math.max(column - 1, 1);
+  const columns = Math.max(column - LETTER_GAP, 1);
 
   return (
     <svg

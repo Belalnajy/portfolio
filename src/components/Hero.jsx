@@ -4,6 +4,7 @@ import MagneticButton from './MagneticButton';
 import { useTranslation } from 'react-i18next';
 import { useCtaVariant } from '../lib/use-cta-variant';
 import { FACTS } from '../lib/facts';
+import BlockNumber from './BlockNumber';
 
 /**
  * Type-first hero with a freelance proof panel. The H1 is the offer, not the
@@ -184,9 +185,12 @@ const Hero = () => {
                   { value: FACTS.clients, plus: true, label: t('stats.clients') },
                 ].map(({ value, plus, label }) => (
                   <div key={label} className="px-3 first:ps-0 last:pe-0">
-                    <p className="w-fit font-display text-2xl font-bold leading-none text-[rgb(var(--foreground))]" dir="ltr">
-                      {value}
-                      {plus && <span className="text-[rgb(var(--accent-vivid))]">+</span>}
+                    {/* The figure is built from the brand mark's blocks; the
+                        same figure stays in the page as text for readers
+                        and search engines. */}
+                    <p className="w-fit" dir="ltr">
+                      <span className="sr-only">{value}{plus && '+'}</span>
+                      <BlockNumber value={`${value}${plus ? '+' : ''}`} height={21} assemble="mount" />
                     </p>
                     <p className="text-xs text-[rgb(var(--muted-foreground))] mt-1.5 leading-snug">{label}</p>
                   </div>
@@ -225,14 +229,16 @@ const Hero = () => {
               {/* Mini stats */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-[rgb(var(--muted))]/30 border border-[rgb(var(--border))]/60 p-3">
-                  <p className="font-display text-2xl font-bold text-[rgb(var(--foreground))]" dir="ltr">
-                    {FACTS.projects}<span className="text-[rgb(var(--accent-vivid))]">+</span>
+                  <p className="w-fit py-1" dir="ltr">
+                    <span className="sr-only">{FACTS.projects}+</span>
+                    <BlockNumber value={`${FACTS.projects}+`} height={24} assemble="mount" />
                   </p>
                   <p className="text-xs text-[rgb(var(--muted-foreground))] mt-0.5">{t('stats.projects')}</p>
                 </div>
                 <div className="rounded-xl bg-[rgb(var(--muted))]/30 border border-[rgb(var(--border))]/60 p-3">
-                  <p className="font-display text-2xl font-bold text-[rgb(var(--foreground))]" dir="ltr">
-                    {FACTS.clients}<span className="text-[rgb(var(--accent-vivid))]">+</span>
+                  <p className="w-fit py-1" dir="ltr">
+                    <span className="sr-only">{FACTS.clients}+</span>
+                    <BlockNumber value={`${FACTS.clients}+`} height={24} assemble="mount" />
                   </p>
                   <p className="text-xs text-[rgb(var(--muted-foreground))] mt-0.5">{t('stats.clients')}</p>
                 </div>
