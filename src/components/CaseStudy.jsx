@@ -298,11 +298,21 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
           {/* The hero animates with CSS from the first paint (see Reveal).
               The title, summary and cover move without fading: one of them
               is the page's largest paint and must not start transparent. */}
-          <Reveal as="span" immediate y={12} duration={0.5}
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase bg-[rgb(var(--muted))]/40 text-[rgb(var(--muted-foreground))] border border-[rgb(var(--border))] mb-5 max-md:mb-4 max-md:text-[rgb(var(--foreground))] max-md:bg-[rgb(var(--accent))]/10 max-md:border-[rgb(var(--accent))]/30"
+          <Reveal immediate y={12} duration={0.5}
+            className="flex flex-wrap items-center justify-center max-md:justify-start gap-2 mb-5 max-md:mb-4"
           >
-            <FaLayerGroup className="text-[10px] max-md:text-[rgb(var(--accent))]" />
-            {t('case_studies.label')}
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase bg-[rgb(var(--muted))]/40 text-[rgb(var(--muted-foreground))] border border-[rgb(var(--border))] max-md:text-[rgb(var(--foreground))] max-md:bg-[rgb(var(--accent))]/10 max-md:border-[rgb(var(--accent))]/30">
+              <FaLayerGroup className="text-[10px] max-md:text-[rgb(var(--accent))]" />
+              {t('case_studies.label')}
+            </span>
+            {/* What kind of project this is, in the words a client searches
+                with ("Gym coach website"). A chip of its own, so a long one
+                wraps to the next line instead of breaking the label. */}
+            {copy.seo?.tag && (
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap text-[rgb(var(--muted-foreground))] border border-[rgb(var(--border))]">
+                {copy.seo.tag}
+              </span>
+            )}
           </Reveal>
 
           {/* Not client work: said up front, under the eyebrow. */}

@@ -1,7 +1,7 @@
 import RootDocument from '../../components/RootDocument';
 import { FONT_VARIABLES } from '../../lib/fonts-ar';
 import JsonLd from '../../components/JsonLd';
-import { SITE_URL, PERSON_ID, SAME_AS } from '../../lib/site';
+import { SITE_URL, PERSON_ID, PERSON_IMAGE, SAME_AS } from '../../lib/site';
 import { FACTS } from '../../lib/facts';
 import { pageMetadata, SITE_METADATA, SITE_VIEWPORT } from '../../lib/metadata';
 import '../globals.css';
@@ -57,7 +57,7 @@ const ARABIC_PERSON_JSON_LD = {
   name: 'بلال ناجي',
   alternateName: ['بلال ناجى', 'Belal Nagy', 'Belal Najy'],
   url: `${SITE_URL}/ar`,
-  image: `${SITE_URL}/portrait.webp`,
+  image: PERSON_IMAGE,
   jobTitle: 'مهندس برمجيات ومطور ويب متكامل (Full-Stack)',
   description:
     `بلال ناجي مطور ويب متكامل من الإسكندرية، مصر. يعمل حالياً مهندس برمجيات في شركة ezSec Inc الكندية عن بُعد، وشارك في تأسيس منصة Indstrz. نفّذ ${FACTS.projects} مشروعاً لـ ${FACTS.clients} عميلاً في مصر والخليج بتقنيات Next.js، Laravel، NestJS، Node.js، Django، PostgreSQL، مع دعم العربية والـ RTL في كل مشروع، وتقييمات إيجابية 100% على منصة العمل الحر خمسات.`,

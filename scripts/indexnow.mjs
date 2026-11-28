@@ -6,10 +6,15 @@
  * submitted in Search Console.
  *
  * Reads the live sitemap, so run it after a deploy, never before:
- *   node scripts/indexnow.mjs            # URLs whose lastmod is in the last 7 days
+ *   npm run indexnow                     # URLs whose lastmod is in the last 7 days
+ *   npm run indexnow:all                 # every sitemap URL
+ *   npm run indexnow -- --dry-run        # print the exact payload, send nothing
+ *   npm run indexnow:all -- --dry-run    # the same, for every URL
  *   node scripts/indexnow.mjs --days 30  # widen the window
- *   node scripts/indexnow.mjs --all      # every URL (first submission only)
- *   node scripts/indexnow.mjs --dry-run  # list what would be sent
+ *
+ * The deploy workflow (.github/workflows/indexnow.yml) runs the plain
+ * 7-day form after every production deploy; `npm run indexnow:all` is the
+ * manual "resubmit everything" for a change that touched many pages at once.
  *
  * The key is public by design: the engines verify ownership by fetching
  * https://www.belalnagy.com/<key>.txt and comparing its contents.
@@ -29,7 +34,12 @@ if (!keyRes.ok || (await keyRes.text()).trim() !== KEY) {
   process.exit(1);
 }
 
-const xml = await (await fetch(`${SITE}/sitemap.xml`)).text();
+const sitemapRes = await fetch(`${SITE}/sitemap.xml`);
+if (!sitemapRes.ok) {
+  console.error(`Could not read ${SITE}/sitemap.xml: ${sitemapRes.status} ${sitemapRes.statusText}`);
+  process.exit(1);
+}
+const xml = await sitemapRes.text();
 const cutoff = Date.now() - days * 86_400_000;
 const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)]
   .map(([, block]) => ({
@@ -44,19 +54,25 @@ if (!urls.length) {
   process.exit(0);
 }
 
+const payload = {
+  host: new URL(SITE).host,
+  key: KEY,
+  keyLocation: `${SITE}/${KEY}.txt`,
+  urlList: urls,
+};
+
 console.log(`${urls.length} URL(s)${all ? '' : ` changed in the last ${days} days`}:`);
+if (dryRun) {
+  console.log('Dry run, nothing sent. POST https://api.indexnow.org/indexnow');
+  console.log(JSON.stringify(payload, null, 2));
+  process.exit(0);
+}
 for (const url of urls) console.log(`  ${url}`);
-if (dryRun) process.exit(0);
 
 const res = await fetch('https://api.indexnow.org/indexnow', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json; charset=utf-8' },
-  body: JSON.stringify({
-    host: new URL(SITE).host,
-    key: KEY,
-    keyLocation: `${SITE}/${KEY}.txt`,
-    urlList: urls,
-  }),
+  body: JSON.stringify(payload),
 });
 
 // 200 = accepted, 202 = accepted, key validation pending.

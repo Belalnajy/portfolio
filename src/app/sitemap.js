@@ -8,17 +8,22 @@ const entry = (path, lastModified, priority, alternates) => ({
   lastModified: new Date(lastModified),
   changeFrequency: 'monthly',
   priority,
+  // en, ar and x-default (the English page), the same set as the pages'
+  // own <link rel="alternate" hreflang> tags (src/lib/metadata.js).
   alternates: {
     languages: Object.fromEntries(
-      Object.entries(alternates).map(([lang, p]) => [lang, `${SITE_URL}${p}`]),
+      Object.entries({ ...alternates, 'x-default': alternates.en }).map(([lang, p]) => [lang, `${SITE_URL}${p}`]),
     ),
   },
 });
 
+// `updated` is the page's own last change; pages without one change with
+// the home page (HOME_UPDATED). Case studies and articles carry their own
+// dates in their registries, below.
 const STATIC_PAGES = [
   { path: '/work', priority: 0.9 },
   { path: '/services', priority: 0.9 },
-  { path: '/rescue', priority: 0.8 },
+  { path: '/rescue', priority: 0.8, updated: '2026-11-28' },
   { path: '/cv', priority: 0.8 },
   { path: '/testimonials', priority: 0.7 },
   { path: '/blog', priority: 0.7 },
@@ -32,11 +37,11 @@ export default function sitemap() {
   const home = { en: '/', ar: '/ar' };
   const entries = [entry('/', HOME_UPDATED, 1, home), entry('/ar', HOME_UPDATED, 1, home)];
 
-  for (const { path, priority } of STATIC_PAGES) {
+  for (const { path, priority, updated = HOME_UPDATED } of STATIC_PAGES) {
     const paths = { en: path, ar: `/ar${path}` };
     entries.push(
-      entry(paths.en, HOME_UPDATED, priority, paths),
-      entry(paths.ar, HOME_UPDATED, priority, paths),
+      entry(paths.en, updated, priority, paths),
+      entry(paths.ar, updated, priority, paths),
     );
   }
 

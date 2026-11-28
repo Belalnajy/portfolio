@@ -15,6 +15,8 @@ import SiteShell from '../SiteShell';
 import Contact from '../Contact';
 import { whatsappUrl } from '../WhatsAppButton';
 import { asArray } from '../../lib/as-array';
+import { FaqItem } from '../HomeFaq';
+import { RESCUE_FAQ } from '../../content/rescue-faq';
 
 
 /**
@@ -146,6 +148,19 @@ const RescueContent = () => {
           </Link>
         </div>
       </Reveal>
+
+      {/* FAQ in the owner's own words. The rescue layouts publish the same
+          list as FAQPage structured data (src/content/rescue-faq.js). */}
+      <section id="faq" aria-labelledby="rescue-faq-title" className="mb-14 max-md:mb-12">
+        <h2 id="rescue-faq-title" className="font-display text-2xl sm:text-3xl font-bold text-[rgb(var(--foreground))] mb-8 type-h2 max-md:mb-5">
+          {t('rescue_page.faq_title')}
+        </h2>
+        <div className="space-y-3 max-md:space-y-2.5">
+          {RESCUE_FAQ[isArabic ? 'ar' : 'en'].map(({ question, answer }) => (
+            <FaqItem key={question} question={question} answer={answer} />
+          ))}
+        </div>
+      </section>
 
       {/* CTA */}
       <Reveal as="section" y={24}

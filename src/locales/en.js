@@ -1080,6 +1080,7 @@ const en = {
           'Medicta: a live React Native app on Google Play with real users, real bugs and no access to the original developers. Taken over, stabilized, redesigned and shipped back without a day of downtime.',
         proof_medicta_cta: 'Read the Medicta case study',
         proof_article_cta: 'My full takeover playbook (article)',
+        faq_title: 'What owners of stuck projects ask me',
         cta_title: 'Tell me where it hurts',
         cta_body:
           'Send a short description of the project and its current state. I will reply with what an audit covers, what it costs, and how fast I can start, with no obligation.',

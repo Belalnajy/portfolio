@@ -2,6 +2,11 @@ const content = {
   "en": {
     "title": "OX GYM, a Complete Gym Package: Website, Management System and Members App",
     "summary": "A full digital package for a gym in Alexandria: a bilingual marketing website that books free trials, a management system for the front desk, owner and coaches, and an installable members app with a digital card, workouts, progress and push notifications. All three share one live database, and the package is ready to be rolled out for any gym.",
+    "seo": {
+      "title": "Gym Management System and Website — OX GYM",
+      "description": "Software for a gym in Alexandria: a bilingual website that books free trials, a front-desk system for subscriptions, renewals and barcode check-in, and an installable members app with a digital card and workouts. One live database for all three.",
+      "tag": "Gym management system"
+    },
     "facts": {
       "role": "Product design and full-stack development",
       "scope": "Website, gym management system, members PWA, hosting, SEO",
@@ -51,6 +56,11 @@ const content = {
   "ar": {
     "title": "OX GYM، باقة متكاملة للنادي الرياضي: موقع ونظام إدارة وتطبيق للأعضاء",
     "summary": "باقة رقمية كاملة لجيم في الإسكندرية: موقع تعريفي بالعربي والإنجليزي بيحجز حصص تجريبية، وسيستم إدارة للريسبشن وصاحب الجيم والكباتن، وتطبيق للأعضاء بيتثبت على الموبايل فيه كارت العضوية والتمرين والتقدم والإشعارات. التلاتة شغالين على قاعدة بيانات واحدة لايف، والباقة جاهزة تتعمل لأي جيم.",
+    "seo": {
+      "title": "سيستم إدارة جيم وموقع وتطبيق للأعضاء — OX GYM",
+      "description": "برنامج جيم متكامل لنادي في الإسكندرية: موقع بالعربي والإنجليزي بيحجز حصص تجريبية، وسيستم للريسبشن للاشتراكات والتجديد وتسجيل الدخول بالباركود، وتطبيق للأعضاء بيتثبت على الموبايل فيه كارت العضوية والتمرين. التلاتة على قاعدة بيانات واحدة لايف.",
+      "tag": "سيستم إدارة جيم"
+    },
     "facts": {
       "role": "تصميم المنتج وتطوير Full-Stack",
       "scope": "موقع، سيستم إدارة جيم، تطبيق أعضاء PWA، استضافة، SEO",

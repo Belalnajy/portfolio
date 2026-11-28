@@ -2,6 +2,11 @@ const content = {
   "en": {
     "title": "Itimad Tibbi, Tracking Accredited CME Hours for Clinicians",
     "summary": "A professional medical education system for SCFHS-accredited hours and certifications in Saudi Arabia: accredited courses and exams, instant certificate generation with verification, and a personal hours dashboard for every clinician.",
+    "seo": {
+      "title": "CME Hours Platform for Clinicians — Itimad Tibbi",
+      "description": "A platform for clinicians in Saudi Arabia to earn and track their CME hours: SCFHS-accredited courses with exams, instant certificates with verification, and a personal hours dashboard for every clinician.",
+      "tag": "CME hours platform"
+    },
     "facts": {
       "role": "Full-stack developer",
       "scope": "Accredited courses, exams, certificates, hours tracking",
@@ -46,6 +51,11 @@ const content = {
   "ar": {
     "title": "اعتماد طبي، تتبع ساعات الـ CME المعتمدة للممارسين",
     "summary": "نظام تعليم طبي احترافي لساعات واعتمادات SCFHS في السعودية: دورات واختبارات معتمدة، توليد شهادات فوري بنظام تحقق، ولوحة ساعات شخصية لكل ممارس.",
+    "seo": {
+      "title": "منصة ساعات CME للممارسين الصحيين — اعتماد طبي",
+      "description": "منصة للممارسين الصحيين في السعودية يحصّلوا ويتابعوا ساعات الـ CME بتاعتهم: كورسات معتمدة من SCFHS باختبارات، شهادات فورية بنظام تحقق، ولوحة ساعات لكل ممارس.",
+      "tag": "منصة ساعات CME"
+    },
     "facts": {
       "role": "مطور Full-Stack",
       "scope": "دورات معتمدة، اختبارات، شهادات، تتبع ساعات",

@@ -2,6 +2,11 @@ const content = {
   "en": {
     "title": "Amarna Travel, Making a CMS Behave in Arabic",
     "summary": "Enhancement of Amarna Travel's official website, built on the TrekkSoft CMS, for a better Arabic user experience and visual consistency, working within the constraints of a hosted platform.",
+    "seo": {
+      "title": "Arabic RTL Fixes on a Booking CMS — Amarna Travel",
+      "description": "The Arabic side of a travel agency's booking website looked broken: alignment, section flow and mixed-direction text. I fixed it inside the limits of the hosted TrekkSoft CMS, with no rewrite, for a cleaner and consistent Arabic experience on every device.",
+      "tag": "Arabic RTL fixes"
+    },
     "facts": {
       "role": "Front-end customization",
       "scope": "RTL adjustments, layout restructuring, UI consistency",
@@ -44,6 +49,11 @@ const content = {
   "ar": {
     "title": "Amarna Travel، نظام إدارة محتوى جاهز يعمل كما ينبغي بالعربية",
     "summary": "تحسين الموقع الرسمي لشركة Amarna Travel المبني على TrekkSoft CMS لتجربة عربية أفضل واتساق بصري، بالشغل جوه حدود منصة مستضافة.",
+    "seo": {
+      "title": "تظبيط العربي والـ RTL لموقع سياحة — Amarna Travel",
+      "description": "النسخة العربية من موقع حجوزات شركة سياحة كانت بتظهر مكسورة: المحاذاة وترتيب الأقسام والنصوص المختلطة. ظبطتها جوه حدود منصة TrekkSoft المستضافة من غير إعادة بناء، فبقت التجربة العربية أنضف ومتسقة على كل الأجهزة.",
+      "tag": "تظبيط العربي والـ RTL"
+    },
     "facts": {
       "role": "تخصيص واجهات أمامية",
       "scope": "تعديلات RTL، إعادة هيكلة التخطيط، اتساق الواجهة",

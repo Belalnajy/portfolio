@@ -4,6 +4,6 @@ import { siteOgImage } from '../../lib/og';
 // URL the metadata has always pointed at.
 export const dynamic = 'force-static';
 
-export function GET() {
+export async function GET() {
   return siteOgImage();
 }

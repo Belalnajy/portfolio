@@ -57,13 +57,29 @@ NestJS، Node.js، Django، PostgreSQL، ويدعم العربية والـ RTL 
 تقييماته على منصة العمل الحر خمسات إيجابية بنسبة 100%.
 موقعه: ${SITE_URL}/ar، والتواصل عبر نموذج الاتصال في الموقع.
 
+## If you need… → Belal does this
+
+Client needs in plain words, each mapped to the page that answers it. He works
+freelance, directly with the client, alongside his full-time job; he replies
+within 24 hours, and every project is quoted on request, with no obligation.
+Every page below also exists in Arabic under /ar.
+
+- **An online learning platform or LMS, in Arabic and English** (منصة تعليمية أونلاين، منصة كورسات، نظام LMS بالعربي): [Bilqalam Institute](${SITE_URL}/case-study/bilqalam), an online academy for thousands of students that he built and maintains alone; [Injaz](${SITE_URL}/case-study/injaz), [HC Holding](${SITE_URL}/case-study/hcholding) and [Mada Education](${SITE_URL}/case-study/mada), three accredited training platforms on one LMS engine he built; how that engine works: [One Django Engine, Three Accredited Platforms](${SITE_URL}/blog/one-engine-three-platforms)
+- **Taking over or rescuing a website after the previous developer left** (المبرمج سابني، محدش فاهم الكود، الموقع واقف ومحدش عارف يعدّل فيه، استلام موقع من مبرمج سابق): [Legacy Code Rescue](${SITE_URL}/rescue) ([بالعربي](${SITE_URL}/ar/rescue)): audit first with a written report, fix what loses money or users first, stabilize, no forced rewrite, full handover of code and credentials; proof: [Medicta](${SITE_URL}/case-study/medicta), a live app taken over from another developer; method: [the takeover playbook](${SITE_URL}/blog/legacy-takeover-playbook)
+- **A gym or coach website with WhatsApp booking** (موقع لكابتن جيم أو مدرب لياقة فيه صور قبل وبعد وحجز على واتساب، سيستم إدارة جيم): [Coach Mohamed Nasser](${SITE_URL}/case-study/coach-nasser) ([بالعربي](${SITE_URL}/ar/case-study/coach-nasser)), a bilingual coach site with a before/after results gallery, fitness calculators and booking that opens WhatsApp with a ready message; [OX GYM](${SITE_URL}/case-study/oxgym), a gym's website, front-desk management system and members app
+- **A medical or clinic booking app** (تطبيق حجز دكاترة أو عيادة، حجز تحاليل وأشعة): [Medicta](${SITE_URL}/case-study/medicta), a healthcare booking app in Saudi Arabia (doctors, radiology, lab tests, offers, online payment) on Google Play and the App Store; also [Itimad Tibbi](${SITE_URL}/case-study/cme), where clinicians earn and track CME hours on SCFHS-accredited courses, and his ITI graduation project, [a clinic management system](${SITE_URL}/case-study/clinic) (training project, not client work)
+- **An Arabic, right-to-left (RTL) website** (موقع عربي، موقع بالعربي والإنجليزي، دعم RTL): Arabic and RTL go into every project he ships, dashboards and invoices included; examples: [Mutlq](${SITE_URL}/case-study/mutlq), [Motors](${SITE_URL}/case-study/motors), and [Amarna Travel](${SITE_URL}/case-study/amarna), Arabic fixed inside a ready-made booking CMS; the approach: [Arabic RTL That Survives Dashboards and Invoices](${SITE_URL}/blog/rtl-beyond-the-landing-page)
+- **A full-stack web app or internal system (Next.js, Laravel, NestJS)** (سيستم ويب، منصة، لوحة تحكم، نظام داخلي للشركة): [Services & packages](${SITE_URL}/services) ([بالعربي](${SITE_URL}/ar/services)); examples: [Opportunities Makers](${SITE_URL}/case-study/opptmakers) (Next.js + NestJS CRM), [Toyo228](${SITE_URL}/case-study/toyo228) (B2B marketplace), [Bilqalam Institute](${SITE_URL}/case-study/bilqalam) (Next.js + Laravel); the full archive: [Work](${SITE_URL}/work)
+- **A mobile app (React Native, Android and iOS)** (تطبيق موبايل أندرويد وآيفون): [Medicta](${SITE_URL}/case-study/medicta), a React Native app he took over, redesigned, brought to the App Store and keeps developing; for apps installed from the browser without a store, the [OX GYM](${SITE_URL}/case-study/oxgym) members app (PWA)
+- **To talk to him**: the contact form or WhatsApp button on any page, e.g. [${SITE_URL}/#contact](${SITE_URL}/#contact) or [${SITE_URL}/ar#contact](${SITE_URL}/ar#contact)
+
 ## Main pages
 
 - [Home (English)](${SITE_URL}/): what Belal builds, four flagship projects, client reviews, how a project starts, a short about, FAQ and contact
 - [Home (Arabic)](${SITE_URL}/ar): the same site, fully in Arabic (every page also exists under /ar)
 - [Work](${SITE_URL}/work): the complete archive of ${FACTS.archive} projects (${FACTS.projects} client projects, counting his co-founded venture Indstrz; the rest ITI training, event and learning projects) with skills and certifications
 - [Services & packages](${SITE_URL}/services): what Belal offers, the delivery process and pricing packages
-- [Legacy Code Rescue](${SITE_URL}/rescue): the dedicated page for taking over stuck or abandoned projects: audit first, stabilize, no forced rewrite
+- [Legacy Code Rescue](${SITE_URL}/rescue): the dedicated page for taking over a website or app after the previous developer left: audit first, stabilize, no forced rewrite, with an FAQ in the client's own words
 - [Now](${SITE_URL}/now): what he is focused on right now, updated regularly
 - [Blog](${SITE_URL}/blog): engineering write-ups from shipped projects
 ${TEACHING_PUBLIC ? `- [Teaching at ITI](${SITE_URL}/teaching): the front-end courses he teaches at ITI as an external instructor: recorded lectures (HTML4, CSS2, JavaScript, ES6), Client-Side Technologies slides, and the demos and labs from class\n` : ''}- [CV](${SITE_URL}/cv): the CV in the browser, with the full experience timeline (#experience) and the one-engine LMS platform suite (#platform-suite)

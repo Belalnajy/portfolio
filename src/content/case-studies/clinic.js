@@ -2,6 +2,11 @@ const content = {
   "en": {
     "title": "A Clinic Management System with an AI Assistant (ITI Graduation Project)",
     "summary": "My ITI graduation project: a comprehensive clinic management system with smart appointment scheduling, role-based dashboards, prescription and billing management, real-time analytics, plus an AI chatbot built on Hugging Face.",
+    "seo": {
+      "title": "Clinic System with AI Booking Chatbot (ITI Project)",
+      "description": "My ITI graduation project: a clinic system with appointment scheduling and reminders, dashboards for doctors, staff and patients, prescriptions and billing, and an AI chatbot that helps patients book.",
+      "tag": "Clinic system"
+    },
     "facts": {
       "role": "Full-stack developer",
       "scope": "Scheduling, role dashboards, prescriptions and billing, AI chatbot",
@@ -46,6 +51,11 @@ const content = {
   "ar": {
     "title": "نظام إدارة عيادات بمساعد ذكاء اصطناعي (مشروع تخرج ITI)",
     "summary": "مشروع تخرجي من ITI: نظام شامل لإدارة العيادات بجدولة مواعيد ذكية، لوحات تحكم بالأدوار، إدارة روشتات وفواتير، تحليلات لحظية، بالإضافة لمساعد ذكاء اصطناعي مبني على Hugging Face.",
+    "seo": {
+      "title": "سيستم عيادة بشات بوت للحجز (مشروع تخرج ITI)",
+      "description": "مشروع تخرجي من ITI: سيستم عيادة فيه جدولة مواعيد وتذكيرات، لوحات تحكم للدكتور والموظف والمريض، روشتات وفواتير، وشات بوت AI بيساعد المرضى يحجزوا.",
+      "tag": "سيستم عيادات"
+    },
     "facts": {
       "role": "مطور Full-Stack",
       "scope": "جدولة، لوحات حسب الدور، وصفات طبية وفواتير، مساعد محادثة بالذكاء الاصطناعي",

@@ -2,6 +2,11 @@ const content = {
   "en": {
     "title": "Bilqalam Institute, an Online Academy Built and Run by One Developer",
     "summary": "A production learning platform for an institute teaching Qur’an, Arabic and Islamic studies online, serving thousands of enrolled students. I am the sole developer on it.",
+    "seo": {
+      "title": "Online Learning Platform for an Institute — Bilqalam",
+      "description": "An online academy platform for an institute teaching Qur’an, Arabic and Islamic studies: student enrollment and management, billing and invoices, and admin reports, fully in Arabic and RTL. In production for thousands of students, built and maintained by one developer.",
+      "tag": "Online learning platform"
+    },
     "facts": {
       "role": "Sole developer, built and maintained alone",
       "scope": "Enrollment and student management, billing and invoicing, admin reporting",
@@ -47,6 +52,11 @@ const content = {
   "ar": {
     "title": "معهد بالقلم، أكاديمية أونلاين بناها ويديرها مطور واحد",
     "summary": "منصة تعليمية تعمل فعلياً لمعهد متخصص في تعليم القرآن الكريم واللغة العربية والعلوم الشرعية أونلاين، وبتخدم آلاف الطلاب المسجلين. أنا المطور الوحيد عليها.",
+    "seo": {
+      "title": "منصة تعليمية أونلاين لتسجيل الطلاب — معهد بالقلم",
+      "description": "منصة تعليمية أونلاين لمعهد بيدرّس القرآن الكريم واللغة العربية والعلوم الشرعية: تسجيل الطلاب وإدارتهم، والفواتير والتحصيل، وتقارير للإدارة، كلها بالعربي والـ RTL. شغالة فعلاً لآلاف الطلاب، وأنا المطور الوحيد عليها.",
+      "tag": "منصة تعليمية أونلاين"
+    },
     "facts": {
       "role": "المطور الوحيد، بنيتها ولسه بصونها لوحدي",
       "scope": "تسجيل الطلاب وإدارتهم، الفوترة والفواتير، التقارير الإدارية",

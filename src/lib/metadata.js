@@ -18,7 +18,7 @@ export const OG_IMAGE = {
   url: '/og.png',
   width: 1200,
   height: 630,
-  alt: `Belal Nagy, Full-Stack Developer. ${FACTS.projects} projects for ${FACTS.clients} clients.`,
+  alt: `Belal Nagy (بلال ناجي), Full-Stack Developer in Egypt, beside his portrait. ${FACTS.projects} projects for ${FACTS.clients} clients.`,
   type: 'image/png',
 };
 

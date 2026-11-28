@@ -2,6 +2,11 @@ const content = {
   "en": {
     "title": "HC Holding, a Training Center for the Makkah Health Cluster",
     "summary": "A specialized LMS for the Health Cluster Holding Company in Makkah, delivering SCFHS-accredited CPR, BLS, First Aid and nursing courses with automated, QR-verified certification. Runs on the same LMS engine as Injaz and Mada Education under its own brand.",
+    "seo": {
+      "title": "Healthcare Training LMS — HC Holding, Makkah",
+      "description": "An LMS for the Health Cluster Holding Company in Makkah: SCFHS-accredited CPR, BLS, First Aid and nursing courses, an assessment after every video, automatic certificates verified by QR, payments including bank transfer, and NELC reporting.",
+      "tag": "Healthcare training platform"
+    },
     "facts": {
       "role": "Sole developer of the platform and the shared LMS engine",
       "scope": "Accredited healthcare training, QR certificates, payments, NELC reporting",
@@ -47,6 +52,11 @@ const content = {
   "ar": {
     "title": "التجمع الصحي القابضة، مركز تدريب لتجمع مكة الصحي",
     "summary": "منصة LMS متخصصة لشركة التجمع الصحي القابضة في مكة المكرمة، بتقدم دورات معتمدة من SCFHS في الإنعاش القلبي ودعم الحياة والإسعافات الأولية والتمريض، بشهادات مؤتمتة بتحقق QR. شغالة على نفس محرك الإنجاز ومدى بهويتها الخاصة.",
+    "seo": {
+      "title": "منصة تدريب صحي بشهادات QR — التجمع الصحي القابضة",
+      "description": "منصة LMS لشركة التجمع الصحي القابضة في مكة: دورات معتمدة من SCFHS في الإنعاش القلبي (CPR) ودعم الحياة (BLS) والإسعافات الأولية والتمريض، تقييم بعد كل فيديو، شهادات أوتوماتيك بتحقق QR، دفع يشمل التحويل البنكي، وتقارير لـ NELC.",
+      "tag": "منصة تدريب صحي"
+    },
     "facts": {
       "role": "المطور الوحيد للمنصة والمحرك المشترك",
       "scope": "تدريب صحي معتمد، شهادات QR، مدفوعات، تقارير NELC",

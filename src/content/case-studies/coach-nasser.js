@@ -2,6 +2,11 @@ const content = {
   "en": {
     "title": "Coach Mohamed Nasser, a Coaching Website That Turns Results into WhatsApp Bookings",
     "summary": "The website of a fitness and body-transformation coach in Egypt: Arabic first, with English at /en, his real client results, four fitness calculators and a booking flow that ends in a ready WhatsApp message. Fully static with no backend, and built on a template where everything about the coach lives in one config folder.",
+    "seo": {
+      "title": "Gym Coach Site with WhatsApp Booking — Coach Nasser",
+      "description": "A personal trainer website in Arabic and English: a before/after gallery of 29 real client transformations, calorie and protein calculators, and booking that ends in a ready WhatsApp message. Built for fitness coach Mohamed Nasser in Egypt.",
+      "tag": "Gym coach website"
+    },
     "facts": {
       "role": "Design and development, end to end",
       "scope": "Bilingual site, WhatsApp booking, results gallery, fitness calculators, reusable template",
@@ -51,6 +56,11 @@ const content = {
   "ar": {
     "title": "الكابتن محمد ناصر، موقع مدرب يحوّل النتائج إلى حجوزات على واتساب",
     "summary": "موقع مدرب لياقة وتغيير شكل جسم في مصر: عربي الأول ومعاه نسخة إنجليزي، فيه نتايج عملائه الحقيقية، وأربع حاسبات لياقة، وحجز بيخلص برسالة واتساب جاهزة. الموقع كله static من غير باك إند، ومبني على قالب كل بيانات الكابتن فيه في فولدر إعدادات واحد.",
+    "seo": {
+      "title": "موقع كابتن جيم بالحجز على واتساب — الكابتن محمد ناصر",
+      "description": "موقع مدرب لياقة (كابتن جيم) بالعربي والإنجليزي: صور قبل وبعد لـ 29 تحوّل حقيقي من عملائه، حاسبات سعرات وبروتين، وحجز بيخلص برسالة واتساب جاهزة. اتعمل للكابتن محمد ناصر في مصر.",
+      "tag": "موقع كابتن جيم"
+    },
     "facts": {
       "role": "التصميم والتطوير بالكامل",
       "scope": "موقع بلغتين، حجز على واتساب، معرض نتائج، حاسبات لياقة، قالب قابل لإعادة الاستخدام",

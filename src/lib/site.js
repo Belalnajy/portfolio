@@ -20,6 +20,25 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 // Compact reference for author/founder/publisher fields.
 export const PERSON_REF = { '@type': 'Person', '@id': PERSON_ID, name: 'Belal Nagy', url: SITE_URL };
 
+/**
+ * His real photo, as a full ImageObject with its own @id. Answer engines that
+ * illustrate a "who is Belal Nagy" answer look the name up and take the first
+ * face they find; at least one other "Belal Nagy" exists online, so the
+ * Person entity states exactly which picture is his. Dimensions are the file's
+ * own (public/portrait.webp); update them if the file is ever replaced.
+ */
+export const PORTRAIT_ID = `${SITE_URL}/#portrait`;
+export const PERSON_IMAGE = {
+  '@type': 'ImageObject',
+  '@id': PORTRAIT_ID,
+  url: `${SITE_URL}/portrait.webp`,
+  contentUrl: `${SITE_URL}/portrait.webp`,
+  width: 866,
+  height: 1023,
+  encodingFormat: 'image/webp',
+  caption: 'Belal Nagy',
+};
+
 // Every public profile that is the same person. Kept in one list so the
 // English and Arabic Person entities can never disagree.
 export const SAME_AS = [

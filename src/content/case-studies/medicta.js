@@ -2,6 +2,11 @@ const content = {
   "en": {
     "title": "Medicta, a Healthcare Booking App I Took Over, Rebuilt and Keep Developing",
     "summary": "Medicta lets patients in Saudi Arabia book doctors, radiology, lab tests and medical offers, then pay online. I took over its React Native app in mid-2026 from another developer, while it was live on Google Play. Since then I have redesigned it screen by screen, rebuilt its booking and payment flows, brought it to the App Store, and kept shipping new versions with the client in regular rounds of notes.",
+    "seo": {
+      "title": "Medical Booking App Takeover, React Native — Medicta",
+      "description": "A healthcare booking app in Saudi Arabia for doctors, radiology, lab tests and medical offers, with online payment. Taken over from another developer while live on Google Play, redesigned screen by screen, released on the App Store, and still in development. React Native for Android and iOS.",
+      "tag": "Medical booking app"
+    },
     "facts": {
       "role": "Lead mobile developer (React Native)",
       "scope": "Takeover, full redesign, booking and payment flows, Android and iOS releases, ongoing development",
@@ -51,6 +56,11 @@ const content = {
   "ar": {
     "title": "Medicta، تطبيق حجز طبي استلمته وأعدت بناءه وما زلت أطوّره",
     "summary": "Medicta تطبيق بيحجز منه المرضى في السعودية دكاترة وأشعة وتحاليل وعروض طبية ويدفعوا أونلاين. استلمت كود التطبيق (React Native) في نص 2026 من مطوّر تاني، وهو شغال فعلًا على Google Play. ومن ساعتها عدت تصميمه شاشة شاشة، وبنيت مسارات الحجز والدفع من جديد، ونزّلته على الآب ستور، ولسه بنزّل نسخ جديدة مع العميل في جولات ملاحظات منتظمة.",
+    "seo": {
+      "title": "تطبيق حجز طبي استلمته من مبرمج سابق — Medicta",
+      "description": "تطبيق حجز طبي في السعودية: دكاترة وأشعة وتحاليل وعروض طبية ودفع أونلاين. استلمته من مطوّر تاني وهو شغال على Google Play، عدت تصميمه شاشة شاشة، ونزّلته على الآب ستور، ولسه بطوّره. React Native لأندرويد وآيفون.",
+      "tag": "تطبيق حجز طبي"
+    },
     "facts": {
       "role": "مطوّر الموبايل الأساسي (React Native)",
       "scope": "استلام المشروع، إعادة تصميم كاملة، مسارات الحجز والدفع، إصدارات أندرويد وآيفون، تطوير مستمر",

@@ -1,5 +1,5 @@
 import { pageMetadata } from '../../../lib/metadata';
-import { SITE_URL, PERSON_ID } from '../../../lib/site';
+import { SITE_URL, PERSON_ID, PORTRAIT_ID } from '../../../lib/site';
 import JsonLd from '../../../components/JsonLd';
 
 export const metadata = pageMetadata({
@@ -24,7 +24,7 @@ const PROFESSIONAL_SERVICE_JSON_LD = {
   name: 'بلال ناجي | خدمات تطوير الويب المتكاملة',
   alternateName: 'Belal Nagy | Full-Stack Development Services',
   url: `${SITE_URL}/ar/services`,
-  image: `${SITE_URL}/portrait.webp`,
+  image: { '@id': PORTRAIT_ID },
   description:
     'خدمات تطوير ويب متكاملة من بلال ناجي: بناء منصات من الصفر (SaaS ومنصات تعليمية ومتاجر إلكترونية)، هندسة باك إند وذكاء اصطناعي، تعريب وواجهات RTL، استلام وإصلاح المشاريع المتوقفة، والأمان والـ DevOps.',
   address: {

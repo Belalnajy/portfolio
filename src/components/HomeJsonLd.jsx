@@ -1,5 +1,5 @@
 import { FAQ_ITEMS } from '../content/faq';
-import { SITE_URL, PERSON_ID, WEBSITE_ID, HOME_UPDATED } from '../lib/site';
+import { SITE_URL, PERSON_ID, PORTRAIT_ID, WEBSITE_ID, HOME_UPDATED } from '../lib/site';
 import JsonLd from './JsonLd';
 
 /**
@@ -19,6 +19,8 @@ const HomeJsonLd = ({ lang = 'en' }) => {
     inLanguage: lang,
     isPartOf: { '@id': WEBSITE_ID },
     dateModified: HOME_UPDATED,
+    // The photo on the page is the Person's own image (RootDocument).
+    primaryImageOfPage: { '@id': PORTRAIT_ID },
     // The Arabic page names the entity in Arabic; alternateName ties both
     // pages to the same person for engines answering «من هو بلال ناجي».
     mainEntity: {
@@ -27,6 +29,7 @@ const HomeJsonLd = ({ lang = 'en' }) => {
       name: lang === 'ar' ? 'بلال ناجي' : 'Belal Nagy',
       alternateName: lang === 'ar' ? 'Belal Nagy' : 'بلال ناجي',
       url: SITE_URL,
+      image: { '@id': PORTRAIT_ID },
     },
   };
 

@@ -2,6 +2,11 @@ const content = {
   "en": {
     "title": "Injaz, an Accredited Medical Education LMS for Saudi Arabia",
     "summary": "A comprehensive LMS for SCFHS-accredited medical training courses: video-based learning, MCQ assessments, automated certificate generation, MyFatoorah payments and NELC integration. One of three branded platforms running on an LMS engine I built and maintain.",
+    "seo": {
+      "title": "Accredited Medical LMS with Certificates — Injaz",
+      "description": "An LMS for SCFHS-accredited medical training in Saudi Arabia: video courses, MCQ exams, automatic verifiable certificates, MyFatoorah payments and NELC integration, in Arabic and English. One of three platforms on an LMS engine I built and maintain.",
+      "tag": "Medical training LMS"
+    },
     "facts": {
       "role": "Sole developer of the platform and the shared LMS engine",
       "scope": "Accredited courses, assessments, certificates, payments, NELC/SCFHS integration",
@@ -47,6 +52,11 @@ const content = {
   "ar": {
     "title": "الإنجاز، منصة تعليم طبي معتمدة للسعودية",
     "summary": "نظام إدارة تعلم متكامل لدورات التدريب الطبي المعتمدة من هيئة التخصصات الصحية (SCFHS): تعلم بالفيديو، اختبارات MCQ، شهادات مؤتمتة، مدفوعات MyFatoorah، وتكامل مع NELC. واحدة من ثلاث منصات بهويات مختلفة شغالة على محرك LMS بنيته وبصونه.",
+    "seo": {
+      "title": "منصة LMS لدورات طبية معتمدة بشهادات — الإنجاز",
+      "description": "منصة LMS لدورات التدريب الطبي المعتمدة من هيئة التخصصات الصحية في السعودية: كورسات فيديو، اختبارات MCQ، شهادات بتطلع أوتوماتيك وقابلة للتحقق، دفع بـ MyFatoorah، وتكامل مع NELC، بالعربي والإنجليزي.",
+      "tag": "منصة تدريب طبي"
+    },
     "facts": {
       "role": "المطور الوحيد للمنصة والمحرك المشترك",
       "scope": "دورات معتمدة، اختبارات، شهادات، مدفوعات، تكامل NELC/SCFHS",

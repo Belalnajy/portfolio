@@ -25,14 +25,23 @@ export const projectKindLabel = (slug, lang = 'en') => {
 export const loadNarrative = (slug) =>
   import(`../content/case-studies/${slug}.js`).then((mod) => mod.default);
 
+/*
+ * A narrative may carry `seo: { title, description, tag }` per language: the
+ * same project described the way a client searches for it («موقع كابتن جيم
+ * بالحجز على واتساب», "medical booking app"), followed by the project name.
+ * It is the page's <title>, description and share text; the page's H1, the
+ * share card and the Article headline keep the narrative's own title. `tag`
+ * is the short label beside "Case study" above the H1 (CaseStudy.jsx).
+ * Without `seo`, the narrative's title and summary are used as before.
+ */
 export const caseStudyMetadata = async (slug, lang = 'en') => {
   const copy = (await loadNarrative(slug))[lang];
 
   return pageMetadata({
     lang,
     path: `/case-study/${slug}`,
-    title: copy.title,
-    description: copy.summary,
+    title: copy.seo?.title ?? copy.title,
+    description: copy.seo?.description ?? copy.summary,
     type: 'article',
     card: true,
     cardAlt: lang === 'ar' ? 'دراسة حالة من أعمال بلال ناجي' : 'A case study by Belal Nagy',
@@ -54,6 +63,7 @@ export const caseStudyJsonLd = (slug, copy, image, lang = 'en') => {
       '@type': 'Article',
       '@id': `${url}#article`,
       headline: copy.title,
+      ...(copy.seo && { alternativeHeadline: copy.seo.title }),
       description: copy.summary,
       image: `${SITE_URL}${image}`,
       url,

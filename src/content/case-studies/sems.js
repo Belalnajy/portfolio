@@ -2,6 +2,11 @@ const content = {
   "en": {
     "title": "Tahsili, Structured Exam Preparation for Saudi Students",
     "summary": "An educational platform designed for Saudi students to excel in Tahsili exams: structured study materials, interactive lectures, automated exam simulation and personalized progress tracking.",
+    "seo": {
+      "title": "Exam Prep Platform with Mock Exams — Tahsili",
+      "description": "An online study platform for Saudi students preparing for the Tahsili exams: structured study materials, interactive lectures, automated mock exams with results analysis, and personal progress tracking.",
+      "tag": "Exam prep platform"
+    },
     "facts": {
       "role": "Full-stack developer",
       "scope": "Study content, exam simulation, analytics, learning paths",
@@ -46,6 +51,11 @@ const content = {
   "ar": {
     "title": "تحصيلي، استعداد منظم للاختبارات لطلاب السعودية",
     "summary": "منصة تعليمية مصممة للطلاب السعوديين للتفوق في اختبارات التحصيلي: مواد دراسية منظمة، محاضرات تفاعلية، محاكاة اختبارات مؤتمتة، وتتبع تقدم مخصص.",
+    "seo": {
+      "title": "منصة مذاكرة بامتحانات تجريبية — تحصيلي",
+      "description": "منصة مذاكرة أونلاين للطلاب السعوديين اللي بيستعدوا لاختبارات التحصيلي: مواد منظمة، محاضرات تفاعلية، امتحانات تجريبية أوتوماتيك بتحليل للنتايج، وتتبع لمستوى كل طالب.",
+      "tag": "منصة مذاكرة واختبارات"
+    },
     "facts": {
       "role": "مطور Full-Stack",
       "scope": "محتوى دراسي، محاكاة اختبارات، تحليلات، مسارات تعلم",

@@ -13,13 +13,13 @@ const HEADINGS = {
 const OPEN_MS = 220;
 
 /**
- * One question. Still a native <details>, so every answer is in the server
+ * One question (also used by the /rescue FAQ). Still a native <details>, so every answer is in the server
  * HTML, works without JavaScript and opens for the browser's find-in-page.
  * With JavaScript the summary click is taken over only to animate: the
  * answer's row grows from 0fr to 1fr when it opens, and the element closes
  * once the row has shrunk back.
  */
-const FaqItem = ({ question, answer }) => {
+export const FaqItem = ({ question, answer }) => {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const timer = useRef(0);

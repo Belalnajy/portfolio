@@ -2,6 +2,11 @@ const content = {
   "en": {
     "title": "Mada Education, an Accredited Training Platform on a Shared Engine",
     "summary": "An accredited e-learning and training platform running on the same LMS engine as Injaz and HC Holding, with its own visual identity and course catalogue: video lessons, assessments, payments and automated certificates.",
+    "seo": {
+      "title": "Branded E-Learning Platform — Mada Education",
+      "description": "An accredited training platform with its own identity and course catalogue: video lessons, quizzes, payments, verifiable certificates, and dashboards for admins, instructors and trainees. It runs on the same LMS engine as Injaz and HC Holding.",
+      "tag": "E-learning platform"
+    },
     "facts": {
       "role": "Sole developer of the platform and the shared LMS engine",
       "scope": "Branded deployment, course catalogue, payments, certification",
@@ -46,6 +51,11 @@ const content = {
   "ar": {
     "title": "مدى التعليمية، منصة تدريب معتمدة على محرك مشترك",
     "summary": "منصة تعلم إلكتروني وتدريب معتمد شغالة على نفس محرك الـ LMS بتاع الإنجاز والتجمع الصحي، بهوية بصرية وكتالوج دورات خاصين بيها: دروس فيديو، اختبارات، مدفوعات، وشهادات مؤتمتة.",
+    "seo": {
+      "title": "منصة تعليم إلكتروني بهوية خاصة — مدى التعليمية",
+      "description": "منصة تدريب معتمد بهوية وكتالوج كورسات خاصين بيها: دروس فيديو، اختبارات، دفع أونلاين، شهادات قابلة للتحقق، ولوحات تحكم للإدارة والمدربين والمتدربين. شغالة على نفس محرك الـ LMS بتاع الإنجاز والتجمع الصحي.",
+      "tag": "منصة تعليم إلكتروني"
+    },
     "facts": {
       "role": "المطور الوحيد للمنصة والمحرك المشترك",
       "scope": "نشر بهوية مستقلة، كتالوج دورات، مدفوعات، شهادات",

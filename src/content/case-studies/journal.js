@@ -2,6 +2,11 @@ const content = {
   "en": {
     "title": "A Double-Blind Peer-Review System for a Saudi University",
     "summary": "A full-stack platform managing the academic journal lifecycle (submission, double-blind review, scoring, issues and payments), built with React, NestJS, TypeORM and PostgreSQL in an Nx monorepo.",
+    "seo": {
+      "title": "Peer-Review Journal System — Saudi University",
+      "description": "A platform that runs a university journal end to end: research submission, double-blind peer review, scoring, issues, online payments and QR-verified acceptance certificates. Built with React, NestJS and PostgreSQL.",
+      "tag": "Journal management system"
+    },
     "facts": {
       "role": "Full-stack developer",
       "scope": "Peer-review workflows, four-role permission model, payments, certificates",
@@ -46,6 +51,11 @@ const content = {
   "ar": {
     "title": "نظام تحكيم سري مزدوج لجامعة سعودية",
     "summary": "منصة متكاملة بتدير دورة حياة المجلة الأكاديمية (التقديم والتحكيم السري المزدوج والتقييم والأعداد والمدفوعات)، مبنية بـ React، NestJS، TypeORM، PostgreSQL في Nx Monorepo.",
+    "seo": {
+      "title": "نظام مجلة علمية بالتحكيم السري — جامعة سعودية",
+      "description": "منصة بتدير المجلة العلمية لجامعة من أولها لآخرها: تقديم الأبحاث، والتحكيم السري المزدوج، والتقييم، والأعداد، والدفع أونلاين، وشهادات قبول بتحقق QR. مبنية بـ React وNestJS وPostgreSQL.",
+      "tag": "نظام إدارة مجلة علمية"
+    },
     "facts": {
       "role": "مطور Full-Stack",
       "scope": "دورات التحكيم، نموذج صلاحيات بأربعة أدوار، مدفوعات، شهادات",

@@ -2,6 +2,11 @@ const content = {
   "en": {
     "title": "DiaMonitor, a Data Platform for Diabetes Care",
     "summary": "A data-driven SaaS for diabetes management: real-time glucose synchronization from CGM and IoT devices, dedicated doctor and patient portals, and predictive analytics that surface trends and health alerts.",
+    "seo": {
+      "title": "Diabetes Monitoring Platform — DiaMonitor",
+      "description": "A SaaS for diabetes care: live glucose readings synced from CGM and IoT devices, separate portals for doctors and patients, trend predictions and health alerts, and reports for clinical follow-up.",
+      "tag": "Patient monitoring platform"
+    },
     "facts": {
       "role": "Full-stack developer",
       "scope": "Device data sync, dual portals, predictive analytics, reporting",
@@ -46,6 +51,11 @@ const content = {
   "ar": {
     "title": "DiaMonitor، منصة بيانات لرعاية مرضى السكري",
     "summary": "منصة SaaS قائمة على البيانات لإدارة السكري: تزامن لحظي لقراءات السكر من أجهزة الـ CGM والـ IoT، بوابتان مخصصتان للدكتور والمريض، وتحليلات تنبؤية بتطلّع الاتجاهات والتنبيهات الصحية.",
+    "seo": {
+      "title": "منصة متابعة مرضى السكر — DiaMonitor",
+      "description": "منصة SaaS لمتابعة مرضى السكر: قراءات السكر بتتزامن لحظياً من أجهزة الـ CGM والـ IoT، بوابة للدكتور وبوابة للمريض، توقّع لاتجاه القراءات وتنبيهات صحية، وتقارير للمتابعة.",
+      "tag": "منصة متابعة مرضى"
+    },
     "facts": {
       "role": "مطور Full-Stack",
       "scope": "تزامن بيانات الأجهزة، بوابتان، تحليلات تنبؤية، تقارير",

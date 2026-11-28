@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next';
 import { FACTS } from '../lib/facts';
-import { SITE_URL, PERSON_ID, PERSON_REF, WEBSITE_ID, SAME_AS } from '../lib/site';
+import { SITE_URL, PERSON_ID, PERSON_REF, PERSON_IMAGE, WEBSITE_ID, SAME_AS } from '../lib/site';
 import { LANGUAGE_CHOICE_KEY, LANGUAGE_FLIP_KEY } from '../lib/language';
 import JsonLd from './JsonLd';
 
@@ -15,7 +15,8 @@ const PERSON_JSON_LD = {
   // freelance handles use, so every way people type the name maps to one entity.
   alternateName: ['بلال ناجي', 'بلال ناجى', 'Belal Najy'],
   url: SITE_URL,
-  image: `${SITE_URL}/portrait.webp`,
+  // His own photo, with its size and caption (see PERSON_IMAGE).
+  image: PERSON_IMAGE,
   jobTitle: 'Software Engineer & Full-Stack Developer',
   description:
     `Full-stack developer in Alexandria, Egypt. Software Engineer at ezSec Inc (Canada, remote) and co-founder of Indstrz. ${FACTS.projects} projects for ${FACTS.clients} clients across Egypt and the Gulf: Next.js, Laravel, NestJS, Node.js, Django, PostgreSQL, with Arabic and RTL support in every project.`,

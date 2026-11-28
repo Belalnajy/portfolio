@@ -2,6 +2,7 @@ import { CASE_STUDIES, CASE_STUDY_SLUGS } from '../../lib/case-studies';
 import { loadNarrative, projectKindLabel } from '../../lib/case-study-metadata';
 import { BLOG_POSTS, BLOG_SLUGS, loadPost } from '../../lib/blog';
 import { FAQ_ITEMS } from '../../content/faq';
+import { RESCUE_FAQ } from '../../content/rescue-faq';
 import { SITE_URL } from '../../lib/site';
 
 export const dynamic = 'force-static';
@@ -63,8 +64,8 @@ const articleSection = async (slug) => {
   ].join('\n\n');
 };
 
-const faqSection = (lang) =>
-  FAQ_ITEMS[lang].map(({ question, answer }) => `### ${question}\n\n${answer}`).join('\n\n');
+const faqSection = (lang, items = FAQ_ITEMS) =>
+  items[lang].map(({ question, answer }) => `### ${question}\n\n${answer}`).join('\n\n');
 
 export async function GET() {
   const [articles, caseStudies] = await Promise.all([
@@ -86,6 +87,14 @@ ${faqSection('en')}
 ## الأسئلة الشائعة (Arabic FAQ)
 
 ${faqSection('ar')}
+
+## Taking over a website after the previous developer left (FAQ from ${SITE_URL}/rescue)
+
+${faqSection('en', RESCUE_FAQ)}
+
+## استلام موقع من مبرمج سابق (الأسئلة من ${SITE_URL}/ar/rescue)
+
+${faqSection('ar', RESCUE_FAQ)}
 
 ## Articles
 
