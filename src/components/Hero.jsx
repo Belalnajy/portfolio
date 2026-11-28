@@ -4,6 +4,7 @@ import MagneticButton from './MagneticButton';
 import { useTranslation } from 'react-i18next';
 import { useCtaVariant } from '../lib/use-cta-variant';
 import { FACTS } from '../lib/facts';
+import KuficName from './KuficName';
 
 /**
  * Type-first hero with a freelance proof panel. The H1 is the offer, not the
@@ -68,10 +69,15 @@ const Hero = () => {
             </div>
 
             {/* Who, as a quiet line above the offer. */}
-            <p className="animate-riseIn font-display text-xl sm:text-2xl font-bold text-[rgb(var(--foreground))] mb-4 max-md:mb-3" style={{ animationDelay: '0.1s' }}>
-              {t('hero.greeting_start')}
-              <span className="text-gradient-copper">{t('hero.name')}</span>
-            </p>
+            {/* The name again at the far end of the line, in square Kufic
+                built from the brand mark's modules: a seal, not text. */}
+            <div className="flex items-end justify-between gap-4 mb-4 max-md:mb-3 max-w-3xl">
+              <p className="animate-riseIn font-display text-xl sm:text-2xl font-bold text-[rgb(var(--foreground))]" style={{ animationDelay: '0.1s' }}>
+                {t('hero.greeting_start')}
+                <span className="text-gradient-copper">{t('hero.name')}</span>
+              </p>
+              <KuficName height={30} className="mb-1 md:h-9 md:w-auto" />
+            </div>
 
             {/* The offer is the page's heading. On phones .type-display (the
                 mobile display size) takes over from text-display-lg. */}

@@ -8,6 +8,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { getTechIcon } from './Projects';
 import { coverMeta } from '../lib/cover-meta';
 import { TEACHING_PUBLIC } from '../lib/teaching';
+import KuficName from './KuficName';
 
 // A black-and-white studio portrait on a dark backdrop. It sits on a mat (the
 // cell's padding) with a hairline ring, so on the light theme's white cards it
@@ -71,11 +72,15 @@ const About = () => {
                 blurDataURL={portrait.blur}
                 className="absolute inset-0 w-full h-full object-cover object-[50%_15%]"
               />
-              <div className="absolute inset-x-0 bottom-0 scrim-b p-5 pt-16 max-md:pt-24">
-                <p className="text-[rgb(var(--on-scrim))] font-display font-bold text-2xl max-md:text-[1.75rem] max-md:leading-tight">
-                  {t('about.values.name')}
-                </p>
-                <p className="text-[rgb(var(--on-scrim-muted))] text-sm">{t('about.values.role')}</p>
+              <div className="absolute inset-x-0 bottom-0 scrim-b p-5 pt-16 max-md:pt-24 flex items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[rgb(var(--on-scrim))] font-display font-bold text-2xl max-md:text-[1.75rem] max-md:leading-tight">
+                    {t('about.values.name')}
+                  </p>
+                  <p className="text-[rgb(var(--on-scrim-muted))] text-sm">{t('about.values.role')}</p>
+                </div>
+                {/* The signature on the photo: the name in square Kufic. */}
+                <KuficName height={34} className="kufic-on-scrim mb-1" />
               </div>
             </div>
           </Cell>

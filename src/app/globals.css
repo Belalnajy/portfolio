@@ -727,6 +727,83 @@
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Block language (src/lib/block-patterns.js)
+   The brand mark's modules used as a vocabulary: numbers that are built from
+   them (components/BlockNumber.jsx) and the name in square Kufic
+   (components/KuficName.jsx). Cream for the letterforms, copper for what the
+   mark's movers would be: signs, and the family name.
+   --------------------------------------------------------------------------- */
+.blk-number,
+.kufic {
+  overflow: visible;
+  display: block;
+  flex: none;
+}
+.blk-cell {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.blk-ink,
+.kufic-first {
+  fill: rgb(var(--foreground));
+}
+.blk-sign,
+.kufic-last {
+  fill: rgb(var(--accent-vivid));
+}
+/* Over a photo's scrim the ink is the scrim's, in either theme. */
+.kufic-on-scrim .kufic-first {
+  fill: rgb(var(--on-scrim));
+}
+.kufic-on-scrim .kufic-last {
+  fill: rgb(224 160 60);
+}
+/* A numeral's modules slide to their cell in the next numeral. */
+.blk-slot {
+  transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.3s ease;
+  transition-delay: calc(var(--i) * 12ms);
+}
+.blk-slot[data-spare] {
+  opacity: 0;
+}
+/* One-time assembly, as the mark does on load. */
+.kufic .blk-cell,
+.blk-number[data-assemble='mount'] .blk-cell,
+[data-visible] .blk-number[data-assemble='visible'] .blk-cell,
+[data-assembled] .blk-number[data-assemble='visible'] .blk-cell {
+  animation: bnAssemble 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  animation-delay: calc(var(--blk-delay, 0ms) + var(--i) * 22ms);
+}
+.kufic .blk-cell {
+  animation-delay: calc(var(--blk-delay, 250ms) + var(--i) * 14ms);
+}
+/* Waiting for its Reveal: nothing shows until the parent is in view. Only
+   with JavaScript on, like the reveals themselves. */
+.js .blk-number[data-assemble='visible'] .blk-cell {
+  opacity: 0;
+}
+.js [data-visible] .blk-number[data-assemble='visible'] .blk-cell,
+.js [data-assembled] .blk-number[data-assemble='visible'] .blk-cell {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blk-cell {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .blk-slot {
+    transition: none;
+  }
+}
+@media print {
+  .blk-cell {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bn-cell {
     animation: none;
