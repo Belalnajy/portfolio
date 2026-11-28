@@ -23,6 +23,9 @@ const CommandPalette = dynamic(() => import('./CommandPalette'), { ssr: false })
 // its scroll tracking and spring pull most of Framer Motion's animation
 // engine into the first download. Loaded after hydration like the two above.
 const ScrollProgress = dynamic(() => import('./ScrollProgress'), { ssr: false });
+// Decoration that reacts to the pointer or to the phone's tilt: never part
+// of the first download.
+const PointerLight = dynamic(() => import('./PointerLight'), { ssr: false });
 
 /**
  * Everything a page needs from the shell: toasts and the CV download, without
@@ -132,6 +135,7 @@ const ShellContent = ({ children }) => {
           </a>
           {/* One quiet film-grain layer instead of a particles canvas. */}
           <div className="grain-overlay" aria-hidden="true" />
+          <PointerLight />
           <ScrollProgress />
           <Notification
             message={notification.message}

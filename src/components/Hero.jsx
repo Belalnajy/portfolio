@@ -112,7 +112,8 @@ const Hero = () => {
               <MagneticButton
                 href="#contact"
                 onClick={() => trackCtaClick('hero_main')}
-                className="press bg-gradient-to-r from-[rgb(var(--accent))] to-[rgb(var(--accent-hover))] hover:from-[rgb(var(--accent-hover))] hover:to-[rgb(var(--accent))] text-[rgb(var(--accent-contrast))] px-8 py-2 min-h-[52px] rounded-xl max-md:rounded-[var(--radius-btn,0.875rem)] font-semibold leading-snug shadow-lg max-md:shadow-[0_10px_28px_-12px_rgb(var(--accent)/0.7)] transition-all inline-flex items-center justify-center me-3 max-md:me-0 max-md:w-full max-md:text-[17px]">
+                data-metal=""
+                className="press relative overflow-hidden bg-gradient-to-r from-[rgb(var(--accent))] to-[rgb(var(--accent-hover))] hover:from-[rgb(var(--accent-hover))] hover:to-[rgb(var(--accent))] text-[rgb(var(--accent-contrast))] px-8 py-2 min-h-[52px] rounded-xl max-md:rounded-[var(--radius-btn,0.875rem)] font-semibold leading-snug shadow-lg max-md:shadow-[0_10px_28px_-12px_rgb(var(--accent)/0.7)] transition-all inline-flex items-center justify-center me-3 max-md:me-0 max-md:w-full max-md:text-[17px]">
                 {/* Both wordings share one grid cell, the inactive one
                     invisible, so the button is as wide as the longer wording
                     in either language. The server renders A and the stored

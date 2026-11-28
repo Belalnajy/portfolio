@@ -196,7 +196,7 @@ const MobileTabBar = () => {
                       others; the raised copper button grows up out of it,
                       over the bar's top edge. */}
                   <span aria-hidden="true" className="relative w-14 h-8">
-                    <span className="tabbar-fab absolute left-1/2 -translate-x-1/2 bottom-0 w-[52px] h-[52px] rounded-full flex items-center justify-center text-[24px]">
+                    <span data-metal="" className="tabbar-fab overflow-hidden absolute left-1/2 -translate-x-1/2 bottom-0 w-[52px] h-[52px] rounded-full flex items-center justify-center text-[24px]">
                       <FiMessageCircle />
                     </span>
                   </span>

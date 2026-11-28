@@ -777,6 +777,66 @@
   opacity: 1;
 }
 
+/* ---------------------------------------------------------------------------
+   Copper as a material (components/PointerLight.jsx)
+   `[data-metal]` puts a band of light across a copper fill. --sheen (0..1)
+   is where the band sits: the pointer's horizontal position with a mouse,
+   the tilt of the phone where the browser reports it, and the middle of the
+   element otherwise, so without any script it is still a lit surface.
+   --------------------------------------------------------------------------- */
+[data-metal]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: linear-gradient(
+    105deg,
+    transparent 32%,
+    rgb(255 240 210 / 0.5) 47%,
+    rgb(255 250 235 / 0.75) 50%,
+    rgb(255 240 210 / 0.5) 53%,
+    transparent 68%
+  );
+  background-size: 260% 100%;
+  background-position: calc(100% - var(--sheen, 0.5) * 100%) 0;
+  mix-blend-mode: soft-light;
+  transition: background-position 0.3s ease-out;
+}
+/* The spotlight: one warm light over the dark page, under the pointer. Only
+   added light, so it is switched off on the light theme, where there is no
+   darkness to light. */
+.pointer-spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    26rem circle at var(--px, 50%) var(--py, 30%),
+    rgb(var(--accent-vivid) / 0.075),
+    transparent 70%
+  );
+  transition: opacity 0.6s ease;
+}
+.pointer-spotlight[data-on] {
+  opacity: 1;
+}
+:root[data-theme='light'] .pointer-spotlight {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-metal]::after {
+    transition: none;
+  }
+}
+@media print {
+  .pointer-spotlight,
+  [data-metal]::after {
+    display: none;
+  }
+}
+
 /* The hero headline acts out its own sentence (components/Hero.jsx).
    Without animation (reduced motion, print) both phrases are simply the
    finished state: "from zero" in copper, "got stuck" straight. */
