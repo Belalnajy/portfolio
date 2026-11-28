@@ -29,6 +29,12 @@ const en = {
           base_value: 'Alexandria, Egypt',
           base_meta: 'working worldwide',
           stack_title: 'Core stack',
+          sky: {
+            dawn: 'dawn here',
+            day: 'daytime here',
+            dusk: 'sunset here',
+            night: 'night here',
+          },
         },
         title: 'About me',
         portrait_alt: 'Belal Nagy, a black-and-white studio portrait',

@@ -837,6 +837,55 @@
   }
 }
 
+/* Alexandria's sky (components/AlexandriaSky.jsx): the section that says
+   where Belal is takes a faint wash of the sky over Alexandria right now.
+   A light from the top of the section, low enough in alpha to stay inside
+   the palette in both themes; it fades in once the hour is known. */
+section[data-sky] {
+  --sky: 70 90 160;
+}
+section[data-sky='dawn'] {
+  --sky: 226 150 110;
+}
+section[data-sky='day'] {
+  --sky: 110 170 225;
+}
+section[data-sky='dusk'] {
+  --sky: 214 110 70;
+}
+section[data-sky]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(90% 60% at 50% 0%, rgb(var(--sky) / 0.13), transparent 70%);
+  animation: skyIn 1.2s ease both;
+}
+section[data-sky='dawn'] .sky-icon,
+section[data-sky='day'] .sky-icon {
+  color: rgb(var(--accent-vivid));
+}
+section[data-sky='dusk'] .sky-icon,
+section[data-sky='night'] .sky-icon {
+  color: rgb(var(--muted-foreground));
+}
+@keyframes skyIn {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  section[data-sky]::after {
+    animation: none;
+  }
+}
+@media print {
+  section[data-sky]::after,
+  .sky-line {
+    display: none;
+  }
+}
+
 /* The copper thread through the process steps (components/ProcessSteps.jsx).
    Drawn by the scroll itself: each step's stretch of thread grows as the
    step crosses the screen, so the line arrives at a step as you do. Phones:

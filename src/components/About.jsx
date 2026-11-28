@@ -8,6 +8,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { getTechIcon } from './Projects';
 import { coverMeta } from '../lib/cover-meta';
 import { TEACHING_PUBLIC } from '../lib/teaching';
+import AlexandriaSky from './AlexandriaSky';
 
 // A black-and-white studio portrait on a dark backdrop. It sits on a mat (the
 // cell's padding) with a hairline ring, so on the light theme's white cards it
@@ -132,6 +133,8 @@ const About = () => {
               {' · '}
               {t('about.bento.base_meta')}
             </p>
+            {/* His local time and part of the day; tints the section. */}
+            <AlexandriaSky />
           </Cell>
 
           {/* Core stack */}
