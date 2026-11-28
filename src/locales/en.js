@@ -51,7 +51,7 @@ const en = {
         subtitle: 'Selected projects, each with a case study on what I built and why.',
         search_placeholder: 'Search by name or technology...',
         no_results: 'No projects found matching your criteria',
-        view_all: 'Explore all {{count}} projects',
+        view_all: 'Explore the full archive: {{count}} projects, training work included',
         show_all: 'Show the full archive ({{count}} projects)',
         show_featured: 'Show featured only',
         clear_filters: 'Clear search and filters',

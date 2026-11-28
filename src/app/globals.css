@@ -837,6 +837,74 @@
   }
 }
 
+/* The copper thread through the process steps (components/ProcessSteps.jsx).
+   Drawn by the scroll itself: each step's stretch of thread grows as the
+   step crosses the screen, so the line arrives at a step as you do. Phones:
+   down the rail, over the grey line that joins the icon tiles. From md:
+   along the top edge of the cards, one after the other across the row. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .process-step::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      background: rgb(var(--accent-vivid));
+      border-radius: 2px;
+      animation: linear both;
+      animation-timeline: view();
+    }
+    @media (max-width: 47.99rem) {
+      .process-step::before {
+        inset-inline-start: calc(1.375rem - 0.5px);
+        top: 2rem;
+        bottom: -2.75rem;
+        width: 2px;
+        transform-origin: 50% 0;
+        animation-name: threadDown;
+        animation-range: cover 28% cover 62%;
+      }
+      .process-step:last-child::before {
+        display: none;
+      }
+    }
+    @media (min-width: 48rem) {
+      .process-step::before {
+        top: -1px;
+        inset-inline: 1.25rem;
+        height: 2px;
+        transform-origin: 0 50%;
+        animation-name: threadAcross;
+        animation-range: cover 8% cover 24%;
+      }
+      [dir='rtl'] .process-step::before {
+        transform-origin: 100% 50%;
+      }
+      .process-step:nth-child(3n + 2)::before {
+        animation-range: cover 18% cover 34%;
+      }
+      .process-step:nth-child(3n)::before {
+        animation-range: cover 28% cover 44%;
+      }
+    }
+  }
+}
+@keyframes threadDown {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes threadAcross {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* The client wall (components/BrandLogos.jsx): tiles with a logo on each
    side, turning over one at a time. With reduced motion the two sides swap
    without the turn. */
