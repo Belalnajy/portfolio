@@ -777,6 +777,32 @@
   opacity: 1;
 }
 
+/* The 404 (components/NotFound.jsx): the same modules, fallen out of place.
+   Each one's offset and tilt come from its index, so the mess is the same on
+   every visit. `data-rebuilt` on the button puts them back, one after another. */
+.blk-broken .blk-cell {
+  transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  transition-delay: calc(var(--i) * 14ms);
+}
+.js .blk-broken:not([data-rebuilt]) .blk-cell {
+  transform: translate(calc(sin(var(--i) * 7.3) * 22px), calc(18px + cos(var(--i) * 3.1) * 26px))
+    rotate(calc(sin(var(--i) * 5.7) * 55deg));
+}
+.blk-broken .blk-ink {
+  fill: rgb(var(--foreground));
+}
+.blk-broken[data-rebuilt] .blk-number > g:nth-of-type(2) .blk-ink {
+  fill: rgb(var(--accent-vivid));
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .blk-broken:not([data-rebuilt]) .blk-cell {
+    transform: none;
+  }
+  .blk-broken-hint {
+    display: none;
+  }
+}
+
 /* The page's position in the margin (components/SectionMarker.jsx). Phones:
    only the number, small, in the gutter beside the content. From lg: the
    number and a rail of modules, one per section. */

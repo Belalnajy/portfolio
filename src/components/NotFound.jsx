@@ -1,7 +1,8 @@
 "use client";
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { languageOfPath } from '../lib/language';
 import { FaHome, FaLayerGroup, FaEnvelope } from 'react-icons/fa';
+import BlockNumber from './BlockNumber';
 
 // Nothing ever changes the path under a rendered 404, so there is nothing to
 // subscribe to; the store only exists to read the path after hydration.
@@ -24,6 +25,10 @@ const NotFound = () => {
   const lang = useSyncExternalStore(subscribe, languageNow, languageOnServer);
   const home = lang === 'ar' ? '/ar' : '';
   const english = lang === 'ar' ? { lang: 'en', dir: 'ltr' } : {};
+  // The 404 is the brand mark's blocks, knocked loose. Pressing it puts them
+  // back; pressing again knocks them over. Without JavaScript, and for anyone
+  // who asked for less motion, it is simply shown whole (globals.css).
+  const [rebuilt, setRebuilt] = useState(false);
   return (
     <main className="min-h-screen flex items-center justify-center relative overflow-hidden bg-[rgb(var(--background))]">
       <div className="grain-overlay" aria-hidden="true" />
@@ -38,8 +43,19 @@ const NotFound = () => {
       {/* On a phone the page is a column the height of the screen, with the
           way out at the bottom, under the thumb. */}
       <div className="container mx-auto px-6 relative z-10 text-center py-24 max-md:px-5 max-md:pt-20 max-md:pb-[max(1.5rem,env(safe-area-inset-bottom))] max-md:min-h-[100svh] max-md:flex max-md:flex-col">
-        <p className="font-display font-bold leading-none select-none mb-6" aria-hidden="true">
-          <span className="block text-[7rem] sm:text-[11rem] text-outline">404</span>
+        <button
+          type="button"
+          onClick={() => setRebuilt((value) => !value)}
+          aria-pressed={rebuilt}
+          aria-label={lang === 'ar' ? '404: أعد ترتيب القطع' : '404: put the pieces back'}
+          data-rebuilt={rebuilt ? '' : undefined}
+          className="blk-broken press mx-auto mb-4 block rounded-2xl px-6 pt-6 pb-10 sm:pb-14">
+          <BlockNumber value="404" height={96} className="sm:h-36 sm:w-auto" />
+        </button>
+        <p className="text-xs text-[rgb(var(--muted-foreground))] mb-6 blk-broken-hint" aria-hidden="true">
+          <span lang="en" dir="ltr">{rebuilt ? 'Fixed. That is the job.' : 'Tap the pieces to fix it'}</span>
+          {' · '}
+          <span lang="ar" dir="rtl">{rebuilt ? 'اتصلّحت. ده شغلي.' : 'اضغط على القطع لتصلحها'}</span>
         </p>
 
         <h1 {...english} className="font-display text-2xl sm:text-4xl font-bold text-[rgb(var(--foreground))] mb-3">
