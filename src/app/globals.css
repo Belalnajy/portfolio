@@ -837,6 +837,49 @@
   }
 }
 
+/* A walk through a project's screens inside its cover's frame
+   (components/FramePreview.jsx). Each screen fades in over the cover, top
+   edge kept like the cover's; the marks say which one is showing. */
+.frame-preview {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.frame-preview-screen {
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+.frame-preview-screen[data-shown] {
+  opacity: 1;
+}
+.frame-preview-marks {
+  position: absolute;
+  inset-block-end: 0.6rem;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.frame-preview[data-active] .frame-preview-marks {
+  opacity: 1;
+}
+.frame-preview-marks span {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: rgb(232 237 242 / 0.55);
+  box-shadow: 0 0 0 1px rgb(11 15 20 / 0.45);
+  transition: background-color 0.3s ease, transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.frame-preview-marks span[data-current] {
+  background: rgb(224 160 60);
+  transform: scale(1.4);
+}
+
 /* ---------------------------------------------------------------------------
    Blueprint mode (components/Blueprint.jsx, src/lib/useBlueprint.js)
    <html data-blueprint> shows the page's construction: the column guides the

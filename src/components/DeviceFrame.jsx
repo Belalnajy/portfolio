@@ -62,6 +62,8 @@ const BrowserBar = ({ host }) => (
  * - `alignBar`: in a grid of frames, a bare frame keeps an empty band where
  *   the bar would be, so its screen and the title under it line up with the
  *   browser-framed neighbours.
+ * - `overlay`: drawn over the picture, inside the screen (the home rows put
+ *   a FramePreview here).
  */
 const DeviceFrame = ({
   src,
@@ -76,6 +78,7 @@ const DeviceFrame = ({
   imageClassName = '',
   style,
   alignBar = false,
+  overlay = null,
 }) => {
   const meta = metaProp ?? coverMeta(src);
   const box = ratio === 'natural' ? meta.w / meta.h : ratio;
@@ -102,6 +105,7 @@ const DeviceFrame = ({
         style={{ objectFit: fit, objectPosition: fit === 'cover' ? 'top' : 'center' }}
         className={`absolute inset-0 h-full w-full ${imageClassName}`}
       />
+      {overlay}
     </div>
   );
 

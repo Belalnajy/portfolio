@@ -90,6 +90,8 @@ import dynamic from 'next/dynamic';
 
 // Only needed once a card is opened, so it stays out of the first load.
 const ProjectModal = dynamic(() => import('./ProjectModal'), { ssr: false });
+// Loads nothing and shows nothing until a row is being looked at.
+const FramePreview = dynamic(() => import('./FramePreview'), { ssr: false });
 import { brandColor } from '../lib/brand-colors';
 import { CASE_STUDIES, CASE_STUDY_SLUGS, INDUSTRIES } from '../lib/case-studies';
 import DeviceFrame, { frameKind, hostOf } from './DeviceFrame';
@@ -425,6 +427,10 @@ const ProjectCard = ({ project, index, onClick, headingAs: CardHeading = 'h3' })
   </Reveal>
 );
 
+// The width of a featured row's screen, for next/image: the cover and the
+// preview screens over it ask for the same files.
+const ROW_SIZES = '(min-width: 1280px) 755px, (min-width: 1024px) 560px, (min-width: 768px) 720px, calc(100vw - 40px)';
+
 /**
  * Editorial row for the curated default view: oversized index, screenshot,
  * one-line impact and two routes out: the case study, and the live product
@@ -464,13 +470,20 @@ const FeaturedRow = ({ project, index, isArabic, headingAs: RowHeading = 'h3', e
             // 8 of 12 columns of the 1152px column from 1280, 7 of 12 from
             // 1024, then the full container width; on phones the screen is
             // flush to the card, so the viewport less the 20px gutters.
-            sizes="(min-width: 1280px) 755px, (min-width: 1024px) 560px, (min-width: 768px) 720px, calc(100vw - 40px)"
+            sizes={ROW_SIZES}
             // The first row is the LCP element: fetched with the document
             // instead of waiting for lazy-load to discover it.
             preload={eager}
             style={{ viewTransitionName: `cover-${project.slug}` }}
             className={`transition-colors duration-300 group-hover:border-[rgb(var(--primary))]/40 ${M_FLUSH_FRAME}`}
             imageClassName="transition-transform duration-500 motion-safe:group-hover:scale-[1.015]"
+            // The project's other screens, walked through while the row is
+            // being looked at (FramePreview). Phone-framed covers keep still.
+            overlay={
+              frameKind(project.image, project.mockups) !== 'phone' && (
+                <FramePreview screens={project.screens} sizes={ROW_SIZES} />
+              )
+            }
           />
         </a>
       </div>
@@ -664,7 +677,7 @@ const Projects = ({ variant = 'full' }) => {
   const projectsData = useMemo(
     () =>
       CASE_STUDY_SLUGS.map((slug) => {
-        const { image, mockups, stack, liveUrl, appStoreUrl, github, industry: sector, featured, kind } = CASE_STUDIES[slug];
+        const { image, mockups, gallery, stack, liveUrl, appStoreUrl, github, industry: sector, featured, kind } = CASE_STUDIES[slug];
         return {
           slug,
           featured: Boolean(featured),
@@ -674,6 +687,9 @@ const Projects = ({ variant = 'full' }) => {
           features: asArray(t(`projects.items.${slug}.features`, { returnObjects: true })),
           image,
           mockups: mockups ?? [],
+          // The wide captures only: the row's frame is a browser window, and
+          // a phone capture in it would be a sliver.
+          screens: (gallery ?? []).filter((src) => !src.endsWith('-m.webp')),
           tags: stack,
           // null, not a '#' placeholder, when there is nothing to link to.
           live: liveUrl ?? null,
