@@ -730,12 +730,10 @@
 /* ---------------------------------------------------------------------------
    Block language (src/lib/block-patterns.js)
    The brand mark's modules used as a vocabulary: numbers that are built from
-   them (components/BlockNumber.jsx) and the name in square Kufic
-   (components/KuficName.jsx). Cream for the letterforms, copper for what the
-   mark's movers would be: signs, and the family name.
+   them (components/BlockNumber.jsx). Cream for the numerals, copper for the
+   signs, as the mark's movers are.
    --------------------------------------------------------------------------- */
-.blk-number,
-.kufic {
+.blk-number {
   overflow: visible;
   display: block;
   flex: none;
@@ -744,20 +742,11 @@
   transform-box: fill-box;
   transform-origin: center;
 }
-.blk-ink,
-.kufic-first {
+.blk-ink {
   fill: rgb(var(--foreground));
 }
-.blk-sign,
-.kufic-last {
+.blk-sign {
   fill: rgb(var(--accent-vivid));
-}
-/* Over a photo's scrim the ink is the scrim's, in either theme. */
-.kufic-on-scrim .kufic-first {
-  fill: rgb(var(--on-scrim));
-}
-.kufic-on-scrim .kufic-last {
-  fill: rgb(224 160 60);
 }
 /* A numeral's modules slide to their cell in the next numeral. */
 .blk-slot {
@@ -768,15 +757,11 @@
   opacity: 0;
 }
 /* One-time assembly, as the mark does on load. */
-.kufic .blk-cell,
 .blk-number[data-assemble='mount'] .blk-cell,
 [data-visible] .blk-number[data-assemble='visible'] .blk-cell,
 [data-assembled] .blk-number[data-assemble='visible'] .blk-cell {
   animation: bnAssemble 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
   animation-delay: calc(var(--blk-delay, 0ms) + var(--i) * 22ms);
-}
-.kufic .blk-cell {
-  animation-delay: calc(var(--blk-delay, 250ms) + var(--i) * 14ms);
 }
 /* Waiting for its Reveal: nothing shows until the parent is in view. Only
    with JavaScript on, like the reveals themselves. */
@@ -786,6 +771,67 @@
 .js [data-visible] .blk-number[data-assemble='visible'] .blk-cell,
 .js [data-assembled] .blk-number[data-assemble='visible'] .blk-cell {
   opacity: 1;
+}
+
+/* The page's position in the margin (components/SectionMarker.jsx). Phones:
+   only the number, small, in the gutter beside the content. From lg: the
+   number and a rail of modules, one per section. */
+.section-marker {
+  position: fixed;
+  z-index: 20;
+  inset-inline-end: 3px;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.35s ease;
+}
+.section-marker[data-on] {
+  opacity: 0.55;
+}
+.section-marker-number {
+  height: 9px;
+  width: auto;
+}
+.section-marker-rail {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .section-marker {
+    inset-inline-end: auto;
+    inset-inline-start: 1.25rem;
+  }
+  .section-marker[data-on] {
+    opacity: 1;
+  }
+  .section-marker-number {
+    height: 22px;
+  }
+  .section-marker-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .section-marker-rail span {
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: rgb(var(--border-control) / 0.6);
+    transition: background-color 0.3s ease, transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  .section-marker-rail span[data-current] {
+    background: rgb(var(--accent-vivid));
+    transform: scale(1.45);
+  }
+}
+@media print {
+  .section-marker {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

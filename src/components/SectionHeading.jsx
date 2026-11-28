@@ -1,5 +1,7 @@
 'use client';
 import Reveal from './Reveal';
+import BlockNumber from './BlockNumber';
+import { useSectionNumber } from './SectionMarker';
 
 /**
  * The one heading style every section uses: an optional eyebrow, the title in
@@ -17,9 +19,22 @@ import Reveal from './Reveal';
  * - `className`: width and alignment of the block, e.g. `max-w-6xl mx-auto`
  *   to line up with a centred grid below it.
  */
-const SectionHeading = ({ as: Tag = 'h2', eyebrow, title, subtitle, rise = false, className = '', children }) => (
+const SectionHeading = ({ as: Tag = 'h2', eyebrow, title, subtitle, rise = false, className = '', children }) => {
+  // On the home page each section knows its place (see SectionMarker): the
+  // number is drawn in the brand mark's blocks before the eyebrow and
+  // assembles when the heading is revealed. Decorative: the order of the
+  // headings already says it.
+  const number = useSectionNumber();
+  return (
   <Reveal y={20} duration={0.5} rise={rise} className={`mb-7 md:mb-14 text-start ${className}`}>
-    {eyebrow && <p className="m-eyebrow mb-2.5 md:mb-3">{eyebrow}</p>}
+    {number ? (
+      <div className="flex items-center gap-3 mb-2.5 md:mb-3">
+        <BlockNumber value={number} height={14} className="md:h-5 md:w-auto" assemble={rise ? 'mount' : 'visible'} />
+        {eyebrow && <p className="m-eyebrow">{eyebrow}</p>}
+      </div>
+    ) : (
+      eyebrow && <p className="m-eyebrow mb-2.5 md:mb-3">{eyebrow}</p>
+    )}
     <Tag
       className={`font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-tight text-[rgb(var(--foreground))] mb-3 md:mb-4 ${
         Tag === 'h1' ? 'type-h1' : 'type-h2'
@@ -33,6 +48,7 @@ const SectionHeading = ({ as: Tag = 'h2', eyebrow, title, subtitle, rise = false
     )}
     {children}
   </Reveal>
-);
+  );
+};
 
 export default SectionHeading;

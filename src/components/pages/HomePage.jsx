@@ -9,6 +9,7 @@ import HowWeStart from '../HowWeStart';
 import CtaBand from '../CtaBand';
 import HomeFaq from '../HomeFaq';
 import Contact from '../Contact';
+import SectionMarker, { Numbered } from '../SectionMarker';
 
 /**
  * The short landing page, in the order a client decides: the offer, the
@@ -18,18 +19,23 @@ import Contact from '../Contact';
  * is never more than a scroll away. The experience timeline and the platform
  * suite live on /cv; the full archive on /work; the offer on /services.
  */
+// The numbered sections, in page order: the headings carry the number and the
+// margin marker follows the scroll through the same list.
+const SECTION_IDS = ['projects', 'brands', 'testimonials', 'how-we-start', 'about', 'faq', 'contact'];
+
 const HomePage = ({ lang, bundle }) => (
   <SiteShell lang={lang} bundle={bundle}>
     <Hero />
-    <Projects variant="home" />
-    <BrandLogos />
-    <Testimonials />
+    <Numbered n="01"><Projects variant="home" /></Numbered>
+    <Numbered n="02"><BrandLogos /></Numbered>
+    <Numbered n="03"><Testimonials /></Numbered>
     <CtaBand copy="proof" />
-    <HowWeStart />
-    <About />
+    <Numbered n="04"><HowWeStart /></Numbered>
+    <Numbered n="05"><About /></Numbered>
     <CtaBand copy="questions" />
-    <HomeFaq lang={lang} />
-    <Contact />
+    <Numbered n="06"><HomeFaq lang={lang} /></Numbered>
+    <Numbered n="07"><Contact /></Numbered>
+    <SectionMarker ids={SECTION_IDS} />
   </SiteShell>
 );
 
