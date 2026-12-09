@@ -70,7 +70,7 @@ export const CASE_STUDIES = {
   opptmakers: {
     name: 'Opportunities Makers',
     image: '/covers/opptmakers.webp',
-    liveUrl: 'https://opptmakers.cloud/login',
+    // Private internal system: described, never linked (owner, 2026-12-09).
     stack: ['Next.js', 'NestJS', 'PostgreSQL', 'React', 'Tailwind', 'Docker'],
     industry: 'systems',
     mockups: ['/covers/opptmakers.webp'],
@@ -81,7 +81,7 @@ export const CASE_STUDIES = {
   'opptmakers-platforms': {
     name: 'Opportunities Makers Platforms',
     image: '/covers/opptmakers-platforms.webp',
-    liveUrl: 'https://platforms.opptmakers.cloud/login',
+    // Private internal system: described, never linked (owner, 2026-12-09).
     stack: ['Next.js', 'NestJS', 'PostgreSQL', 'React', 'Tailwind', 'Docker'],
     industry: 'systems',
     mockups: ['/covers/opptmakers-platforms.webp'],
