@@ -46,6 +46,16 @@ export const CASE_STUDIES = {
     updated: '2026-11-11',
     gallery: ['/gallery/oxgym-d1.webp', '/gallery/oxgym-d2.webp', '/gallery/oxgym-b-d3.webp', '/gallery/oxgym-d4.webp', '/gallery/oxgym-m.webp'],
   },
+  critical: {
+    name: 'CRITICAL',
+    image: '/covers/critical.webp',
+    liveUrl: 'https://criticalwear.store/',
+    stack: ['Next.js', 'React', 'TypeScript', 'PostgreSQL', 'Prisma', 'Tailwind', 'Three.js', 'PWA', 'Nginx'],
+    industry: 'commerce',
+    featured: true,
+    updated: '2026-12-09',
+    gallery: ['/gallery/critical-d1.webp', '/gallery/critical-d2.webp', '/gallery/critical-d3.webp', '/gallery/critical-d4.webp', '/gallery/critical-m.webp'],
+  },
   'coach-nasser': {
     name: 'Coach Mohamed Nasser',
     image: '/covers/coach-nasser.webp',

@@ -134,6 +134,9 @@ const hideFloatingWidgets = () => {
  */
 const TARGETS = [
   { slug: 'oxgym', url: 'https://oxgym-eg.com/' },
+  // The hero only: the 3D hang tag below it is in the gallery, and its
+  // string would otherwise peek into the bottom of the frame.
+  { slug: 'critical', url: 'https://criticalwear.store/', wait: 5000, css: 'canvas { display: none !important; }' },
   { slug: 'opptmakers', url: 'https://opptmakers.cloud/login' },
   { slug: 'opptmakers-platforms', url: 'https://platforms.opptmakers.cloud/login' },
   { slug: 'bilqalam', url: 'https://bilqalaminstitute.net/' },

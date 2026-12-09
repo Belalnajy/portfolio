@@ -178,6 +178,18 @@ const en = {
               'One validated config folder; empty sections hide themselves'
             ]
           },
+          critical: {
+            impact: 'Stock per colour and size',
+            title: 'CRITICAL – Custom Store for a Menswear Brand',
+            desc: 'An online store built from scratch for an Egyptian menswear brand, with the dashboard that runs it: orders, cash on delivery, returns and stock counted per colour and size. On the brand\'s own server, and installable on a phone.',
+            features: [
+              'Animated storefront with a 3D hang tag, live search and a cart drawer',
+              'Sizes switch off the moment their last piece is ordered',
+              'Cash on delivery with delivery fees per governorate and promo codes',
+              'Dashboard: orders, payments, returns and refunds, inventory and reports',
+              'Staff roles, an activity log and a stock history for every piece'
+            ]
+          },
           oxgym: {
             impact: 'Website + system + members app',
             title: 'OX GYM – Complete Gym Package',
