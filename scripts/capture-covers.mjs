@@ -137,6 +137,10 @@ const TARGETS = [
   // The hero only: the 3D hang tag below it is in the gallery, and its
   // string would otherwise peek into the bottom of the frame.
   { slug: 'critical', url: 'https://criticalwear.store/', wait: 5000, css: 'canvas { display: none !important; }' },
+  // The 3D logo drop is skipped on software rendering, which is what headless
+  // Chrome has; ?force3d draws it anyway, and it needs the long wait to
+  // compile its shader there.
+  { slug: 'idrar', url: 'https://idrar.org/?force3d', wait: 25000 },
   { slug: 'opptmakers', url: 'https://opptmakers.cloud/login' },
   { slug: 'opptmakers-platforms', url: 'https://platforms.opptmakers.cloud/login' },
   { slug: 'bilqalam', url: 'https://bilqalaminstitute.net/' },

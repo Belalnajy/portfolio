@@ -22,6 +22,7 @@ export const COVER_META = {
   '/covers/dpms.webp': { w: 1920, h: 1000, blur: 'data:image/webp;base64,UklGRi4AAABXRUJQVlA4ICIAAAAwAQCdASoQAAgAA4BaJaQAA3AA/vSrktEkHoHNbt5huQAA' },
   '/covers/hcholding.webp': { w: 1920, h: 1000, blur: 'data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAwAgCdASoQAAgAA4BaJZACdAYr7kouIrHdAADOPbbpjkG4GGKji3pY/Pil58hn8xP4nSNpR1C9GP2CW4d4WYQjT9RXKL0FGaQAAA==' },
   '/covers/hms_odoo.webp': { w: 1200, h: 600, blur: 'data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoQAAgAA4BaJYgCdADHU5WBqgAA/vYK6CZsM+Opww7KvVrajw/LwqrexjwJQOpvWFCd5mBJEYPS1H8OZbBwHmr4AAA=' },
+  '/covers/idrar.webp': { w: 1920, h: 1000, blur: 'data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoQAAgAA4BaJQBOgCPtYrzx6AD+psyd4qAnVPfoTWJlZEZId5xlBB+Zvh1KcV7e7jVpRZ60+56KZidKdqfoTMIU4IwCAA==' },
   '/covers/indstrz.webp': { w: 1920, h: 1000, blur: 'data:image/webp;base64,UklGRm4AAABXRUJQVlA4WAoAAAAQAAAADwAABwAAQUxQSA0AAAABD9D/iAjMf0T/YwAAAFZQOCA6AAAA8AEAnQEqEAAIAAOAWiWUAnQBDvjVDQoAAP7mCz+ZtQeNma6Jh8ICoqUDl08vMz8ySjtNJhE/fIGAAA==' },
   '/covers/injaz.webp': { w: 1920, h: 1000, blur: 'data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACwAQCdASoQAAgAA4BaJQBOgB6GLqrAAM49twjIETJ58MVhjCZ1lmtNH6naZ51/NQia7vgCJu0bbr31rgtII4mabS3vRBYA' },
   '/covers/inventory.webp': { w: 1200, h: 608, blur: 'data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAACwAQCdASoQAAgAA4BaJZQAAudZBywAAP6Kez1nxTIA5ZC+Xb0o74zwAAA=' },

@@ -178,6 +178,18 @@ const en = {
               'One validated config folder; empty sections hide themselves'
             ]
           },
+          idrar: {
+            impact: 'Real 3D, mid-90s on mobile',
+            title: 'Idrar – Health Association Website',
+            desc: 'A static Arabic website for a licensed breastfeeding-awareness association in Saudi Arabia, replacing its platform template. The hero is the logo drawn as a 3D drop in WebGL with no 3D library, and the site runs on its own server and domain.',
+            features: [
+              'Logo raymarched in WebGL with hand-written GLSL; a still CSS drop where 3D would be slow',
+              'Cards that tilt, swipe rows on phones and scroll effects, built around the phone',
+              'Governance pages: licence, board, general assembly and policies with their PDFs',
+              'Donation page with a 3D bank card, and a page for the association\'s scientific journal',
+              'Static files behind nginx with HTTPS, own domain and rollback releases'
+            ]
+          },
           critical: {
             impact: 'Stock per colour and size',
             title: 'CRITICAL – Custom Store for a Menswear Brand',

@@ -56,6 +56,16 @@ export const CASE_STUDIES = {
     updated: '2026-12-09',
     gallery: ['/gallery/critical-d1.webp', '/gallery/critical-d2.webp', '/gallery/critical-d3.webp', '/gallery/critical-d4.webp', '/gallery/critical-m.webp'],
   },
+  idrar: {
+    name: 'Idrar Association',
+    image: '/covers/idrar.webp',
+    liveUrl: 'https://idrar.org/',
+    stack: ['Next.js', 'React', 'TypeScript', 'Tailwind', 'WebGL', 'GLSL', 'Nginx', 'RTL', 'SEO'],
+    industry: 'healthcare',
+    featured: true,
+    updated: '2026-12-10',
+    gallery: ['/gallery/idrar-d1.webp', '/gallery/idrar-d2.webp', '/gallery/idrar-d3.webp', '/gallery/idrar-d4.webp', '/gallery/idrar-m.webp'],
+  },
   'coach-nasser': {
     name: 'Coach Mohamed Nasser',
     image: '/covers/coach-nasser.webp',
