@@ -404,12 +404,18 @@
      reveal lead distances, anchor offsets, the document's height, rows a
      filter adds later. The estimated height only stands in for a part until
      it is drawn. Only under `.js`: without JavaScript nothing would end it.
-     A browser without `:has()` skips the two parts that need it (`:is()`
-     forgives them), one without `:is()` the whole rule. */
+     A browser without `:is()` skips the whole rule.
+     The parts are named, and found from the block before them (`#home ~`),
+     on purpose. Written as `.site-main:has(> #home) > :not(#home, #projects)`
+     the same rule cost a restyle of everything inside <main> each time the
+     parser added a section to it (`:has()` had to be asked again, and its
+     subject could be any element), and of the whole document when
+     `data-rendered` was set on <html> (about 40 ms each, on a laptop). A
+     named part is restyled alone. Add a new deferred part to both lists. */
   .js:not([data-rendered])
     :is(
-      .site-main:has(> #home) > :not(#home, #projects),
-      .m-page-top:has(> #projects) > :not(#projects),
+      .site-main > #home ~ :is(#brands, #testimonials, #how-we-start, #about, #faq, #contact, .cta-band),
+      .m-page-top > #projects ~ :is(#skills, #certifications),
       #project-results > article:nth-child(n + 3),
       .site-main + footer
     ):not([data-rendered]) {
@@ -4837,7 +4843,12 @@ html {
 .tm-score > * {
   padding: 0.875rem 1rem;
 }
-.tm-score > * + * {
+/* Every cell after the first. Not `> * + *`: a sibling selector with no
+   class or tag on either side makes the browser restyle the whole subtree of
+   any element a child is added to or removed from, anywhere in the document
+   (measured: two restyles of the entire page, 30-50 ms each, while it
+   loads, and one for every menu, sheet or toast that mounts later). */
+.tm-score > :where(:not(:first-child)) {
   border-inline-start: 1px solid rgb(var(--border-subtle));
 }
 .tm-score-main {
