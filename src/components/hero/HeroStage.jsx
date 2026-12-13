@@ -16,9 +16,9 @@ import { STAGE_PROJECTS } from './stage-data';
  *
  * A browser window, the same product on a phone in front of it, and two more
  * of its screens further back, on one plane that leans away from the
- * headline. Around them, at their own depths: the freelance proof as three
- * glass chips (the facts the hero's panel used to carry) and a few of the
- * brand mark's modules. Styles: the `v3:hero` block in globals.css.
+ * headline. In front of them, at its own depth: the freelance proof as three
+ * glass chips (the facts the hero's panel used to carry). Styles: the
+ * `v3:hero` block in globals.css.
  *
  * - It turns with the pointer anywhere on the page, or with the phone's tilt
  *   (useTilt, scope 'window'), and tips back and sinks as the hero scrolls
@@ -258,12 +258,6 @@ const HeroStage = () => {
                 <div className="hs-layer hs-back depth-1" aria-hidden="true">
                   <span className="hs-slot preserve-3d">{faces('back')}</span>
                 </div>
-
-                {/* The brand mark's modules, on its own grid pitch, each at a
-                    different depth: in line at rest, apart when the stage turns. */}
-                <span className="hs-block hs-block-a depth-1" aria-hidden="true" />
-                <span className="hs-block hs-block-b depth-3" aria-hidden="true" />
-                <span className="hs-block hs-block-c depth-4" aria-hidden="true" />
 
                 <div className="hs-layer hs-main depth-2" aria-hidden="true">
                   {/* A pointer shortcut to the case study, like the screens of
