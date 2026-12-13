@@ -3,6 +3,7 @@ import SiteShell from '../SiteShell';
 import Projects from '../Projects';
 import Skills from '../Skills';
 import Certifications from '../Certifications';
+import HydrationChain from '../HydrationChain';
 
 /** The complete body of work: full archive with filters, skills, certificates. */
 const WorkPage = ({ lang, bundle }) => (
@@ -11,8 +12,11 @@ const WorkPage = ({ lang, bundle }) => (
         768 the page opens 32px under the (shorter) phone header. */}
     <div className="pt-16 m-page-top">
       <Projects />
-      <Skills />
-      <Certifications />
+      {/* Far below the archive: hydrated after it, one at a time. */}
+      <HydrationChain>
+        <Skills />
+        <Certifications />
+      </HydrationChain>
     </div>
   </SiteShell>
 );
