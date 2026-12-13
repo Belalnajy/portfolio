@@ -80,7 +80,7 @@ const About = () => {
                   />
                   <span aria-hidden="true" className="ab-photo-shade scrim-b" />
                 </div>
-                <div className="ab-plate slide-2">
+                <div className="ab-plate tilt-slide-2">
                   <p className="text-[rgb(var(--on-scrim))] font-display font-bold text-2xl max-md:text-[1.5rem] leading-tight">
                     {t('about.values.name')}
                   </p>

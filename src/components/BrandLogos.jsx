@@ -127,7 +127,7 @@ const BrandLogos = () => {
   // (and re-rendering) for the whole visit.
   const sectionRef = useRef(null);
   // The wall is one plane, leaning back a little, that turns towards the
-  // pointer (`.wall` in globals.css).
+  // pointer (`.logo-wall` in globals.css).
   const stage = useTilt({ ease: 0.08 });
   const [offscreen, setOffscreen] = useState(false);
   // Content that keeps changing on its own needs a way to stop it
@@ -177,16 +177,29 @@ const BrandLogos = () => {
       data-plane="floor"
       id="brands">
       <div className="shell relative z-10">
-        <SectionHeading
-          eyebrow={t('mHome.eyebrow.brands')}
-          title={t('brands.title')}
-          subtitle={t('brands.subtitle')}
-        />
+        {/* Content that keeps changing needs a way to stop it (WCAG 2.2.2).
+            An icon button at the heading's edge, named by the same strings
+            the labelled pill carried. */}
+        <div className="logo-wall-head">
+          <SectionHeading
+            eyebrow={t('mHome.eyebrow.brands')}
+            title={t('brands.title')}
+            subtitle={t('brands.subtitle')}
+          />
+          <button
+            type="button"
+            onClick={() => setPaused((was) => !was)}
+            aria-label={paused ? t('a11y.logos_play') : t('a11y.logos_pause')}
+            title={paused ? t('a11y.logos_play') : t('a11y.logos_pause')}
+            className="logo-wall-pause press">
+            {paused ? <FaPlay aria-hidden="true" /> : <FaPause aria-hidden="true" />}
+          </button>
+        </div>
 
         {/* The wall. Left-to-right in both languages: it is a set of marks,
             not a sentence, and the order carries no meaning. */}
-        <div ref={stage} className="wall-stage stage-3d">
-          <ul className="wall grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 md:gap-4" dir="ltr">
+        <div ref={stage} className="logo-wall-stage stage-3d">
+          <ul className="logo-wall grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 md:gap-4" dir="ltr">
             {tiles.map((tile, index) => (
               <li key={index} className="logo-flip">
                 {/* A tile is a thin slab: two faces and the copper edges that
@@ -202,15 +215,6 @@ const BrandLogos = () => {
           </ul>
         </div>
 
-        <div className="mt-8 max-md:mt-5 flex justify-center">
-          <button
-            type="button"
-            onClick={() => setPaused((was) => !was)}
-            className="press inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full border border-[rgb(var(--border-control))] text-sm font-semibold text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:border-[rgb(var(--primary))] transition-colors">
-            {paused ? <FaPlay aria-hidden="true" className="text-xs" /> : <FaPause aria-hidden="true" className="text-xs" />}
-            {paused ? t('a11y.logos_play') : t('a11y.logos_pause')}
-          </button>
-        </div>
       </div>
     </section>
   );

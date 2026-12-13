@@ -1130,8 +1130,7 @@ const en = {
         services: 'Services',
         get_in_touch: 'Get in Touch',
         follow_me: 'Follow me on platforms',
-        back_to_top: 'Back to Top',
-        connect: 'Connect',
+        back_to_top: 'Back to Top'
       },
       notifications: {
         cv_success: 'CV downloaded successfully!',

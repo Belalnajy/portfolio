@@ -96,7 +96,7 @@ const Footer = () => {
   // horizon, and under it the way back to the top (`.ft-*` in globals.css).
   return (
     <footer
-      className="ft relative text-[rgb(var(--foreground))] pt-14 md:pt-20 pb-[calc(var(--tabbar-total)+1.5rem)] md:pb-0 overflow-hidden text-start">
+      className="ft-root relative text-[rgb(var(--foreground))] pt-14 md:pt-20 pb-[calc(var(--tabbar-total)+1.5rem)] md:pb-0 overflow-hidden text-start">
       <div className="shell relative z-10">
         <div className="ft-grid">
           {/* Brand */}

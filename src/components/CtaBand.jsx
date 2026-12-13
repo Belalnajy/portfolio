@@ -45,7 +45,7 @@ const CtaBand = ({ copy }) => {
               <i />
               <i />
             </span>
-            <div className="cta-copy slide-1">
+            <div className="cta-copy tilt-slide-1">
               <p className="font-display text-xl sm:text-2xl lg:text-[1.75rem] font-bold text-[rgb(var(--foreground))] leading-snug rtl:leading-[1.6]">
                 {t(`cta_band.${copy}.title`)}
               </p>
@@ -53,7 +53,7 @@ const CtaBand = ({ copy }) => {
                 {t(`cta_band.${copy}.body`)}
               </p>
             </div>
-            <div className="cta-actions slide-2">
+            <div className="cta-actions tilt-slide-2">
               <a
                 href={mounted ? whatsappUrl(t('whatsapp.message')) : undefined}
                 target="_blank"

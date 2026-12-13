@@ -4613,23 +4613,54 @@ html {
   }
 }
 
-/* --- Text layers on a tilting stage (`.slide-1`, `.slide-2`) -----------------
+/* --- The page column from 1280px ---------------------------------------------
+   From xl the corners of the screen hold floating controls: the theme toggle
+   and the section marker on the start side (to 80px in), the assistant and
+   WhatsApp on the end side. Between 1280 and 1343px the page column started
+   59px in, under them. As the rules above do for 768 to 1279px ("the contact
+   dock"), the gutters grow just enough to keep the column 96px clear, and
+   fall back to 1.5rem once its own margin is that wide (1344px). The `%` is
+   the viewport without its scrollbar, so the three kinds of column (.shell,
+   a bare .container, a .container capped at 72rem) land on the same line.
+   Narrower columns (max-w-5xl and below) already clear it. The hero keeps
+   its full column: at 1280px its headline is set to the width it has, and
+   nothing floats over it but the theme toggle under its last line. */
+@media (min-width: 1280px) {
+  .shell {
+    padding-inline: max(1.5rem, calc(696px - 50%));
+  }
+  #home .shell {
+    padding-inline: 1.5rem;
+  }
+  .site-main .container:not(.bleed):not([class*='max-w-']) {
+    padding-inline: clamp(1.5rem, calc(736px - 50%), 96px);
+  }
+  .site-main .container.max-w-6xl:not(.bleed) {
+    padding-inline: clamp(1.5rem, calc(672px - 50%), 96px);
+  }
+  /* The footer's last rule follows its column. */
+  .ft-end::before {
+    inset-inline: max(1.5rem, calc(696px - 50%));
+  }
+}
+
+/* --- Text layers on a tilting stage (`.tilt-slide-1`, `.tilt-slide-2`) -----------------
    The same parallax as .depth-*, but slid across the surface instead of
    lifted off it: text that perspective scales goes soft, and these rest at
    exactly their own size. */
-.slide-1 {
+.tilt-slide-1 {
   --slide: 1;
 }
-.slide-2 {
+.tilt-slide-2 {
   --slide: 2;
 }
-.slide-1,
-.slide-2 {
+.tilt-slide-1,
+.tilt-slide-2 {
   transform: translate(calc(var(--tilt-x) * var(--slide) * 5px), calc(var(--tilt-y) * var(--slide) * 5px));
 }
 @media (prefers-reduced-motion: reduce) {
-  .slide-1,
-  .slide-2 {
+  .tilt-slide-1,
+  .tilt-slide-2 {
     transform: none;
   }
 }
@@ -4722,7 +4753,42 @@ html {
    tiles that are thin slabs: a white plate on each side, copper on the edge
    that shows as a tile turns over, and the light leaving one face and
    arriving on the other through the turn. */
-.wall-stage {
+/* The heading row: the wall's pause control is a quiet icon button at its
+   end (the page has other pause pills; this one does not need the words). */
+.logo-wall-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.logo-wall-head > .sec-head {
+  flex: 1;
+  min-width: 0;
+}
+.logo-wall-pause {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 1.75rem;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--border-control) / 0.55);
+  font-size: 0.75rem;
+  color: rgb(var(--muted-foreground));
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.logo-wall-pause:hover {
+  color: rgb(var(--foreground));
+  border-color: rgb(var(--accent));
+  background: rgb(var(--accent) / 0.08);
+}
+@media (min-width: 48rem) {
+  .logo-wall-pause {
+    margin-bottom: 3.5rem;
+  }
+}
+.logo-wall-stage {
   perspective: 1500px;
   perspective-origin: 50% 20%;
 }
@@ -4772,7 +4838,7 @@ html {
   --face-dim: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wall {
+  .logo-wall {
     transform: rotateX(calc(10deg - var(--tilt-y) * 4deg)) rotateY(calc(var(--tilt-x) * 5deg));
     transform-origin: 50% 70%;
   }
@@ -4815,7 +4881,7 @@ html {
   }
 }
 @media (max-width: 47.99rem) {
-  .wall-stage {
+  .logo-wall-stage {
     perspective: 900px;
   }
 }
@@ -5207,6 +5273,14 @@ html {
   .tm-card[data-len='s'] .tm-quote p {
     font-size: 2rem;
   }
+  /* A two- or three-line review: large enough to fill its plate. */
+  .tm-card[data-len='m'] .tm-quote p {
+    font-size: 1.5rem;
+    line-height: 1.5;
+  }
+  [dir='rtl'] .tm-card[data-len='m'] .tm-quote p {
+    line-height: 1.75;
+  }
   .tm-card[data-len='l'] .tm-quote p {
     font-size: 0.9375rem;
     line-height: 1.7;
@@ -5238,6 +5312,11 @@ html {
 @media (min-width: 64rem) {
   .tm-track {
     --tm-w: min(54vw, 44rem);
+    /* The row still runs to the edges of the screen, but the neighbours
+       dissolve before the columns the section marker and the floating
+       buttons stand in. */
+    -webkit-mask-image: linear-gradient(90deg, transparent 5rem, #000 12.5rem, #000 calc(100% - 12.5rem), transparent calc(100% - 5rem));
+    mask-image: linear-gradient(90deg, transparent 5rem, #000 12.5rem, #000 calc(100% - 12.5rem), transparent calc(100% - 5rem));
   }
 }
 /* A card is a share of the page column (the stage), not of the screen,
@@ -5411,7 +5490,7 @@ html {
 /* --- Call-to-action slab (components/CtaBand.jsx) --------------------------
    A copper-edged slab standing on the line between two sections. The edge is
    a gradient border; the three hard shadows under it are its thickness. The
-   copy and the buttons slide over its face as it turns (.slide-*), three
+   copy and the buttons slide over its face as it turns (.tilt-slide-*), three
    brand modules stand off its corner, and a band of light crosses it once when it
    comes on screen; after that a soft glare follows the pointer. */
 .cta-band {
@@ -5878,7 +5957,7 @@ html {
 /* --- About (components/About.jsx) ------------------------------------------
    The portrait as an object: the print, a name plate over its corner, and
    copper modules behind and in front of it, each at its own depth
-   (.depth-*, .slide-* and the translateZ below), on a stage that turns towards the
+   (.depth-*, .tilt-slide-* and the translateZ below), on a stage that turns towards the
    pointer. Beside it the story; under both, the core stack as lit plates. */
 .ab-grid {
   display: grid;
@@ -6131,7 +6210,7 @@ html {
   .ab-base > * {
     grid-column: 1;
   }
-  .ab-base .sky {
+  .ab-base .sky-window {
     display: contents;
   }
   .ab-base .sky-scene {
@@ -6149,7 +6228,7 @@ html {
    of the hour, the sun or the moon on its arc, the sea under it. A picture,
    so it keeps its own colours in both themes. Before the hour is known it is
    an empty pane of the card's own surface, already at its size. */
-.sky {
+.sky-window {
   margin-top: 1rem;
 }
 .sky-scene {
@@ -6427,6 +6506,20 @@ html {
 .ct-card-primary .ct-card-value {
   font-size: 0.9375rem;
 }
+.ct-card-arrow {
+  display: none;
+  flex: none;
+  font-size: 0.75rem;
+  color: rgb(var(--muted-foreground));
+  transition: transform 0.3s var(--ease-out), color 0.3s ease;
+}
+.ct-card-link:hover .ct-card-arrow {
+  color: rgb(var(--accent));
+  transform: translateX(4px);
+}
+[dir='rtl'] .ct-card-link:hover .ct-card-arrow {
+  transform: translateX(-4px);
+}
 .ct-card-go {
   flex: none;
   display: grid;
@@ -6634,17 +6727,23 @@ html {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: 3.5rem;
   }
-  /* The plates share out the form's height between them: icon at the top of
-     each, its name and value at the foot. */
+  /* One plate to a row, sharing out the form's height between them: icon,
+     then the name and value, then (where it opens something) an arrow. */
   .ct-ways {
-    grid-template-rows: auto 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto repeat(4, minmax(4.75rem, 1fr));
   }
   .ct-card:not(.ct-card-primary) {
-    justify-content: space-between;
-    min-height: 9.5rem;
+    flex-direction: row;
+    align-items: center;
+    gap: 1.125rem;
+    padding: 0.875rem 1.5rem;
   }
-  .ct-card:not(.ct-card-primary) > div {
-    flex: none;
+  .ct-card:not(.ct-card-primary) .ct-card-title {
+    margin-bottom: 0.125rem;
+  }
+  .ct-card-arrow {
+    display: block;
   }
   .ct-form {
     padding: 2.5rem;
@@ -6662,11 +6761,11 @@ html {
    The link columns, then the name laid on the floor: set very large, tipped
    back in perspective so it runs away to the horizon the footer opens on,
    over a faint grid. Then the line with the way back to the top. */
-.ft {
+.ft-root {
   border-top: 1px solid rgb(var(--border-subtle));
   background: linear-gradient(180deg, rgb(var(--surface)), rgb(var(--bg)) 55%);
 }
-.ft::before {
+.ft-root::before {
   content: '';
   position: absolute;
   inset-inline: 0;
@@ -6810,14 +6909,21 @@ html {
   -webkit-background-clip: text;
   background-clip: text;
   transform-origin: 50% 100%;
-  transform: rotateX(54deg);
+  transform: rotateX(50deg);
 }
 :root[data-theme='light'] .ft-wordmark {
   background-image: linear-gradient(180deg, rgb(var(--accent-vivid) / 0.1) 8%, rgb(var(--accent-vivid) / 0.85) 62%, rgb(var(--accent)));
 }
+/* Arabic: the marks above the letters (the dot of the noon) sit at the very
+   top of the line, where the Latin capitals have nothing to lose: no fade to
+   nothing there, the copper holds all the way up. */
 :lang(ar) .ft-wordmark {
   line-height: 1.3;
   bottom: 0.3em;
+  background-image: linear-gradient(180deg, rgb(var(--accent-vivid) / 0.72), rgb(var(--accent-vivid) / 0.82) 60%, rgb(var(--text) / 0.92));
+}
+:root[data-theme='light']:lang(ar) .ft-wordmark {
+  background-image: linear-gradient(180deg, rgb(var(--accent-vivid) / 0.75), rgb(var(--accent-vivid) / 0.9) 60%, rgb(var(--accent)));
 }
 .ft-end {
   position: relative;
@@ -6923,6 +7029,7 @@ html {
   .ct-card-link:hover,
   .ct-card-link:focus-within,
   .ct-card-link:hover .ct-card-icon,
+  .ct-card-link:hover .ct-card-arrow,
   .ct-card-primary:hover .ct-card-go,
   .ct-submit:hover:not(:disabled),
   .ct-submit:active:not(:disabled),
