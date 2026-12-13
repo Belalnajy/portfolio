@@ -4607,6 +4607,29 @@ html {
   .site-main + footer { --defer-h: 710px; }
 }
 
+/* Reduced motion: hover and press still change colour and edge, nothing
+   lifts or slides. */
+@media (prefers-reduced-motion: reduce) {
+  .ct-card-link:hover,
+  .ct-card-link:focus-within,
+  .ct-card-link:hover .ct-card-icon,
+  .ct-card-primary:hover .ct-card-go,
+  .ct-submit:hover:not(:disabled),
+  .ct-submit:active:not(:disabled),
+  .tm-arrow:hover,
+  .tm-pick:hover .tm-pick-avatar,
+  .ab-tech:hover,
+  .cta-primary:hover,
+  .rescue-door:hover,
+  .rescue-door:hover .rescue-cta-arrow,
+  .ft-social:hover,
+  .ft-link:hover,
+  .ft-cta:hover,
+  .ft-top:hover .ft-top-arrow {
+    transform: none;
+  }
+}
+
 /* Browsers without color-mix(): the tinted surfaces fall back to the plain
    surface with a copper edge. */
 @supports not (color: color-mix(in srgb, red, blue)) {
