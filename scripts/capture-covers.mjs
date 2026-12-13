@@ -141,8 +141,6 @@ const TARGETS = [
   // Chrome has; ?force3d draws it anyway, and it needs the long wait to
   // compile its shader there.
   { slug: 'idrar', url: 'https://idrar.org/?force3d', wait: 25000 },
-  { slug: 'opptmakers', url: 'https://opptmakers.cloud/login' },
-  { slug: 'opptmakers-platforms', url: 'https://platforms.opptmakers.cloud/login' },
   { slug: 'bilqalam', url: 'https://bilqalaminstitute.net/' },
   {
     slug: 'indstrz',
