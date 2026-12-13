@@ -2217,3 +2217,819 @@ html {
     transform: none;
   }
 }
+
+/* === v3:hero === */
+/* ---------------------------------------------------------------------------
+   The hero in depth: its atmosphere (components/hero/HeroBackdrop.jsx) and
+   the work stage beside the headline (components/hero/HeroStage.jsx).
+
+   The stage is one `.stage-3d` (the shared Depth block above) that is also a
+   size container, so every length inside it is in `cqw`: the whole
+   composition scales with the stage's width and is laid out once, in
+   percentages, for desktop and once for phones. Layers:
+     .hs            the theatre: perspective, container, fades as it leaves
+     .hs-tip        tips back and sinks with --leave (use-scroll-leave.js)
+     .hs-pose       the resting angle, leaning away from the headline
+     .tilt-surface  follows the pointer / the phone (use-tilt.js)
+     .hs-layer      one object, placed with --x/--y/--w and a .depth-N
+     .hs-slot       its entrance, once, from the first paint
+     .hs-face       one project's picture in its frame; .hs-in / .hs-out
+                    are the change between projects
+   --hs-dir is 1 in LTR and -1 in RTL: the layout mirrors through logical
+   insets, and every angle and shadow offset is multiplied by it, so the
+   light always comes from the top start corner.
+   Only transform and opacity animate. Under reduced motion nothing does and
+   the composition lies flat (the .depth-N rules already drop out), stacked
+   by z-index.
+   --------------------------------------------------------------------------- */
+
+/* --- Atmosphere --------------------------------------------------------- */
+/* The copper light from the top start corner of the section. */
+.hb-light {
+  --hb-start: 6%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(62% 52% at var(--hb-start) -8%, rgb(var(--accent) / 0.16), transparent 70%);
+}
+[dir='rtl'] .hb-light {
+  --hb-start: 94%;
+}
+:root[data-theme='light'] .hb-light {
+  background: radial-gradient(62% 52% at var(--hb-start) -8%, rgb(var(--accent-vivid) / 0.2), transparent 70%);
+}
+/* The floor under the stage. It hangs from the stage's frame (so the horizon
+   is always behind the screens and the lines meet under their centre), runs
+   far past it on both sides (the hero clips it), and sits under everything
+   else in the hero: z-index -1 inside the hero's own stacking context. */
+.hb-floor {
+  --hb-line: 0.17;
+  /* How far the floor reaches to the sides before the fog takes it, and how
+     far that pool is pushed towards the end side, away from the headline. */
+  --hb-reach: 46rem;
+  --hb-shift: 0rem;
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  z-index: -1;
+  width: 180rem;
+  height: 27rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+  color: rgb(var(--foreground));
+}
+:root[data-theme='light'] .hb-floor {
+  --hb-line: 0.16;
+}
+.hb-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--hb-line);
+}
+/* Fog: the distance dissolves into the page, the sides fall away from the
+   stage, and the near edge hands over to the next section. */
+.hb-fog {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgb(var(--background)) 0%, rgb(var(--background) / 0.55) 14%, rgb(var(--background) / 0) 46%, rgb(var(--background) / 0) 62%, rgb(var(--background)) 100%),
+    radial-gradient(var(--hb-reach) 130% at calc(50% + var(--hs-dir, 1) * var(--hb-shift)) 22%, rgb(var(--background) / 0) 36%, rgb(var(--background)) 100%);
+}
+@media (min-width: 64rem) {
+  .hb-floor {
+    --hb-reach: 23rem;
+    --hb-shift: 5rem;
+  }
+}
+@media (min-width: 80rem) {
+  .hb-floor {
+    --hb-reach: 40rem;
+    --hb-shift: 6rem;
+  }
+}
+/* The horizon: a hairline of copper under the stage, and its glow above. */
+.hb-horizon {
+  position: absolute;
+  inset-inline: 0;
+  top: -9rem;
+  height: calc(9rem + 1px);
+  background:
+    radial-gradient(26rem 1px at 50% 100%, rgb(var(--accent-vivid) / 0.6), transparent) bottom / 100% 1px no-repeat,
+    radial-gradient(32rem 9rem at 50% 100%, rgb(var(--accent-vivid) / 0.13), transparent 72%);
+}
+:root[data-theme='light'] .hb-horizon {
+  background:
+    radial-gradient(26rem 1px at 50% 100%, rgb(var(--accent-vivid) / 0.7), transparent) bottom / 100% 1px no-repeat,
+    radial-gradient(36rem 10rem at 50% 100%, rgb(255 255 255 / 0.9), transparent 72%);
+}
+
+/* --- The stage ---------------------------------------------------------- */
+.hs-root {
+  --hs-dir: 1;
+  --hs-sheen: 135deg;
+  --hs-edge: 255 255 255;
+  --hs-cast: var(--scrim);
+  --hs-cast-a: 0.72;
+  /* A change between projects: where the arriving screen comes from and
+     where the leaving one goes. "Next" comes out of the distance and leaves
+     past the viewer; "previous" runs the other way. */
+  --hs-in-z: -52cqw;
+  --hs-in-y: 4cqw;
+  --hs-out-z: 15cqw;
+  --hs-out-y: -3cqw;
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+[dir='rtl'] .hs-root {
+  --hs-dir: -1;
+  --hs-sheen: 225deg;
+}
+.hs-root[data-direction='-1'] {
+  --hs-in-z: 15cqw;
+  --hs-in-y: -3cqw;
+  --hs-out-z: -52cqw;
+  --hs-out-y: 4cqw;
+}
+:root[data-theme='light'] .hs-root {
+  --hs-cast: 74 52 24;
+  --hs-cast-a: 0.3;
+}
+.hs {
+  --tilt-max: 6deg;
+  --depth-step: 5.5cqw;
+  position: relative;
+  aspect-ratio: 100 / 90;
+  container-type: inline-size;
+  perspective: 1500px;
+  perspective-origin: 50% 42%;
+  opacity: calc(1 - var(--leave, 0) * 0.9);
+}
+/* The stage's box without its containment: what the floor hangs from. */
+.hs-frame {
+  position: relative;
+}
+@media (min-width: 64rem) {
+  .hs-root {
+    max-width: none;
+    margin-inline: 0;
+  }
+  /* From 1200 the stage runs past the column into the page margin. */
+  .hs-frame {
+    width: min(100% + max(0px, (100vw - 75rem) / 2 - 1.5rem), 38rem);
+  }
+}
+.hs-tip,
+.hs-pose,
+.hs-plane {
+  position: absolute;
+  inset: 0;
+}
+.hs-tip {
+  transform-origin: 50% 100%;
+  transform: translate3d(0, calc(var(--leave, 0) * 9cqw), calc(var(--leave, 0) * -14cqw)) rotateX(calc(var(--leave, 0) * 22deg));
+}
+.hs-pose {
+  transform: rotateX(7deg) rotateY(calc(var(--hs-dir) * -17deg));
+}
+/* The stage's shadow on the floor. */
+.hs-ground {
+  position: absolute;
+  inset-inline: 2% -6%;
+  bottom: -7%;
+  height: 20%;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(var(--hs-cast) / calc(var(--hs-cast-a) * 0.8)), transparent 72%);
+  transform: translateY(calc(var(--leave, 0) * 6cqw));
+  animation: hsFade 1.2s ease-out 0.7s backwards;
+}
+
+.hs-layer {
+  --u: calc(var(--w) / 100);
+  position: absolute;
+  inset-inline-start: var(--x);
+  top: var(--y);
+  width: var(--w);
+  z-index: var(--zi, 1);
+  transform-style: preserve-3d;
+}
+.hs-slot {
+  position: relative;
+  display: block;
+  aspect-ratio: 100 / 57.7;
+  animation: hsArrive 1.15s var(--ease-out) var(--hs-enter, 0.4s) backwards;
+}
+.hs-far {
+  --x: 0%;
+  --y: 8cqw;
+  --w: 40cqw;
+  --zi: 1;
+  --hs-fog: 0.74;
+  --hs-enter: 0.3s;
+  --hs-stagger: 0s;
+}
+.hs-back {
+  --x: 45%;
+  --y: 0cqw;
+  --w: 54cqw;
+  --zi: 2;
+  --hs-fog: 0.5;
+  --hs-enter: 0.42s;
+  --hs-stagger: 0.05s;
+}
+.hs-main {
+  --x: 7%;
+  --y: 16cqw;
+  --w: 78cqw;
+  --zi: 4;
+  --hs-enter: 0.55s;
+  --hs-stagger: 0.1s;
+}
+.hs-phone {
+  --x: 79%;
+  --y: 37cqw;
+  --w: 21cqw;
+  --zi: 7;
+  --hs-enter: 0.8s;
+  --hs-stagger: 0.18s;
+}
+.hs-phone .hs-slot {
+  aspect-ratio: 100 / 207;
+}
+.hs-main .hs-slot {
+  cursor: pointer;
+}
+
+/* One picture in its frame. */
+.hs-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: calc(var(--u) * 2.4);
+  background: rgb(var(--surface-raised));
+  box-shadow:
+    0 0 0 1px rgb(var(--foreground) / 0.1),
+    calc(var(--hs-dir) * var(--u) * 3.4) calc(var(--u) * 6) calc(var(--u) * 9) calc(var(--u) * -3.4) rgb(var(--hs-cast) / var(--hs-cast-a)),
+    calc(var(--hs-dir) * var(--u) * 0.8) calc(var(--u) * 1.4) calc(var(--u) * 2.6) calc(var(--u) * -1) rgb(var(--hs-cast) / calc(var(--hs-cast-a) * 0.7));
+  backface-visibility: hidden;
+}
+/* Depth fog: a screen further back takes on the colour of the page, in
+   either theme, instead of going transparent. */
+.hs-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: rgb(var(--background) / var(--hs-fog, 0));
+}
+/* Glass: a faint reflection from the light's corner and a lit edge. */
+.hs-face::after {
+  z-index: 2;
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(var(--hs-sheen), rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.025) 22%, transparent 42%);
+  box-shadow: inset calc(var(--hs-dir) * 1px) 1px 0 rgb(var(--hs-edge) / 0.16);
+}
+.hs-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  height: 9.7%;
+  padding-inline: calc(var(--u) * 2.2);
+  border-bottom: 1px solid rgb(var(--border-subtle));
+  background: rgb(var(--surface-raised));
+}
+.hs-dots {
+  flex: none;
+  display: flex;
+  gap: calc(var(--u) * 1.1);
+  width: calc(var(--u) * 8);
+}
+.hs-dots i {
+  width: calc(var(--u) * 1.6);
+  height: calc(var(--u) * 1.6);
+  border-radius: 50%;
+  background: rgb(var(--muted-foreground) / 0.4);
+}
+.hs-url {
+  flex: 1;
+  min-width: 0;
+  max-width: 46%;
+  margin-inline: auto;
+  height: 58%;
+  border-radius: 99px;
+  background: rgb(var(--background) / 0.7);
+  color: rgb(var(--muted-foreground));
+  font-size: calc(var(--u) * 2.2);
+  font-weight: 500;
+  line-height: calc(var(--u) * 3.25);
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.hs-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--hs-tone, rgb(var(--surface)));
+}
+.hs-screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  user-select: none;
+}
+.hs-face-phone {
+  padding: calc(var(--u) * 4.2);
+  border-radius: calc(var(--u) * 15);
+  background: rgb(13 17 23);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.16),
+    calc(var(--hs-dir) * var(--u) * 12) calc(var(--u) * 22) calc(var(--u) * 34) calc(var(--u) * -12) rgb(var(--hs-cast) / calc(var(--hs-cast-a) * 1.1)),
+    calc(var(--hs-dir) * var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * 9) calc(var(--u) * -3) rgb(var(--hs-cast) / calc(var(--hs-cast-a) * 0.8));
+}
+.hs-face-phone .hs-screen {
+  border-radius: calc(var(--u) * 11);
+  overflow: hidden;
+}
+
+/* The brand mark's modules: rounded copper plates with a little thickness
+   (two darker copies behind the face), on the mark's own pitch. */
+.hs-block {
+  --b: 5cqw;
+  position: absolute;
+  inset-inline-start: var(--x);
+  top: var(--y);
+  width: var(--b);
+  aspect-ratio: 1;
+  z-index: var(--zi, 3);
+  border-radius: 28%;
+  background: linear-gradient(var(--hs-sheen), rgb(var(--accent-vivid)), rgb(var(--accent)) 62%);
+  box-shadow:
+    inset calc(var(--hs-dir) * 1px) 1px 0 rgb(255 240 210 / 0.55),
+    calc(var(--hs-dir) * var(--b) * 0.28) calc(var(--b) * 0.5) calc(var(--b) * 0.7) calc(var(--b) * -0.2) rgb(var(--hs-cast) / var(--hs-cast-a));
+  transform-style: preserve-3d;
+  animation: hsSettle 0.8s var(--ease-out) var(--hs-enter, 1.1s) backwards;
+}
+.hs-block::before,
+.hs-block::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(var(--accent) / 0.92);
+  transform: translateZ(calc(var(--b) * -0.09));
+}
+.hs-block::after {
+  background: rgb(var(--accent-subtle));
+  box-shadow: inset 0 0 0 1px rgb(var(--accent) / 0.6);
+  transform: translateZ(calc(var(--b) * -0.18));
+}
+.hs-block-a {
+  --x: 50.5%;
+  --y: 68cqw;
+  --zi: 5;
+  --hs-enter: 1.05s;
+}
+.hs-block-b {
+  --x: 56.75%;
+  --y: 68cqw;
+  --zi: 8;
+  --hs-enter: 1.13s;
+}
+.hs-block-c {
+  --x: 56.75%;
+  --y: 74.25cqw;
+  --zi: 8;
+  --hs-enter: 1.21s;
+  background: rgb(var(--foreground));
+  box-shadow: calc(var(--hs-dir) * var(--b) * 0.28) calc(var(--b) * 0.5) calc(var(--b) * 0.7) calc(var(--b) * -0.2) rgb(var(--hs-cast) / var(--hs-cast-a));
+}
+.hs-block-c::before,
+.hs-block-c::after {
+  background: rgb(var(--muted-foreground));
+  box-shadow: none;
+}
+/* The freelance proof: three chips on one two-column grid. */
+.hs-proof {
+  position: absolute;
+  inset-inline-start: -3%;
+  top: 55.5cqw;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  width: clamp(12.25rem, 42cqw, 14.5rem);
+  text-align: start;
+  pointer-events: none;
+}
+.hs-chip {
+  padding: 0.7rem 0.85rem 0.75rem;
+  border-radius: 0.9rem;
+  background: rgb(var(--surface-raised) / 0.9);
+  box-shadow:
+    0 0 0 1px rgb(var(--foreground) / 0.1),
+    inset calc(var(--hs-dir) * 1px) 1px 0 rgb(var(--hs-edge) / 0.1),
+    calc(var(--hs-dir) * 0.6rem) 1.1rem 1.9rem -0.9rem rgb(var(--hs-cast) / var(--hs-cast-a));
+  animation: hsSettle 0.75s var(--ease-out) var(--hs-enter, 1.2s) backwards;
+}
+:root[data-theme='light'] .hs-chip {
+  background: rgb(255 255 255 / 0.94);
+}
+.hs-chip-rating {
+  grid-column: 1 / -1;
+  --hs-enter: 1.15s;
+}
+.hs-chip-stat {
+  --hs-enter: 1.25s;
+}
+.hs-chip-stat + .hs-chip-stat {
+  --hs-enter: 1.33s;
+}
+.hs-chip-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.45rem;
+  color: rgb(var(--primary));
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+[dir='rtl'] .hs-chip-kicker {
+  letter-spacing: 0;
+  font-size: 0.75rem;
+}
+.hs-chip-score {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+  color: rgb(var(--foreground));
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.hs-stars {
+  display: flex;
+  gap: 0.18rem;
+  color: rgb(var(--accent-vivid));
+  font-size: 0.85rem;
+}
+.hs-chip-line {
+  color: rgb(var(--foreground));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.hs-chip-note {
+  margin-top: 0.15rem;
+  color: rgb(var(--muted-foreground));
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+.hs-chip-stat .hs-chip-note {
+  margin-top: 0.45rem;
+}
+
+/* Caption and controls. Its height never changes with the project, so the
+   page under it never moves. */
+.hs-caption {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'steps controls' 'text controls';
+  align-items: end;
+  column-gap: 1rem;
+  margin-top: 1.75rem;
+  text-align: start;
+  animation: hsFade 0.7s ease-out 0.9s backwards;
+}
+/* A bank of fog under the words, so no line of the floor runs through them. */
+.hs-caption::before {
+  content: '';
+  position: absolute;
+  inset: -1.5rem -2.5rem -1.25rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(var(--background) / 0.94) 58%, rgb(var(--background) / 0) 100%);
+}
+.hs-steps {
+  grid-area: steps;
+  display: flex;
+  gap: 5px;
+  margin-bottom: 0.55rem;
+}
+/* Four equal bars: the current one fills as its turn runs. Equal, so a
+   change of project moves nothing (not even by a pixel of layout shift). */
+.hs-steps > span {
+  position: relative;
+  width: 22px;
+  height: 6px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgb(var(--foreground) / 0.2);
+}
+.hs-steps > span[data-current] {
+  background: rgb(var(--accent-vivid) / 0.3);
+}
+.hs-steps i {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--accent-vivid));
+  transform-origin: 0 50%;
+}
+[dir='rtl'] .hs-steps i {
+  transform-origin: 100% 50%;
+}
+.hs-steps i[data-run] {
+  animation: hsStep 6s linear backwards;
+}
+.hs-caption-row {
+  display: contents;
+}
+.hs-caption-text {
+  grid-area: text;
+  min-width: 0;
+}
+.hs-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  color: rgb(var(--muted-foreground));
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.hs-count {
+  flex: none;
+  color: rgb(var(--primary));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.hs-count b {
+  margin-inline: 0.2em;
+  font-weight: 400;
+  opacity: 0.6;
+}
+.hs-impact {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hs-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  color: rgb(var(--foreground));
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: color var(--dur-ui) ease;
+}
+.hs-title > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.hs-title-arrow {
+  flex: none;
+  color: rgb(var(--primary));
+  font-size: 0.75rem;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+[dir='rtl'] .hs-title-arrow {
+  transform: scaleX(-1);
+}
+@media (hover: hover) {
+  .hs-title:hover {
+    color: rgb(var(--primary));
+  }
+  .hs-title:hover .hs-title-arrow {
+    transform: translateX(3px);
+  }
+  [dir='rtl'] .hs-title:hover .hs-title-arrow {
+    transform: scaleX(-1) translateX(3px);
+  }
+}
+.hs-controls {
+  grid-area: controls;
+  display: flex;
+  gap: 0.375rem;
+}
+.hs-controls button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(var(--border-control) / 0.55);
+  border-radius: 0.8rem;
+  background: rgb(var(--surface) / 0.6);
+  color: rgb(var(--muted-foreground));
+  font-size: 0.75rem;
+  transition: color var(--dur-ui) ease, border-color var(--dur-ui) ease, background-color var(--dur-ui) ease;
+}
+@media (hover: hover) {
+  .hs-controls button:hover {
+    border-color: rgb(var(--border-control));
+    background: rgb(var(--surface));
+    color: rgb(var(--foreground));
+  }
+}
+
+/* Entrance (once, from the first paint, no script) and the change between
+   projects. `backwards` only: afterwards the element is simply at rest. */
+@keyframes hsArrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 7cqw, -70cqw);
+  }
+}
+@keyframes hsSettle {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.1rem, 0) scale(0.92);
+  }
+}
+@keyframes hsFade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hsIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--hs-in-y), var(--hs-in-z));
+  }
+}
+@keyframes hsOut {
+  to {
+    opacity: 0;
+    transform: translate3d(0, var(--hs-out-y), var(--hs-out-z));
+  }
+}
+@keyframes hsStep {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes hsCaption {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+.hs-in {
+  animation: hsIn 1s var(--ease-out) calc(var(--hs-stagger, 0s) + 0.16s) backwards;
+}
+.hs-out {
+  pointer-events: none;
+  animation: hsOut 0.62s cubic-bezier(0.5, 0, 0.8, 0.4) var(--hs-stagger, 0s) forwards;
+}
+.hs-caption-in {
+  animation: hsCaption 0.5s var(--ease-out) 0.2s backwards;
+}
+
+/* Phones: a compact stage. Three screens, two modules, no chips (the proof
+   card under it carries them), lighter shadows. */
+@media (max-width: 47.99rem) {
+  .hs {
+    aspect-ratio: 100 / 70;
+    perspective: 1100px;
+  }
+  .hb-floor {
+    top: 56%;
+    height: 22rem;
+  }
+  .hs-pose {
+    transform: rotateX(5deg) rotateY(calc(var(--hs-dir) * -13deg));
+  }
+  .hs-far,
+  .hs-proof,
+  .hs-block-c {
+    display: none;
+  }
+  .hs-back {
+    --x: 47%;
+    --y: 0cqw;
+    --w: 50cqw;
+  }
+  .hs-main {
+    --x: 3%;
+    --y: 8.4cqw;
+    --w: 76cqw;
+  }
+  .hs-phone {
+    --x: 78%;
+    --y: 23cqw;
+    --w: 20.5cqw;
+  }
+  .hs-block {
+    --b: 4.6cqw;
+  }
+  .hs-block-a {
+    --x: 9%;
+    --y: 58.8cqw;
+  }
+  .hs-block-b {
+    --x: 14.75%;
+    --y: 58.8cqw;
+  }
+  .hs-url {
+    font-size: 0;
+  }
+  .hs-caption {
+    grid-template-areas: 'steps controls' 'text text';
+    align-items: center;
+    margin-top: 0.5rem;
+  }
+  .hs-steps {
+    margin-bottom: 0;
+  }
+  .hs-caption-text {
+    margin-top: 0.35rem;
+  }
+}
+
+/* 1024 to 1279: the column is narrow (the page keeps a rail for the section
+   marker), so the stage is the screens alone and the proof is the compact
+   card under it, as on phones. The headline steps down a size so it still
+   sets in three lines beside the stage. */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .hs {
+    aspect-ratio: 100 / 82;
+  }
+  .hs-proof {
+    display: none;
+  }
+  .hs-block-a,
+  .hs-block-b {
+    --y: 66cqw;
+  }
+  .hs-block-c {
+    --y: 72.25cqw;
+  }
+  .hs-block-a {
+    --x: 12%;
+  }
+  .hs-block-b,
+  .hs-block-c {
+    --x: 18.25%;
+  }
+  .hero-title.text-display-lg {
+    font-size: 4.4vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-pose,
+  .hs-tip {
+    transform: none;
+  }
+  .hs {
+    opacity: 1;
+  }
+  .hs-slot,
+  .hs-block,
+  .hs-chip,
+  .hs-ground,
+  .hs-caption,
+  .hs-in,
+  .hs-caption-in,
+  .hs-steps i[data-run] {
+    animation: none;
+  }
+  .hs-out {
+    display: none;
+  }
+  .hs-block::before,
+  .hs-block::after {
+    display: none;
+  }
+}
+@media print {
+  .hb-light,
+  .hb-floor,
+  .hs-controls,
+  .hs-steps {
+    display: none;
+  }
+}
+/* === /v3:hero === */
