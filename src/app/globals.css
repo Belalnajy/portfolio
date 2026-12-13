@@ -5377,10 +5377,12 @@ html {
   box-shadow: var(--elev-1);
   transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, transform 0.2s var(--ease-out);
 }
-.tm-arrow:hover {
-  border-color: rgb(var(--accent));
-  color: rgb(var(--accent));
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .tm-arrow:hover {
+    border-color: rgb(var(--accent));
+    color: rgb(var(--accent));
+    transform: translateY(-2px);
+  }
 }
 .tm-count {
   display: flex;
@@ -5452,9 +5454,11 @@ html {
   border: 1px solid rgb(var(--border-subtle));
   transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s var(--ease-out);
 }
-.tm-pick:hover .tm-pick-avatar {
-  border-color: rgb(var(--accent) / 0.5);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .tm-pick:hover .tm-pick-avatar {
+    border-color: rgb(var(--accent) / 0.5);
+    transform: translateY(-2px);
+  }
 }
 .tm-pick[aria-current] .tm-pick-avatar {
   color: rgb(var(--accent-contrast));
@@ -5571,9 +5575,11 @@ html {
     0 16px 30px -14px color-mix(in srgb, var(--wa) 75%, transparent);
   transition: transform 0.2s var(--ease-out), filter 0.2s ease;
 }
-.cta-primary:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.06);
+@media (hover: hover) {
+  .cta-primary:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+  }
 }
 .cta-secondary {
   font-weight: 600;
@@ -5773,7 +5779,9 @@ html {
     .step-plate,
     .step-plate::before,
     .step-number {
-      animation: linear both;
+      /* 1ms, not auto: a duration every browser accepts; the timeline sets
+         the real pace. */
+      animation: 1ms linear both;
       animation-timeline: view();
       animation-range: cover 12% cover 30%;
     }
@@ -5879,11 +5887,15 @@ html {
   background: rgb(var(--accent) / 0.1);
   border-color: rgb(var(--accent));
 }
-.rescue-door:hover .rescue-cta-arrow {
-  transform: translateX(4px);
+@media (hover: hover) {
+  .rescue-door:hover .rescue-cta-arrow {
+    transform: translateX(4px);
+  }
 }
-[dir='rtl'] .rescue-door:hover .rescue-cta-arrow {
-  transform: translateX(-4px);
+@media (hover: hover) {
+  [dir='rtl'] .rescue-door:hover .rescue-cta-arrow {
+    transform: translateX(-4px);
+  }
 }
 @media (max-width: 63.99rem) {
   /* The badge and the title make room for the modules in the corner. */
@@ -5909,9 +5921,11 @@ html {
   :root[data-theme='light'] .rescue-door {
     background: linear-gradient(120deg, color-mix(in srgb, rgb(var(--accent-vivid)) 12%, #fff), #fff 48%);
   }
-  .rescue-door:hover {
-    border-color: rgb(var(--accent) / 0.75);
-    transform: translateY(-3px);
+  @media (hover: hover) {
+    .rescue-door:hover {
+      border-color: rgb(var(--accent) / 0.75);
+      transform: translateY(-3px);
+    }
   }
   .rescue-blocks {
     top: 2rem;
@@ -6436,11 +6450,19 @@ html {
 :root[data-theme='light'] .ct-card {
   background: rgb(var(--surface));
 }
-.ct-card-link:hover,
-.ct-card-link:focus-within {
+/* Keyboard focus lifts a plate as the pointer does; a tap does not leave
+   one lifted (:focus-visible, and the hover rules sit behind hover: hover). */
+.ct-card-link:has(:focus-visible) {
   transform: translateY(-4px);
   border-color: rgb(var(--accent) / 0.5);
   box-shadow: var(--elev-3);
+}
+@media (hover: hover) {
+  .ct-card-link:hover {
+    transform: translateY(-4px);
+    border-color: rgb(var(--accent) / 0.5);
+    box-shadow: var(--elev-3);
+  }
 }
 .ct-card-icon {
   flex: none;
@@ -6455,8 +6477,10 @@ html {
   border: 1px solid rgb(var(--accent) / 0.22);
   transition: transform 0.3s var(--ease-out);
 }
-.ct-card-link:hover .ct-card-icon {
-  transform: translateY(-2px) scale(1.06);
+@media (hover: hover) {
+  .ct-card-link:hover .ct-card-icon {
+    transform: translateY(-2px) scale(1.06);
+  }
 }
 .ct-card-title {
   font-size: 1rem;
@@ -6483,7 +6507,7 @@ html {
   background: linear-gradient(120deg, color-mix(in srgb, #25d366 12%, #fff), #fff 60%);
 }
 .ct-card-primary.ct-card-link:hover,
-.ct-card-primary.ct-card-link:focus-within {
+.ct-card-primary.ct-card-link:has(:focus-visible) {
   border-color: rgb(37 211 102 / 0.8);
 }
 .ct-card-primary .ct-card-icon {
@@ -6513,12 +6537,16 @@ html {
   color: rgb(var(--muted-foreground));
   transition: transform 0.3s var(--ease-out), color 0.3s ease;
 }
-.ct-card-link:hover .ct-card-arrow {
-  color: rgb(var(--accent));
-  transform: translateX(4px);
+@media (hover: hover) {
+  .ct-card-link:hover .ct-card-arrow {
+    color: rgb(var(--accent));
+    transform: translateX(4px);
+  }
 }
-[dir='rtl'] .ct-card-link:hover .ct-card-arrow {
-  transform: translateX(-4px);
+@media (hover: hover) {
+  [dir='rtl'] .ct-card-link:hover .ct-card-arrow {
+    transform: translateX(-4px);
+  }
 }
 .ct-card-go {
   flex: none;
@@ -6532,11 +6560,15 @@ html {
   background: #25d366;
   transition: transform 0.3s var(--ease-out);
 }
-.ct-card-primary:hover .ct-card-go {
-  transform: translateX(4px);
+@media (hover: hover) {
+  .ct-card-primary:hover .ct-card-go {
+    transform: translateX(4px);
+  }
 }
-[dir='rtl'] .ct-card-primary:hover .ct-card-go {
-  transform: translateX(-4px);
+@media (hover: hover) {
+  [dir='rtl'] .ct-card-primary:hover .ct-card-go {
+    transform: translateX(-4px);
+  }
 }
 .ct-label {
   display: block;
@@ -6601,9 +6633,11 @@ html {
 :root[data-theme='light'] .ct-submit {
   background: linear-gradient(180deg, rgb(var(--accent)), rgb(var(--accent-hover)));
 }
-.ct-submit:hover:not(:disabled) {
-  transform: translateY(-2px);
-  filter: brightness(1.07);
+@media (hover: hover) {
+  .ct-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.07);
+  }
 }
 .ct-submit:active:not(:disabled) {
   transform: translateY(1px);
@@ -6828,10 +6862,12 @@ html {
   color: rgb(var(--foreground));
   transition: transform 0.25s var(--ease-out), color 0.2s ease, border-color 0.2s ease;
 }
-.ft-social:hover {
-  transform: translateY(-3px);
-  color: rgb(var(--accent));
-  border-color: rgb(var(--accent) / 0.5);
+@media (hover: hover) {
+  .ft-social:hover {
+    transform: translateY(-3px);
+    color: rgb(var(--accent));
+    border-color: rgb(var(--accent) / 0.5);
+  }
 }
 .ft-contact-icon {
   flex: none;
@@ -6863,9 +6899,11 @@ html {
 :root[data-theme='light'] .ft-cta {
   background: linear-gradient(180deg, rgb(var(--accent)), rgb(var(--accent-hover)));
 }
-.ft-cta:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.07);
+@media (hover: hover) {
+  .ft-cta:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.07);
+  }
 }
 .ft-floor {
   position: relative;
@@ -6959,11 +6997,13 @@ html {
   border: 1px solid rgb(var(--border-control));
   transition: transform 0.25s var(--ease-out), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
-.ft-top:hover .ft-top-arrow {
-  transform: translateY(-3px);
-  color: rgb(var(--accent-contrast));
-  background: rgb(var(--accent));
-  border-color: transparent;
+@media (hover: hover) {
+  .ft-top:hover .ft-top-arrow {
+    transform: translateY(-3px);
+    color: rgb(var(--accent-contrast));
+    background: rgb(var(--accent));
+    border-color: transparent;
+  }
 }
 @media (min-width: 48rem) {
   .ft-grid {
@@ -6975,9 +7015,6 @@ html {
   }
   .ft-heading {
     margin-bottom: 1rem;
-  }
-  .ft-link {
-    min-height: 40px;
   }
   .ft-floor {
     margin-top: 1.5rem;
@@ -7027,7 +7064,7 @@ html {
    lifts or slides. */
 @media (prefers-reduced-motion: reduce) {
   .ct-card-link:hover,
-  .ct-card-link:focus-within,
+  .ct-card-link:has(:focus-visible),
   .ct-card-link:hover .ct-card-icon,
   .ct-card-link:hover .ct-card-arrow,
   .ct-card-primary:hover .ct-card-go,
