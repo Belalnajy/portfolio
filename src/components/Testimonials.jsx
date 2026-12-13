@@ -117,6 +117,10 @@ const LONG_REVIEW = 300;
 // headline, a long one like body text, so every card fills its plate.
 const lengthOf = (text) => (text.length < 70 ? 's' : text.length < 240 ? 'm' : 'l');
 
+// The short month names Intl prints for en-US and ar-EG (see formatAbsolute).
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
 /**
  * `variant="page"`: on /testimonials the page's own h1 and subtitle introduce
  * the reviews, so the section heading is left out (it used to say the same
@@ -151,12 +155,13 @@ const Testimonials = ({ variant = 'section' }) => {
   }, []);
 
   const testimonials = useMemo(() => {
-    const formatAbsolute = (isoDate) =>
-      new Date(`${isoDate}T00:00:00Z`).toLocaleDateString(
-        // Western digits in Arabic too (`-u-nu-latn`), as everywhere on the site.
-        isArabic ? 'ar-EG-u-nu-latn' : 'en-US',
-        { month: 'short', year: 'numeric', timeZone: 'UTC' },
-      );
+    // "Mar 2026" / "مارس 2026", written out rather than asked of
+    // toLocaleDateString(): exactly what it printed (month: 'short',
+    // year: 'numeric', Western digits in Arabic too), but the first date a
+    // page formats makes the browser load its whole calendar data, about
+    // 20 ms on a laptop, and this ran while the page was still loading.
+    const months = isArabic ? MONTHS_AR : MONTHS_EN;
+    const formatAbsolute = (isoDate) => `${months[Number(isoDate.slice(5, 7)) - 1]} ${isoDate.slice(0, 4)}`;
 
     const formatRelative = (isoDate) => {
       if (now === null) return formatAbsolute(isoDate);
