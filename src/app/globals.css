@@ -2341,7 +2341,7 @@ html {
   --hs-out-y: -3cqw;
   position: relative;
   width: 100%;
-  max-width: 34rem;
+  max-width: 30rem;
   margin-inline: auto;
 }
 [dir='rtl'] .hs-root {
@@ -2379,7 +2379,7 @@ html {
   }
   /* From 1200 the stage runs past the column into the page margin. */
   .hs-frame {
-    width: min(100% + max(0px, (100vw - 75rem) / 2 - 1.5rem), 38rem);
+    width: min(100% + max(0px, (100vw - 75rem) / 2 - 1.5rem), 37rem);
   }
 }
 .hs-tip,
@@ -2461,6 +2461,12 @@ html {
 .hs-main .hs-slot {
   cursor: pointer;
 }
+
+/* Sizes are a budget as well as a composition: at every width the main
+   screen's picture covers less of the viewport than the headline's text, so
+   the headline stays the page's largest contentful paint whenever the
+   pictures happen to arrive. Measure both (PerformanceObserver) before
+   making a screen larger. */
 
 /* One picture in its frame. */
 .hs-face {
@@ -2951,11 +2957,11 @@ html {
   .hs-main {
     --x: 3%;
     --y: 8.4cqw;
-    --w: 76cqw;
+    --w: 74cqw;
   }
   .hs-phone {
-    --x: 78%;
-    --y: 23cqw;
+    --x: 76.5%;
+    --y: 22cqw;
     --w: 20.5cqw;
   }
   .hs-block {
@@ -3025,6 +3031,14 @@ html {
   }
   .hs-caption-text {
     margin-top: 0.35rem;
+  }
+}
+/* 768 to 1023: one column. The headline steps up so it sets in three full
+   lines (at the old size its last line was a lone full stop), which also
+   keeps it larger on screen than any picture on the stage under it. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .hero-title.text-display-lg {
+    font-size: min(6.6vw, 4rem);
   }
 }
 /* 1280 to 1355: the page's floating buttons (the FAQ launcher over
