@@ -116,6 +116,18 @@ const nextConfig = {
   experimental: {
     // One prerendered 404 for the whole app; see src/app/global-not-found.jsx.
     globalNotFound: true,
+    // Fewer, larger first-load chunks. With the default (50 KB) a page
+    // started with 20 scripts, six of them under 5 KB; a request costs a
+    // round trip whatever its size, and over HTTP/1.1 (and in Lighthouse's
+    // model of a slow phone) they queue six at a time. At 250 KB (source
+    // size, about 45 KB compressed) the home page starts with 11, and its
+    // simulated LCP comes in about 0.3 s sooner. The price is some code
+    // shared less finely between routes: going from the home page to /work
+    // downloads about 64 KB instead of 26 KB, to a case study the same
+    // either way. At 100 KB it was 14 scripts and half the gain.
+    turbopackChunking: {
+      minChunkSize: 250000,
+    },
   },
   // The case-study share cards read their cover from public/ with sharp at
   // build time, and the path is only known per slug, so the file tracer
