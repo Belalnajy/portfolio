@@ -4,6 +4,7 @@ import SectionHeading from './SectionHeading';
 import { useTranslation } from 'react-i18next';
 import { FaPause, FaPlay } from 'react-icons/fa';
 import { CASE_STUDIES } from '../lib/case-studies';
+import { useTilt } from '../lib/use-tilt';
 
 // [file, intrinsic width, intrinsic height, flag?]. 'white': a white mark,
 // drawn as a dark silhouette on the light tiles (both themes); 'dim': a navy
@@ -91,22 +92,22 @@ const logoName = (file) =>
     .replace(/-/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
-/** One face of a tile: the white chip and the mark on it. */
+/** One face of a tile: the light plate and the mark on it. */
 const Face = ({ index, side, shown }) => {
   const [logo, width, height, flag] = logos[index];
   return (
     <div
       // The face turned away is only there for the next flip: not announced.
       aria-hidden={shown ? undefined : 'true'}
-      className={`logo-tile logo-face logo-face-${side} ${flag ? `logo-${flag}` : ''} group glass-card p-4 md:p-6 rounded-2xl max-md:rounded-[1.125rem] flex justify-center items-center transition-[background-color,opacity] duration-300`}>
+      className={`logo-tile logo-face logo-face-${side} ${flag ? `logo-${flag}` : ''} group glass-card p-4 md:p-6 rounded-2xl max-md:rounded-[1.125rem] flex justify-center items-center`}>
       <img
         src={`/logos/${logo}`}
         alt={shown ? logoName(logo) : ''}
         width={width}
         height={height}
         // w-auto/h-auto: the width/height attributes only describe the
-        // file; the CSS box decides the drawn size. In dark mode the
-        // tile itself is the plate (.logo-tile in globals.css).
+        // file; the CSS box decides the drawn size. The tile itself is
+        // the plate, in both themes (.logo-tile in globals.css).
         className="logo-mark w-auto h-auto max-w-full max-h-full object-contain group-hover:scale-110"
         loading="lazy"
       />
@@ -125,6 +126,9 @@ const BrandLogos = () => {
   // while the section is off screen, so it rests there instead of flipping
   // (and re-rendering) for the whole visit.
   const sectionRef = useRef(null);
+  // The wall is one plane, leaning back a little, that turns towards the
+  // pointer (`.wall` in globals.css).
+  const stage = useTilt({ ease: 0.08 });
   const [offscreen, setOffscreen] = useState(false);
   // Content that keeps changing on its own needs a way to stop it
   // (WCAG 2.2.2): this button, for everyone.
@@ -147,6 +151,8 @@ const BrandLogos = () => {
   useEffect(() => {
     if (paused || offscreen) return undefined;
     const timer = setInterval(() => {
+      // Nobody is watching a hidden tab either.
+      if (document.hidden) return;
       let pick = Math.floor(Math.random() * (TILES - 1));
       if (pick >= lastFlipped.current && lastFlipped.current >= 0) pick += 1;
       lastFlipped.current = pick;
@@ -167,7 +173,8 @@ const BrandLogos = () => {
   return (
     <section
       ref={sectionRef}
-      className="m-section relative overflow-hidden"
+      className="m-section sec-plane relative overflow-hidden"
+      data-plane="floor"
       id="brands">
       <div className="shell relative z-10">
         <SectionHeading
@@ -178,18 +185,24 @@ const BrandLogos = () => {
 
         {/* The wall. Left-to-right in both languages: it is a set of marks,
             not a sentence, and the order carries no meaning. */}
-        <ul className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 md:gap-4" dir="ltr">
-          {tiles.map((tile, index) => (
-            <li key={index} className="logo-flip">
-              <div className="logo-flip-inner" data-flipped={tile.flipped ? '' : undefined}>
-                <Face index={tile.faces[0]} side="front" shown={!tile.flipped} />
-                <Face index={tile.faces[1]} side="back" shown={tile.flipped} />
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div ref={stage} className="wall-stage stage-3d">
+          <ul className="wall grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 md:gap-4" dir="ltr">
+            {tiles.map((tile, index) => (
+              <li key={index} className="logo-flip">
+                {/* A tile is a thin slab: two faces and the copper edges that
+                    show for a moment as it turns over. */}
+                <div className="logo-flip-inner" data-flipped={tile.flipped ? '' : undefined}>
+                  <Face index={tile.faces[0]} side="front" shown={!tile.flipped} />
+                  <Face index={tile.faces[1]} side="back" shown={tile.flipped} />
+                  <span aria-hidden="true" className="logo-edge logo-edge-top" />
+                  <span aria-hidden="true" className="logo-edge logo-edge-bottom" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-        <div className="mt-6 max-md:mt-4 flex justify-center">
+        <div className="mt-8 max-md:mt-5 flex justify-center">
           <button
             type="button"
             onClick={() => setPaused((was) => !was)}

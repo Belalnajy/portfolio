@@ -4527,3 +4527,2439 @@ html {
   }
 }
 /* === /v3:casestudy === */
+
+/* === v3:sections === */
+/* ---------------------------------------------------------------------------
+   The home page below the projects (and the furniture every section shares):
+   headings, the planes the sections stand on, the client wall, the review
+   carousel, the call-to-action slab, the process plates and the rescue door,
+   the portrait object and the sky over Alexandria, the FAQ, the contact form
+   and the footer's floor. Everything here animates transform and opacity
+   only, rests finished without JavaScript, and lies flat under reduced
+   motion. Not in a layer, so it wins over the utilities on the same element;
+   anything meant for the phone's .m-card look is scoped to md and up.
+   --------------------------------------------------------------------------- */
+
+/* --- Section heading (components/SectionHeading.jsx) ----------------------
+   The kicker row: the section's number in blocks, a short copper rule drawn
+   out from it, and the eyebrow. Then the title, which rises from behind a
+   mask, and the subtitle after it. The entrance hangs off the Reveal's
+   `data-visible`; a `rise` heading (first paint) has none of it. */
+.sec-rule {
+  flex: none;
+  width: 2.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(var(--accent-vivid)), rgb(var(--accent-vivid) / 0.2));
+  transform-origin: 0 50%;
+}
+[dir='rtl'] .sec-rule {
+  background: linear-gradient(270deg, rgb(var(--accent-vivid)), rgb(var(--accent-vivid) / 0.2));
+  transform-origin: 100% 50%;
+}
+.sec-eyebrow {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: rgb(var(--accent));
+}
+/* The mask reaches past the title's own box, so no ascender, descender or
+   Arabic mark is ever cut; the title starts below even that. */
+.sec-mask {
+  clip-path: inset(-0.5em -2em -0.5em -2em);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sec-head.reveal[data-visible] .sec-title {
+    animation: secTitle 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+  }
+  .sec-head.reveal[data-visible] .sec-rule {
+    animation: secRule 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+  }
+  .sec-head.reveal[data-visible] .sec-eyebrow {
+    animation: secFade 0.5s ease-out 0.32s both;
+  }
+  .sec-head.reveal[data-visible] :is(.sec-sub, .sec-extra) {
+    animation: secSub 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+  }
+  .sec-head.reveal[data-visible] .sec-extra {
+    animation-delay: 0.4s;
+  }
+}
+@keyframes secTitle {
+  from {
+    transform: translateY(calc(100% + 0.6em));
+  }
+}
+@keyframes secRule {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes secFade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes secSub {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media print {
+  .sec-head * {
+    animation: none !important;
+  }
+}
+
+/* --- Text layers on a tilting stage (`.slide-1`, `.slide-2`) -----------------
+   The same parallax as .depth-*, but slid across the surface instead of
+   lifted off it: text that perspective scales goes soft, and these rest at
+   exactly their own size. */
+.slide-1 {
+  --slide: 1;
+}
+.slide-2 {
+  --slide: 2;
+}
+.slide-1,
+.slide-2 {
+  transform: translate(calc(var(--tilt-x) * var(--slide) * 5px), calc(var(--tilt-y) * var(--slide) * 5px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide-1,
+  .slide-2 {
+    transform: none;
+  }
+}
+
+/* --- Planes (`.sec-plane` on a section) -----------------------------------
+   The long page is a run of planes rather than one sheet. Every plane opens
+   on a horizon: a hairline that fades at both ends, copper where the light
+   is. `data-plane="floor"` lays a faint grid floor under that line, running
+   towards the visitor; `data-plane="light"` hangs a soft light above the
+   section instead. One rhythm for all of them: 56px on phones, 88px from md,
+   112px from lg. */
+.sec-plane {
+  position: relative;
+  overflow-x: hidden;
+  overflow-x: clip;
+  padding-block: 3.5rem;
+}
+@media (min-width: 48rem) {
+  .sec-plane {
+    padding-block: 5.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .sec-plane {
+    padding-block: 7rem;
+  }
+}
+.sec-plane::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--border-control) / 0.4) 20%,
+    rgb(var(--accent-vivid) / 0.7) 50%,
+    rgb(var(--border-control) / 0.4) 80%,
+    transparent
+  );
+}
+.sec-plane[data-plane='floor']::after {
+  content: '';
+  position: absolute;
+  inset-inline: -10%;
+  top: 0;
+  height: 26rem;
+  pointer-events: none;
+  background-image: linear-gradient(rgb(var(--text) / 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--text) / 0.075) 1px, transparent 1px);
+  background-size: 72px 72px;
+  background-position: 50% 0;
+  transform-origin: 50% 0;
+  transform: perspective(520px) rotateX(64deg);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 62%);
+  mask-image: linear-gradient(180deg, #000, transparent 62%);
+}
+.sec-plane[data-plane='light'] {
+  background-image: radial-gradient(60% 30rem at 50% 0%, rgb(var(--accent-vivid) / 0.07), transparent 70%);
+  background-repeat: no-repeat;
+}
+:root[data-theme='light'] .sec-plane[data-plane='light'] {
+  background-image: radial-gradient(60% 30rem at 50% 0%, rgb(255 255 255 / 0.8), transparent 70%);
+}
+:root[data-theme='light'] .sec-plane[data-plane='floor']::after {
+  background-image: linear-gradient(rgb(var(--accent) / 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--accent) / 0.13) 1px, transparent 1px);
+}
+@media (max-width: 47.99rem) {
+  /* Phones: the alternate band already draws its own edges. */
+  .sec-plane.m-band::before {
+    display: none;
+  }
+  .sec-plane[data-plane='floor']::after {
+    height: 15rem;
+    background-size: 48px 48px;
+  }
+}
+@media print {
+  .sec-plane::before,
+  .sec-plane::after {
+    display: none;
+  }
+}
+
+/* --- The client wall (components/BrandLogos.jsx) ---------------------------
+   One plane that leans back and turns a little towards the pointer; on it,
+   tiles that are thin slabs: a white plate on each side, copper on the edge
+   that shows as a tile turns over, and the light leaving one face and
+   arriving on the other through the turn. */
+.wall-stage {
+  perspective: 1500px;
+  perspective-origin: 50% 20%;
+}
+.logo-edge {
+  display: none;
+}
+/* The plate: white in both themes, so every mark shows its own colours and a
+   logo drawn on its own white square melts into it. */
+.logo-tile.logo-face {
+  background: rgb(255 255 255);
+  border: 1px solid rgb(var(--border-subtle));
+  box-shadow: var(--elev-1);
+  opacity: 1;
+}
+:root:not([data-theme='light']) .logo-tile.logo-face {
+  border-color: transparent;
+  box-shadow: inset 0 -2px 0 rgb(11 15 20 / 0.1);
+}
+/* The marks at full strength in both themes (the light theme used to grey
+   them out to 60%, which left the pale ones barely there). */
+.logo-tile .logo-mark {
+  filter: none;
+  opacity: 1;
+  background-color: transparent;
+  padding: 0;
+  transition: transform 0.35s var(--ease-out);
+}
+.logo-tile.logo-white .logo-mark {
+  filter: brightness(0);
+  opacity: 0.82;
+}
+/* The light on a face. On ink the whole plate is taken down a little, plate
+   and logo alike, so the wall sits under the content instead of glaring. */
+.logo-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: rgb(11 15 20);
+  opacity: var(--face-dim, 0);
+}
+:root:not([data-theme='light']) .logo-face {
+  --face-dim: 0.1;
+}
+:root:not([data-theme='light']) .logo-face:hover {
+  --face-dim: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wall {
+    transform: rotateX(calc(10deg - var(--tilt-y) * 4deg)) rotateY(calc(var(--tilt-x) * 5deg));
+    transform-origin: 50% 70%;
+  }
+  .logo-flip {
+    perspective: 900px;
+  }
+  .logo-flip-inner {
+    transition: transform 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  .logo-face-front {
+    transform: translateZ(4px);
+  }
+  .logo-face-back {
+    transform: rotateX(180deg) translateZ(4px);
+  }
+  .logo-edge {
+    display: block;
+    position: absolute;
+    inset-inline: 14px;
+    height: 8px;
+    background: linear-gradient(90deg, rgb(var(--accent)), rgb(var(--accent-vivid)) 50%, rgb(var(--accent)));
+  }
+  .logo-edge-top {
+    top: -4px;
+    transform: rotateX(90deg);
+  }
+  .logo-edge-bottom {
+    bottom: -4px;
+    transform: rotateX(-90deg);
+  }
+  .logo-face::after {
+    transition: opacity 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  .logo-face-back::after,
+  .logo-flip-inner[data-flipped] .logo-face-front::after {
+    opacity: 0.6;
+  }
+  .logo-flip-inner[data-flipped] .logo-face-back::after {
+    opacity: var(--face-dim, 0);
+  }
+}
+@media (max-width: 47.99rem) {
+  .wall-stage {
+    perspective: 900px;
+  }
+}
+
+/* --- Reviews (components/Testimonials.jsx) ---------------------------------
+   The rating summary, then the stage: a native scroller that snaps card by
+   card, with the perspective on the scroller itself so every card shares one
+   vanishing point. Each card turns by its distance from the middle of the
+   row: forward and lit there, turned away, sunk back and dim to the sides. */
+.tm-score {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  flex: none;
+  border-radius: 1.25rem;
+  border: 1px solid rgb(var(--border-subtle));
+  background: linear-gradient(180deg, rgb(var(--surface-raised) / 0.85), rgb(var(--surface) / 0.85));
+  box-shadow: var(--elev-2);
+}
+.tm-score > * {
+  padding: 0.875rem 1rem;
+}
+.tm-score > * + * {
+  border-inline-start: 1px solid rgb(var(--border-subtle));
+}
+.tm-score-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.tm-score-number {
+  height: 28px;
+  width: auto;
+}
+/* Five stars (Font Awesome's, as a mask repeated five times): one element
+   that takes the copper and the font size like the icons it stands for. */
+.tm-stars,
+.tm-chips {
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'%3E%3Cpath d='M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z'/%3E%3C/svg%3E");
+}
+.tm-stars {
+  display: inline-block;
+  flex: none;
+  width: 6.25em;
+  height: 1em;
+  font-size: 0.875rem;
+  background-color: rgb(var(--accent-vivid));
+  -webkit-mask: var(--star) 0 50% / 1.25em 1em repeat-x;
+  mask: var(--star) 0 50% / 1.25em 1em repeat-x;
+}
+.tm-score-stars {
+  font-size: 0.75rem;
+}
+.tm-score-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.tm-score-value {
+  font-family: 'Space Grotesk', 'Space Grotesk Latin Fallback', var(--font-cairo), sans-serif;
+  font-weight: 700;
+  font-size: 1.375rem;
+  line-height: 1.1;
+  color: rgb(var(--foreground));
+  align-self: flex-start;
+}
+.tm-score-label {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: rgb(var(--muted-foreground));
+}
+@media (min-width: 48rem) {
+  .tm-score {
+    display: inline-grid;
+    grid-template-columns: auto auto auto;
+  }
+  .tm-score > * {
+    padding: 1.125rem 1.5rem;
+  }
+  .tm-score-main {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+  }
+  .tm-score-number {
+    height: 40px;
+  }
+  .tm-score-stars {
+    font-size: 1rem;
+  }
+  .tm-card .tm-stars {
+    font-size: 1rem;
+  }
+  .tm-score-value {
+    font-size: 1.625rem;
+  }
+}
+
+.tm-section {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+.tm-stage {
+  position: relative;
+  container-type: inline-size;
+}
+/* The light the middle card stands in. */
+.tm-stage::before {
+  content: '';
+  position: absolute;
+  inset-inline: 12%;
+  top: 0;
+  height: 80%;
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(var(--accent-vivid) / 0.13), transparent 70%);
+}
+:root[data-theme='light'] .tm-stage::before {
+  background: radial-gradient(50% 50% at 50% 50%, rgb(var(--accent-vivid) / 0.16), transparent 70%);
+}
+.tm-track {
+  --tm-w: 84vw;
+  --tm-gap: 0.75rem;
+  /* Phones: fewer degrees and the neighbours only peek. */
+  --tm-turn: 20deg;
+  --tm-sink: -80px;
+  --tm-pull: 0%;
+  --tm-fade: 0.55;
+  position: relative;
+  display: flex;
+  gap: var(--tm-gap);
+  /* The row runs to the edges of the screen (the section clips it), so a
+     neighbour is whole, not cut off at the page column. */
+  margin: 0 calc(50% - 50vw);
+  padding: 1.25rem 0 2rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  perspective: 1100px;
+  perspective-origin: 50% 45%;
+}
+.tm-track::-webkit-scrollbar {
+  display: none;
+}
+/* Spacers, so the first and the last card can reach the middle. */
+.tm-track::before,
+.tm-track::after {
+  content: '';
+  flex: none;
+  width: calc((100% - var(--tm-w)) / 2 - var(--tm-gap));
+}
+.tm-slide {
+  flex: none;
+  display: flex;
+  width: var(--tm-w);
+  scroll-snap-align: center;
+  transform-style: preserve-3d;
+}
+.tm-card {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 1.25rem;
+  border-radius: 1.5rem;
+  border: 1px solid rgb(var(--border-subtle));
+  background: linear-gradient(180deg, rgb(var(--surface-raised)), rgb(var(--surface)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 26px 50px -26px rgb(0 0 0 / 0.75);
+}
+:root[data-theme='light'] .tm-card {
+  background: rgb(var(--surface));
+  box-shadow: var(--elev-3);
+}
+/* Copper light along the top edge. */
+.tm-card::before {
+  content: '';
+  position: absolute;
+  inset-inline: 1.75rem;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--accent-vivid) / 0.85), transparent);
+}
+.tm-slide:not([data-current]) .tm-card {
+  cursor: pointer;
+}
+.tm-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.tm-card-date {
+  font-size: 0.8125rem;
+  color: rgb(var(--muted-foreground));
+  white-space: nowrap;
+}
+.tm-quote {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 7rem;
+  margin: 0 0 1rem;
+}
+.tm-quote-mark {
+  position: absolute;
+  inset-inline-end: 0;
+  top: -0.25rem;
+  font-size: 2.5rem;
+  color: rgb(var(--accent-vivid) / 0.16);
+  pointer-events: none;
+}
+.tm-quote p {
+  position: relative;
+  color: rgb(var(--foreground));
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+[dir='rtl'] .tm-quote p {
+  line-height: 1.85;
+}
+.tm-card[data-len='s'] .tm-quote p {
+  font-family: 'Space Grotesk', 'Space Grotesk Latin Fallback', var(--font-cairo), sans-serif;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+[dir='rtl'] .tm-card[data-len='s'] .tm-quote p {
+  line-height: 1.6;
+}
+.tm-card[data-len='l'] .tm-quote p {
+  font-size: 1rem;
+}
+/* Phones only: a long review shows its first lines until it is opened. */
+@media (max-width: 47.99rem) {
+  .tm-quote p[data-clamped] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    overflow: hidden;
+  }
+}
+.tm-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(var(--accent));
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tm-chips {
+  display: none;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.tm-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: rgb(var(--foreground));
+  background: rgb(var(--accent) / 0.06);
+  border: 1px solid rgb(var(--border-subtle));
+}
+.tm-chips li::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background-color: rgb(var(--accent-vivid));
+  -webkit-mask: var(--star) center / contain no-repeat;
+  mask: var(--star) center / contain no-repeat;
+}
+.tm-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(var(--border-subtle));
+}
+.tm-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.875rem;
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: rgb(var(--accent-contrast));
+  background: linear-gradient(135deg, rgb(var(--accent-hover)), rgb(var(--accent)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+.tm-by-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.tm-name {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: rgb(var(--foreground));
+}
+.tm-role {
+  font-size: 0.8125rem;
+  color: rgb(var(--muted-foreground));
+}
+.tm-service {
+  font-size: 0.75rem;
+  color: rgb(var(--muted-foreground));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tm-link {
+  flex: 1 0 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(var(--accent) / 0.4);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgb(var(--accent));
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.tm-link:hover {
+  background: rgb(var(--accent) / 0.1);
+  border-color: rgb(var(--accent) / 0.7);
+}
+@media (min-width: 48rem) {
+  .tm-track {
+    --tm-w: min(66vw, 44rem);
+    --tm-gap: 1.5rem;
+    --tm-turn: 38deg;
+    --tm-sink: -220px;
+    --tm-pull: -12%;
+    --tm-fade: 0.6;
+    padding: 1.75rem 0 3rem;
+    perspective: 1700px;
+  }
+  .tm-card {
+    padding: 2.25rem 2.5rem 2rem;
+  }
+  .tm-card-top {
+    margin-bottom: 1.25rem;
+  }
+  .tm-chips {
+    display: flex;
+  }
+  .tm-more {
+    display: none;
+  }
+  .tm-quote {
+    min-height: 10.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .tm-quote-mark {
+    top: -1rem;
+    font-size: 3.75rem;
+  }
+  .tm-quote p {
+    font-size: 1.1875rem;
+  }
+  .tm-card[data-len='s'] .tm-quote p {
+    font-size: 2rem;
+  }
+  .tm-card[data-len='l'] .tm-quote p {
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+  [dir='rtl'] .tm-card[data-len='l'] .tm-quote p {
+    line-height: 1.85;
+  }
+  .tm-by {
+    gap: 1rem;
+    padding-top: 1.25rem;
+  }
+  .tm-avatar {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.25rem;
+  }
+  .tm-name {
+    font-size: 1.0625rem;
+  }
+}
+@media (min-width: 64rem) {
+  .tm-by {
+    flex-wrap: nowrap;
+  }
+  .tm-link {
+    flex: none;
+  }
+}
+@media (min-width: 64rem) {
+  .tm-track {
+    --tm-w: min(54vw, 44rem);
+  }
+}
+/* A card is a share of the page column (the stage), not of the screen,
+   wherever container units exist. */
+@supports (width: 1cqw) {
+  .tm-track {
+    --tm-w: 86cqw;
+  }
+  @media (min-width: 48rem) {
+    .tm-track {
+      --tm-w: min(74cqw, 44rem);
+    }
+  }
+  @media (min-width: 64rem) {
+    .tm-track {
+      --tm-w: min(62cqw, 44rem);
+    }
+  }
+}
+/* The turn. --p and --a come from the scroll position (Testimonials.jsx):
+   how many cards this one is from the middle, signed and not. Unset (no
+   script, reduced motion) both are 0 and every card lies flat. */
+@media (prefers-reduced-motion: no-preference) {
+  .tm-card {
+    transform: translateX(calc(var(--p, 0) * var(--tm-pull))) translateZ(calc(var(--a, 0) * var(--tm-sink)))
+      rotateY(calc(var(--p, 0) * var(--tm-turn)));
+    /* Whole up to one card away, gone by two. */
+    opacity: calc(2 - var(--a, 0));
+  }
+  /* The light leaving a card as it turns away: a wash of the page's own
+     colour over it, so the card keeps its body and only goes unlit. */
+  .tm-card::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: rgb(var(--bg));
+    opacity: calc(var(--a, 0) * var(--tm-fade));
+  }
+}
+.tm-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+.tm-arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--border-control));
+  background: rgb(var(--surface));
+  color: rgb(var(--foreground));
+  box-shadow: var(--elev-1);
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, transform 0.2s var(--ease-out);
+}
+.tm-arrow:hover {
+  border-color: rgb(var(--accent));
+  color: rgb(var(--accent));
+  transform: translateY(-2px);
+}
+.tm-count {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  font-family: 'Space Grotesk', 'Space Grotesk Latin Fallback', var(--font-cairo), sans-serif;
+  font-weight: 600;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--muted-foreground));
+}
+.tm-count-now {
+  color: rgb(var(--foreground));
+}
+.tm-count-bar {
+  width: 6rem;
+  height: 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgb(var(--border-control) / 0.4);
+}
+.tm-count-bar span {
+  display: block;
+  height: 100%;
+  background: rgb(var(--accent-vivid));
+  transform-origin: 0 50%;
+  transition: transform 0.4s var(--ease-out);
+}
+[dir='rtl'] .tm-count-bar span {
+  transform-origin: 100% 50%;
+}
+@media (min-width: 48rem) {
+  .tm-count-bar {
+    width: 10rem;
+  }
+}
+.tm-picker {
+  margin-top: 1.25rem;
+  padding-block: 0.375rem;
+}
+@media (min-width: 48rem) {
+  .tm-picker {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-top: 2rem;
+  }
+}
+.tm-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  width: 4rem;
+  padding: 0.25rem 0;
+  border-radius: 0.75rem;
+}
+.tm-pick-avatar {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  color: rgb(var(--accent));
+  background: rgb(var(--surface));
+  border: 1px solid rgb(var(--border-subtle));
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s var(--ease-out);
+}
+.tm-pick:hover .tm-pick-avatar {
+  border-color: rgb(var(--accent) / 0.5);
+  transform: translateY(-2px);
+}
+.tm-pick[aria-current] .tm-pick-avatar {
+  color: rgb(var(--accent-contrast));
+  background: rgb(var(--accent));
+  border-color: transparent;
+  box-shadow: 0 0 0 2px rgb(var(--bg)), 0 0 0 4px rgb(var(--accent) / 0.45);
+}
+.tm-pick-name {
+  width: 100%;
+  font-size: 0.75rem;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: rgb(var(--muted-foreground));
+}
+.tm-pick[aria-current] .tm-pick-name {
+  font-weight: 600;
+  color: rgb(var(--foreground));
+}
+@media (min-width: 48rem) {
+  .tm-pick {
+    width: 5.5rem;
+    padding: 0.5rem 0.25rem;
+  }
+  .tm-pick-avatar {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1rem;
+  }
+}
+
+/* --- Call-to-action slab (components/CtaBand.jsx) --------------------------
+   A copper-edged slab standing on the line between two sections. The edge is
+   a gradient border; the three hard shadows under it are its thickness. The
+   copy and the buttons slide over its face as it turns (.slide-*), three
+   brand modules stand off its corner, and a band of light crosses it once when it
+   comes on screen; after that a soft glare follows the pointer. */
+.cta-band {
+  position: relative;
+  z-index: 2;
+  padding-top: 1.5rem;
+}
+@media (min-width: 48rem) {
+  .cta-band {
+    padding-top: 0;
+    margin-block: -2.25rem;
+  }
+}
+.cta-stage {
+  --tilt-max: 3deg;
+  --depth-step: 12px;
+  perspective: 1300px;
+}
+.cta-slab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem 1.25rem 1.25rem;
+  border-radius: 1.5rem;
+  border: 1px solid transparent;
+  background: linear-gradient(
+        135deg,
+        color-mix(in srgb, rgb(var(--accent)) 17%, rgb(var(--surface))),
+        rgb(var(--surface)) 46%,
+        rgb(var(--surface-raised))
+      )
+      padding-box,
+    linear-gradient(
+        135deg,
+        rgb(var(--accent-vivid)),
+        rgb(var(--accent) / 0.3) 34%,
+        rgb(var(--accent) / 0.18) 66%,
+        rgb(var(--accent-vivid) / 0.85)
+      )
+      border-box;
+  box-shadow: 0 1px 0 rgb(var(--accent) / 0.55), 0 2px 0 rgb(var(--accent) / 0.38), 0 3px 0 rgb(var(--accent) / 0.22),
+    0 34px 60px -34px rgb(0 0 0 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+:root[data-theme='light'] .cta-slab {
+  background: linear-gradient(135deg, color-mix(in srgb, rgb(var(--accent-vivid)) 13%, #fff), #fff 46%, #fff) padding-box,
+    linear-gradient(135deg, rgb(var(--accent-vivid)), rgb(var(--accent-vivid) / 0.35) 34%, rgb(var(--accent-vivid) / 0.25) 66%, rgb(var(--accent-vivid)))
+      border-box;
+  box-shadow: 0 1px 0 rgb(var(--accent-vivid) / 0.6), 0 2px 0 rgb(var(--accent-vivid) / 0.4), 0 3px 0 rgb(var(--accent-vivid) / 0.22),
+    0 30px 50px -30px rgb(74 52 24 / 0.45);
+}
+.cta-copy {
+  flex: 1;
+  min-width: 0;
+}
+.cta-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  flex: none;
+}
+.cta-primary,
+.cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 52px;
+  padding: 0 1.375rem;
+  border-radius: var(--radius-btn);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cta-primary {
+  color: rgb(var(--scrim));
+  background: var(--wa);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -2px 0 rgb(0 0 0 / 0.14),
+    0 16px 30px -14px color-mix(in srgb, var(--wa) 75%, transparent);
+  transition: transform 0.2s var(--ease-out), filter 0.2s ease;
+}
+.cta-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+.cta-secondary {
+  font-weight: 600;
+  color: rgb(var(--foreground));
+  border: 1px solid rgb(var(--border-control));
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+.cta-secondary:hover {
+  border-color: rgb(var(--accent));
+  color: rgb(var(--accent));
+}
+.cta-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cta-sweep::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 34%;
+  opacity: 0;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgb(255 236 200 / 0.1) 40%,
+    rgb(255 246 225 / 0.22) 50%,
+    rgb(255 236 200 / 0.1) 60%,
+    transparent
+  );
+}
+:root[data-theme='light'] .cta-sweep::before {
+  background: linear-gradient(100deg, transparent, rgb(var(--accent-vivid) / 0.1) 40%, rgb(var(--accent-vivid) / 0.2) 50%, rgb(var(--accent-vivid) / 0.1) 60%, transparent);
+}
+/* The glare that follows the pointer (--tilt-x/y from useTilt). */
+.cta-sweep::after {
+  content: '';
+  position: absolute;
+  inset: -40% 20%;
+  background: radial-gradient(closest-side, rgb(255 236 200 / 0.09), transparent);
+  transform: translate(calc(var(--tilt-x) * 60%), calc(var(--tilt-y) * 30%));
+}
+.cta-blocks {
+  display: contents;
+}
+.cta-blocks i {
+  position: absolute;
+  top: -11px;
+  inset-inline-end: 1.75rem;
+  width: 20px;
+  height: 20px;
+  border-radius: 5.5px;
+  background: linear-gradient(135deg, rgb(var(--accent-vivid)), rgb(var(--accent)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 10px 16px -8px rgb(0 0 0 / 0.6);
+  transform: translate3d(calc(var(--tilt-x) * var(--d) * 5px), calc(var(--tilt-y) * var(--d) * 5px), calc(var(--d) * 14px));
+  --d: 3;
+}
+.cta-blocks i:nth-child(2) {
+  inset-inline-end: calc(1.75rem + 25px);
+  --d: 2;
+  background: rgb(var(--surface-raised));
+  box-shadow: inset 0 0 0 1.5px rgb(var(--accent-vivid) / 0.8), 0 10px 16px -8px rgb(0 0 0 / 0.5);
+}
+.cta-blocks i:nth-child(3) {
+  top: 14px;
+  --d: 4;
+  opacity: 0.9;
+}
+@media (min-width: 48rem) {
+  .cta-slab {
+    flex-direction: row;
+    align-items: center;
+    gap: 2.5rem;
+    padding: 2.25rem 2.5rem;
+    border-radius: 1.75rem;
+  }
+  .cta-actions {
+    flex-direction: row;
+    gap: 0.75rem;
+  }
+  .cta-primary,
+  .cta-secondary {
+    min-height: 54px;
+    border-radius: 0.875rem;
+  }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .cta-actions {
+    flex-direction: column;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-visible] .cta-sweep::before {
+    animation: ctaSweep 1.6s cubic-bezier(0.3, 0, 0.2, 1) 0.5s both;
+  }
+}
+@keyframes ctaSweep {
+  0% {
+    opacity: 1;
+    transform: translateX(-120%) skewX(-14deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(420%) skewX(-14deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-blocks i,
+  .cta-sweep::after {
+    transform: none;
+  }
+}
+
+/* --- Process plates (components/ProcessSteps.jsx) --------------------------
+   From md each step is a plate with its number in blocks. The copper thread
+   runs along the plate's top edge, and as it arrives (the same scroll range)
+   the plate lifts into place and its number lights. Without scroll timelines
+   the plates rest lifted, lit, thread drawn. Phones keep the rail and its
+   thread (above, "The copper thread"). */
+.step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.step-digits {
+  display: block;
+  height: 14px;
+  width: auto;
+  fill: rgb(var(--accent-vivid));
+}
+.step-icon {
+  display: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  font-size: 1rem;
+  color: rgb(var(--accent));
+  background: rgb(var(--accent) / 0.1);
+  border: 1px solid rgb(var(--accent) / 0.25);
+}
+@media (min-width: 48rem) {
+  .process-step::before {
+    display: none;
+  }
+  .step-plate {
+    position: relative;
+    height: 100%;
+    padding: 1.125rem;
+    border-radius: 1.25rem;
+    border: 1px solid rgb(var(--border-subtle));
+    /* No lighter than the surface: the copper deliverable chip sits on it. */
+    background: linear-gradient(180deg, rgb(var(--surface-raised) / 0.55), rgb(var(--surface) / 0.9));
+    box-shadow: var(--elev-2);
+  }
+  :root[data-theme='light'] .step-plate {
+    background: rgb(var(--surface));
+  }
+  .step-plate::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    inset-inline: 1.125rem;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgb(var(--accent-vivid)), rgb(var(--accent)));
+    transform-origin: 0 50%;
+  }
+  [dir='rtl'] .step-plate::before {
+    transform-origin: 100% 50%;
+  }
+  .step-head {
+    margin-bottom: 1.25rem;
+  }
+  .step-icon {
+    display: grid;
+  }
+  .step-digits {
+    height: 22px;
+  }
+}
+@media (min-width: 64rem) {
+  .step-plate {
+    padding: 1.5rem;
+  }
+  .step-plate::before {
+    inset-inline: 1.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+  @supports (animation-timeline: view()) {
+    .step-plate,
+    .step-plate::before,
+    .step-number {
+      animation: linear both;
+      animation-timeline: view();
+      animation-range: cover 12% cover 30%;
+    }
+    .step-plate {
+      animation-name: stepLift;
+    }
+    .step-plate::before {
+      animation-name: threadAcross;
+    }
+    .step-number {
+      animation-name: stepLit;
+    }
+    .process-step:nth-child(3n + 2) :is(.step-plate, .step-number),
+    .process-step:nth-child(3n + 2) .step-plate::before {
+      animation-range: cover 20% cover 38%;
+    }
+    .process-step:nth-child(3n) :is(.step-plate, .step-number),
+    .process-step:nth-child(3n) .step-plate::before {
+      animation-range: cover 28% cover 46%;
+    }
+  }
+}
+@keyframes stepLift {
+  from {
+    transform: translateY(22px);
+  }
+}
+@keyframes stepLit {
+  from {
+    opacity: 0.25;
+  }
+}
+
+/* --- The rescue door (components/HowWeStart.jsx) ---------------------------
+   A different way in, so a different object: a copper-lit card that is one
+   link, with sixteen modules beside the copy. Four of them (a rising stair,
+   in copper) and a few grey ones start knocked out of line and settle into
+   the grid when the card comes on screen. */
+.rescue-door {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  overflow: hidden;
+}
+:root:is([data-theme], :not([data-theme])) .rescue-door {
+  border-color: rgb(var(--accent) / 0.38);
+}
+.rescue-blocks {
+  position: absolute;
+  top: 1.125rem;
+  inset-inline-end: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(4, 7px);
+  gap: 2px;
+}
+.rescue-blocks i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: rgb(var(--border-control) / 0.5);
+}
+.rescue-blocks i:is(:nth-child(4), :nth-child(7), :nth-child(10), :nth-child(13)) {
+  background: linear-gradient(135deg, rgb(var(--accent-vivid)), rgb(var(--accent)));
+}
+.rescue-blocks i:nth-child(4) { --dx: 140%; --dy: -90%; --r: 24deg; }
+.rescue-blocks i:nth-child(7) { --dx: 190%; --dy: 60%; --r: -18deg; }
+.rescue-blocks i:nth-child(10) { --dx: -70%; --dy: 170%; --r: 32deg; }
+.rescue-blocks i:nth-child(13) { --dx: -150%; --dy: 80%; --r: -26deg; }
+.rescue-blocks i:nth-child(2) { --dx: 0%; --dy: -120%; --r: 14deg; }
+.rescue-blocks i:nth-child(12) { --dx: 130%; --dy: 0%; --r: -12deg; }
+.rescue-blocks i:nth-child(15) { --dx: 40%; --dy: 140%; --r: 20deg; }
+.rescue-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 52px;
+  padding-inline: 1.5rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--accent) / 0.5);
+  font-weight: 700;
+  color: rgb(var(--accent));
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+/* The whole card is the link. */
+.rescue-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.rescue-cta-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  color: rgb(var(--accent-contrast));
+  background: rgb(var(--accent));
+  transition: transform 0.3s var(--ease-out);
+}
+.rescue-door:hover .rescue-cta {
+  background: rgb(var(--accent) / 0.1);
+  border-color: rgb(var(--accent));
+}
+.rescue-door:hover .rescue-cta-arrow {
+  transform: translateX(4px);
+}
+[dir='rtl'] .rescue-door:hover .rescue-cta-arrow {
+  transform: translateX(-4px);
+}
+@media (max-width: 63.99rem) {
+  /* The badge and the title make room for the modules in the corner. */
+  .rescue-door > div > :not(:last-child) {
+    padding-inline-end: 2.75rem;
+  }
+}
+@media (min-width: 48rem) {
+  .rescue-door {
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: 2rem;
+    border-radius: 1.5rem;
+    border: 1px solid rgb(var(--accent) / 0.38);
+    background: linear-gradient(
+      120deg,
+      color-mix(in srgb, rgb(var(--accent)) 10%, rgb(var(--surface))),
+      rgb(var(--surface)) 48%
+    );
+    box-shadow: var(--elev-3);
+    transition: border-color 0.3s ease, transform 0.3s var(--ease-out);
+  }
+  :root[data-theme='light'] .rescue-door {
+    background: linear-gradient(120deg, color-mix(in srgb, rgb(var(--accent-vivid)) 12%, #fff), #fff 48%);
+  }
+  .rescue-door:hover {
+    border-color: rgb(var(--accent) / 0.75);
+    transform: translateY(-3px);
+  }
+  .rescue-blocks {
+    top: 2rem;
+    inset-inline-end: 2rem;
+    grid-template-columns: repeat(4, 12px);
+    gap: 4px;
+  }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .rescue-door > div > :not(:last-child) {
+    padding-inline-end: 5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .rescue-door {
+    flex-direction: row;
+    align-items: center;
+    gap: 2.25rem;
+    padding: 2.25rem 2.5rem;
+  }
+  .rescue-blocks {
+    position: static;
+    flex: none;
+    grid-template-columns: repeat(4, 18px);
+    gap: 5px;
+  }
+  .rescue-cta {
+    flex: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rescue-door[data-visible] .rescue-blocks i {
+    animation: rescueSettle 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(0.45s + var(--i) * 35ms);
+  }
+}
+@keyframes rescueSettle {
+  from {
+    transform: translate(var(--dx, 0%), var(--dy, 0%)) rotate(var(--r, 0deg));
+  }
+}
+
+/* --- About (components/About.jsx) ------------------------------------------
+   The portrait as an object: the print, a name plate over its corner, and
+   copper modules behind and in front of it, each at its own depth
+   (.depth-*, .slide-* and the translateZ below), on a stage that turns towards the
+   pointer. Beside it the story; under both, the core stack as lit plates. */
+.ab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.ab-story {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.ab-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.ab-summary {
+  flex: 1;
+}
+.ab-lead {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+[dir='rtl'] .ab-lead {
+  line-height: 1.9;
+}
+.ab-portrait {
+  margin-bottom: 1.25rem;
+}
+.ab-stage {
+  --tilt-max: 6deg;
+  --depth-step: 16px;
+  height: 100%;
+}
+.ab-object {
+  position: relative;
+  aspect-ratio: 4 / 5;
+}
+.ab-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: rgb(11 15 20);
+  box-shadow: 0 36px 60px -34px rgb(0 0 0 / 0.85);
+}
+:root[data-theme='light'] .ab-photo {
+  box-shadow: 0 36px 60px -30px rgb(74 52 24 / 0.55);
+}
+.ab-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+  pointer-events: none;
+}
+.ab-photo-shade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 45%;
+}
+.ab-plate {
+  position: absolute;
+  inset-inline-start: -0.5rem;
+  bottom: 1.5rem;
+  padding: 0.875rem 1.375rem 0.875rem 1.25rem;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, rgb(30 39 51), rgb(18 24 33));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 22px 36px -18px rgb(0 0 0 / 0.8);
+}
+.ab-plate::before {
+  content: '';
+  position: absolute;
+  inset-inline: 1rem;
+  top: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgb(224 160 60), rgb(200 127 30 / 0.2));
+}
+[dir='rtl'] .ab-plate::before {
+  background: linear-gradient(270deg, rgb(224 160 60), rgb(200 127 30 / 0.2));
+}
+.ab-block {
+  position: absolute;
+  border-radius: 22%;
+  pointer-events: none;
+}
+.ab-block-back {
+  top: -14px;
+  inset-inline-end: -14px;
+  width: 84px;
+  height: 84px;
+  background: linear-gradient(135deg, rgb(var(--accent-vivid)), rgb(var(--accent)));
+  transform: translate3d(calc(var(--tilt-x) * -10px), calc(var(--tilt-y) * -10px), -40px);
+}
+.ab-block-front {
+  top: 2rem;
+  inset-inline-start: -11px;
+  width: 22px;
+  height: 22px;
+  background: linear-gradient(135deg, rgb(var(--accent-vivid)), rgb(var(--accent)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 10px 16px -8px rgb(0 0 0 / 0.7);
+}
+.ab-block-dot {
+  top: calc(2rem + 27px);
+  inset-inline-start: -11px;
+  width: 10px;
+  height: 10px;
+  background: rgb(var(--text));
+  box-shadow: 0 8px 12px -6px rgb(0 0 0 / 0.7);
+}
+:root[data-theme='light'] .ab-block-dot {
+  background: rgb(255 255 255);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-block-back {
+    transform: none;
+  }
+}
+.ab-stack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ab-tech {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.875rem;
+  border: 1px solid rgb(var(--border-subtle));
+  background: linear-gradient(180deg, rgb(var(--surface-raised)), rgb(var(--surface-raised) / 0.35));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(var(--foreground));
+  transition: transform 0.25s var(--ease-out), border-color 0.25s ease;
+}
+:root[data-theme='light'] .ab-tech {
+  background: rgb(var(--bg) / 0.6);
+  box-shadow: none;
+}
+.ab-tech-icon {
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+}
+@media (hover: hover) {
+  .ab-tech:hover {
+    transform: translateY(-3px);
+    border-color: rgb(var(--accent) / 0.45);
+  }
+}
+@media (min-width: 48rem) {
+  .ab-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1.25rem 2rem;
+  }
+  .ab-story,
+  .ab-facts {
+    gap: 1.25rem;
+  }
+  .ab-portrait {
+    margin-bottom: 0;
+    padding-inline-start: 0.5rem;
+  }
+  /* The print is as tall as the story beside it. */
+  .ab-portrait,
+  .ab-object {
+    height: 100%;
+  }
+  .ab-object {
+    aspect-ratio: auto;
+    min-height: 20rem;
+  }
+  .ab-stack {
+    grid-column: 1 / -1;
+  }
+  /* md to lg: the portrait beside the summary, then Now and Based in across
+     the full width (the story's two cells join the grid directly). */
+  .ab-story {
+    display: contents;
+  }
+  .ab-facts {
+    grid-column: 1 / -1;
+  }
+  .ab-stack-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .ab-tech {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem 0.5rem;
+    font-size: 0.8125rem;
+  }
+  .ab-tech-icon {
+    font-size: 1.625rem;
+    height: 1.75rem;
+  }
+}
+@media (min-width: 64rem) {
+  .ab-grid {
+    gap: 1.5rem 3.5rem;
+  }
+  .ab-story {
+    display: flex;
+  }
+  .ab-facts {
+    grid-column: auto;
+  }
+  .ab-story,
+  .ab-facts {
+    gap: 1.5rem;
+  }
+  .ab-object {
+    min-height: 30rem;
+  }
+  .ab-plate {
+    inset-inline-start: -1.25rem;
+    bottom: 2.25rem;
+  }
+  .ab-lead {
+    font-size: 1.1875rem;
+    line-height: 1.65;
+  }
+  .ab-stack-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+@media (min-width: 80rem) {
+  /* Based in: the words on one side, the window on the sky on the other. */
+  .ab-facts {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .ab-base {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8rem;
+    column-gap: 1.25rem;
+    align-content: start;
+  }
+  .ab-base > * {
+    grid-column: 1;
+  }
+  .ab-base .sky {
+    display: contents;
+  }
+  .ab-base .sky-scene {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    height: auto;
+    min-height: 6.75rem;
+  }
+  .ab-base .sky-line {
+    grid-column: 1;
+  }
+}
+
+/* The window on Alexandria's sky (components/AlexandriaSky.jsx): the colour
+   of the hour, the sun or the moon on its arc, the sea under it. A picture,
+   so it keeps its own colours in both themes. Before the hour is known it is
+   an empty pane of the card's own surface, already at its size. */
+.sky {
+  margin-top: 1rem;
+}
+.sky-scene {
+  position: relative;
+  height: 4.5rem;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 0.875rem;
+  border: 1px solid rgb(var(--border-subtle));
+  background: rgb(var(--surface-raised));
+}
+.sky-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--sky-bg);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.sky-scene[data-phase]::before {
+  opacity: 1;
+}
+.sky-scene[data-phase='night'] {
+  --sky-bg: linear-gradient(180deg, #060a18 0%, #121b3c 60%, #1e2b57 100%);
+}
+.sky-scene[data-phase='dawn'] {
+  --sky-bg: linear-gradient(180deg, #2a3560 0%, #a8627a 46%, #f0a777 76%, #f7cf9a 100%);
+}
+.sky-scene[data-phase='day'] {
+  --sky-bg: linear-gradient(180deg, #3f8fd6 0%, #8cc3ee 68%, #d3eaf8 100%);
+}
+.sky-scene[data-phase='dusk'] {
+  --sky-bg: linear-gradient(180deg, #1f2452 0%, #7a3f6e 44%, #d9694f 76%, #f2a05a 100%);
+}
+/* Stars in the block language: small squares, a few in copper. */
+.sky-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  background-repeat: no-repeat;
+  background-image: linear-gradient(#fff, #fff), linear-gradient(#fff, #fff), linear-gradient(#fff, #fff),
+    linear-gradient(#fff, #fff), linear-gradient(#e0a03c, #e0a03c), linear-gradient(#fff, #fff),
+    linear-gradient(#fff, #fff), linear-gradient(#e0a03c, #e0a03c), linear-gradient(#fff, #fff);
+  background-size: 2px 2px, 2px 2px, 3px 3px, 2px 2px, 3px 3px, 2px 2px, 2px 2px, 2px 2px, 2px 2px;
+  background-position: 8% 22%, 19% 52%, 31% 14%, 44% 38%, 57% 18%, 66% 48%, 78% 26%, 88% 12%, 94% 44%;
+}
+.sky-scene[data-phase='night'] .sky-stars {
+  opacity: 0.85;
+}
+.sky-scene[data-phase='dusk'] .sky-stars,
+.sky-scene[data-phase='dawn'] .sky-stars {
+  opacity: 0.3;
+}
+.sky-disc {
+  position: absolute;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  animation: skyIn 1.2s ease both;
+}
+.sky-disc[data-body='sun'] {
+  background: radial-gradient(circle at 40% 40%, #fff8dc, #ffd36b 60%, #ffb347);
+  box-shadow: 0 0 0 5px rgb(255 211 107 / 0.2), 0 0 22px 6px rgb(255 190 90 / 0.5);
+}
+.sky-disc[data-body='moon'] {
+  background: #eef1f7;
+  box-shadow: inset -4px -2px 0 0 #b3bccf, 0 0 14px 2px rgb(200 215 255 / 0.4);
+}
+.sky-sea {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: 0;
+  height: 26%;
+  border-top: 1px solid rgb(255 255 255 / 0.22);
+  background: linear-gradient(180deg, rgb(8 16 36 / 0.5), rgb(8 16 36 / 0.82));
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.sky-scene[data-phase] .sky-sea {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-scene::before,
+  .sky-stars,
+  .sky-sea {
+    transition: none;
+  }
+  .sky-disc {
+    animation: none;
+  }
+}
+@media print {
+  .sky-scene {
+    display: none;
+  }
+}
+
+/* --- FAQ (components/HomeFaq.jsx) ------------------------------------------
+   From lg the heading stands beside the list and stays put (sticky), so an
+   answer opening only moves the questions under it. The open question is
+   marked three ways: a copper rail down its start edge, a raised plate, and
+   the plus turned into a filled close mark. */
+.faq-list {
+  max-width: 48rem;
+}
+@media (min-width: 64rem) {
+  .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+    align-items: start;
+  }
+  .faq-side {
+    position: sticky;
+    top: calc(var(--header-h) + 2.5rem);
+  }
+  .faq-side .sec-head {
+    margin-bottom: 0;
+  }
+}
+.faq-item {
+  position: relative;
+  transition: border-color var(--dur-ui) ease, background-color var(--dur-ui) ease, box-shadow var(--dur-ui) ease;
+}
+.faq-item::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset-block: 1.125rem;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: rgb(var(--accent-vivid));
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 0.3s var(--ease-out);
+}
+.faq-item[data-open]::before {
+  transform: scaleY(1);
+}
+:root:is([data-theme], :not([data-theme])) .faq-item[data-open] {
+  border-color: rgb(var(--accent) / 0.45);
+  background-color: rgb(var(--surface));
+  box-shadow: var(--elev-3);
+}
+@media (hover: hover) {
+  :root:is([data-theme], :not([data-theme])) .faq-item:not([data-open]):hover {
+    border-color: rgb(var(--border-control) / 0.7);
+  }
+}
+.faq-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-block: -0.25rem;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--accent) / 0.35);
+  color: rgb(var(--accent));
+  transition: transform var(--dur-ui) var(--ease-out), background-color var(--dur-ui) ease, color var(--dur-ui) ease;
+}
+.faq-item[data-open] .faq-toggle {
+  transform: rotate(45deg);
+  color: rgb(var(--accent-contrast));
+  background: rgb(var(--accent));
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-item::before,
+  .faq-toggle {
+    transition: none;
+  }
+}
+
+/* --- Contact (components/Contact.jsx) --------------------------------------
+   The ways in as plates that lift towards the pointer, WhatsApp first and
+   largest; the form as one finished object: inset fields that light copper
+   on focus, a copper bar of a button (data-metal), and the result of a
+   submit shown in place. */
+.ct-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+.ct-ways {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+}
+.ct-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1.125rem;
+  border-radius: 1.125rem;
+  border: 1px solid rgb(var(--border-subtle));
+  background: linear-gradient(180deg, rgb(var(--surface-raised) / 0.7), rgb(var(--surface) / 0.8));
+  box-shadow: var(--elev-1);
+  transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+:root[data-theme='light'] .ct-card {
+  background: rgb(var(--surface));
+}
+.ct-card-link:hover,
+.ct-card-link:focus-within {
+  transform: translateY(-4px);
+  border-color: rgb(var(--accent) / 0.5);
+  box-shadow: var(--elev-3);
+}
+.ct-card-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.875rem;
+  font-size: 1.25rem;
+  color: rgb(var(--accent));
+  background: rgb(var(--accent) / 0.1);
+  border: 1px solid rgb(var(--accent) / 0.22);
+  transition: transform 0.3s var(--ease-out);
+}
+.ct-card-link:hover .ct-card-icon {
+  transform: translateY(-2px) scale(1.06);
+}
+.ct-card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgb(var(--foreground));
+  margin-bottom: 0.25rem;
+}
+.ct-card-value {
+  font-size: 0.875rem;
+  color: rgb(var(--muted-foreground));
+  overflow-wrap: break-word;
+}
+.ct-card-primary {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 1.125rem;
+  padding: 1.375rem 1.5rem;
+  border-color: rgb(37 211 102 / 0.4);
+  background: linear-gradient(120deg, color-mix(in srgb, #25d366 11%, rgb(var(--surface))), rgb(var(--surface)) 60%);
+}
+:root[data-theme='light'] .ct-card-primary {
+  background: linear-gradient(120deg, color-mix(in srgb, #25d366 12%, #fff), #fff 60%);
+}
+.ct-card-primary.ct-card-link:hover,
+.ct-card-primary.ct-card-link:focus-within {
+  border-color: rgb(37 211 102 / 0.8);
+}
+.ct-card-primary .ct-card-icon {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1rem;
+  font-size: 1.625rem;
+  color: #25d366;
+  background: rgb(37 211 102 / 0.14);
+  border-color: rgb(37 211 102 / 0.38);
+}
+:root[data-theme='light'] .ct-card-primary .ct-card-icon {
+  color: #128c4a;
+}
+.ct-card-primary .ct-card-title {
+  font-family: 'Space Grotesk', 'Space Grotesk Latin Fallback', var(--font-cairo), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.ct-card-primary .ct-card-value {
+  font-size: 0.9375rem;
+}
+.ct-card-go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  color: rgb(var(--scrim));
+  background: #25d366;
+  transition: transform 0.3s var(--ease-out);
+}
+.ct-card-primary:hover .ct-card-go {
+  transform: translateX(4px);
+}
+[dir='rtl'] .ct-card-primary:hover .ct-card-go {
+  transform: translateX(-4px);
+}
+.ct-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(var(--foreground));
+  text-align: start;
+  transition: color 0.2s ease;
+}
+.ct-field:focus-within .ct-label {
+  color: rgb(var(--accent));
+}
+.ct-input {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(var(--border-control));
+  background: rgb(var(--bg) / 0.6);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.18);
+  font-size: 1rem;
+  color: rgb(var(--foreground));
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+:root[data-theme='light'] .ct-input {
+  box-shadow: inset 0 1px 2px rgb(74 52 24 / 0.08);
+}
+.ct-input::placeholder {
+  color: rgb(var(--muted-foreground));
+  opacity: 0.8;
+}
+.ct-input:hover {
+  border-color: rgb(var(--text) / 0.5);
+}
+.ct-input:focus {
+  border-color: rgb(var(--accent));
+  background: rgb(var(--bg) / 0.85);
+  box-shadow: 0 0 0 4px rgb(var(--accent) / 0.2), inset 0 1px 2px rgb(0 0 0 / 0.12);
+}
+.ct-input:focus-visible {
+  outline-offset: 1px;
+}
+.ct-submit {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 1.5rem;
+  border-radius: var(--radius-btn);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: rgb(var(--accent-contrast));
+  background: linear-gradient(180deg, rgb(var(--accent-hover)), rgb(var(--accent)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 -2px 0 rgb(0 0 0 / 0.16),
+    0 16px 30px -14px rgb(var(--accent) / 0.75);
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-out), filter 0.2s ease, box-shadow 0.2s ease;
+}
+:root[data-theme='light'] .ct-submit {
+  background: linear-gradient(180deg, rgb(var(--accent)), rgb(var(--accent-hover)));
+}
+.ct-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+}
+.ct-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.ct-submit:disabled {
+  cursor: progress;
+  opacity: 0.85;
+}
+.ct-sending {
+  display: inline-flex;
+  gap: 3px;
+}
+.ct-sending i {
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ct-sending i {
+    animation: ctSending 0.9s ease-in-out infinite;
+  }
+  .ct-sending i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .ct-sending i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .ct-status {
+    animation: secSub 0.4s var(--ease-out) both;
+  }
+}
+@keyframes ctSending {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+.ct-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: rgb(var(--muted-foreground));
+}
+.ct-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.875rem;
+  border: 1px solid;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: rgb(var(--foreground));
+  text-align: start;
+}
+.ct-status[data-status='success'] {
+  --ct-tone: var(--success);
+}
+.ct-status[data-status='error'] {
+  --ct-tone: var(--danger);
+}
+.ct-status {
+  border-color: rgb(var(--ct-tone) / 0.5);
+  background: rgb(var(--ct-tone) / 0.1);
+}
+/* Four modules: in a square when it went through, one knocked out of line
+   when it did not. */
+.ct-status-mark {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, 9px);
+  gap: 3px;
+  margin-top: 0.2rem;
+}
+.ct-status-mark i {
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: rgb(var(--ct-tone));
+}
+.ct-status[data-status='error'] .ct-status-mark i:last-child {
+  transform: translate(3px, 3px) rotate(24deg);
+  opacity: 0.6;
+}
+@media (min-width: 48rem) {
+  .ct-grid {
+    gap: 2rem;
+  }
+  .ct-ways {
+    display: grid;
+  }
+  .ct-form {
+    position: relative;
+    padding: 2rem;
+    border-radius: 1.5rem;
+    border: 1px solid rgb(var(--border-subtle));
+    background: linear-gradient(180deg, rgb(var(--surface-raised) / 0.92), rgb(var(--surface) / 0.92));
+    box-shadow: var(--elev-3);
+  }
+  :root[data-theme='light'] .ct-form {
+    background: rgb(var(--surface));
+  }
+  .ct-form::before {
+    content: '';
+    position: absolute;
+    inset-inline: 2rem;
+    top: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(var(--accent-vivid) / 0.85), transparent);
+  }
+}
+@media (min-width: 64rem) {
+  .ct-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 3.5rem;
+  }
+  /* The plates share out the form's height between them: icon at the top of
+     each, its name and value at the foot. */
+  .ct-ways {
+    grid-template-rows: auto 1fr 1fr;
+  }
+  .ct-card:not(.ct-card-primary) {
+    justify-content: space-between;
+    min-height: 9.5rem;
+  }
+  .ct-card:not(.ct-card-primary) > div {
+    flex: none;
+  }
+  .ct-form {
+    padding: 2.5rem;
+  }
+}
+@media (min-width: 80rem) {
+  .ct-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+/* --- Footer (components/Footer.jsx) ----------------------------------------
+   The link columns, then the name laid on the floor: set very large, tipped
+   back in perspective so it runs away to the horizon the footer opens on,
+   over a faint grid. Then the line with the way back to the top. */
+.ft {
+  border-top: 1px solid rgb(var(--border-subtle));
+  background: linear-gradient(180deg, rgb(var(--surface)), rgb(var(--bg)) 55%);
+}
+.ft::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--accent-vivid) / 0.7) 50%, transparent);
+}
+.ft-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+}
+.ft-heading {
+  margin-bottom: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: rgb(var(--accent));
+}
+.ft-link-list {
+  columns: 2;
+  column-gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ft-link-list li {
+  break-inside: avoid;
+}
+.ft-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: rgb(var(--muted-foreground));
+  transition: color 0.2s ease, transform 0.2s var(--ease-out);
+}
+@media (hover: hover) {
+  .ft-link:hover {
+    color: rgb(var(--accent));
+    transform: translateX(3px);
+  }
+  [dir='rtl'] .ft-link:hover {
+    transform: translateX(-3px);
+  }
+}
+.ft-social {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.875rem;
+  border: 1px solid rgb(var(--border-subtle));
+  background: rgb(var(--surface-raised) / 0.6);
+  font-size: 1.125rem;
+  color: rgb(var(--foreground));
+  transition: transform 0.25s var(--ease-out), color 0.2s ease, border-color 0.2s ease;
+}
+.ft-social:hover {
+  transform: translateY(-3px);
+  color: rgb(var(--accent));
+  border-color: rgb(var(--accent) / 0.5);
+}
+.ft-contact-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.625rem;
+  font-size: 0.9375rem;
+  color: rgb(var(--accent));
+  background: rgb(var(--accent) / 0.1);
+}
+.ft-cta {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 1.5rem;
+  border-radius: 0.875rem;
+  font-weight: 700;
+  color: rgb(var(--accent-contrast));
+  background: linear-gradient(180deg, rgb(var(--accent-hover)), rgb(var(--accent)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 -2px 0 rgb(0 0 0 / 0.16),
+    0 14px 26px -14px rgb(var(--accent) / 0.75);
+  transition: transform 0.2s var(--ease-out), filter 0.2s ease;
+}
+:root[data-theme='light'] .ft-cta {
+  background: linear-gradient(180deg, rgb(var(--accent)), rgb(var(--accent-hover)));
+}
+.ft-cta:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+}
+.ft-floor {
+  position: relative;
+  height: clamp(5.5rem, 15.5vw, 13.5rem);
+  margin-top: 2rem;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 1500px;
+  perspective-origin: 50% 0%;
+}
+.ft-floor-grid {
+  position: absolute;
+  inset: 0 -30% 0;
+  background-image: linear-gradient(rgb(var(--text) / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--text) / 0.07) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: 50% 100%;
+  transform-origin: 50% 100%;
+  transform: rotateX(62deg) scale(1.6);
+  -webkit-mask-image: linear-gradient(0deg, #000, transparent 85%);
+  mask-image: linear-gradient(0deg, #000, transparent 85%);
+}
+:root[data-theme='light'] .ft-floor-grid {
+  background-image: linear-gradient(rgb(var(--accent) / 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--accent) / 0.14) 1px, transparent 1px);
+}
+.ft-wordmark {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.04em;
+  margin: 0;
+  font-size: min(15.6vw, 15.5rem);
+  font-weight: 700;
+  line-height: 0.76;
+  letter-spacing: -0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(180deg, rgb(var(--accent-vivid) / 0.08) 8%, rgb(var(--accent-vivid) / 0.75) 62%, rgb(var(--text) / 0.92));
+  -webkit-background-clip: text;
+  background-clip: text;
+  transform-origin: 50% 100%;
+  transform: rotateX(54deg);
+}
+:root[data-theme='light'] .ft-wordmark {
+  background-image: linear-gradient(180deg, rgb(var(--accent-vivid) / 0.1) 8%, rgb(var(--accent-vivid) / 0.85) 62%, rgb(var(--accent)));
+}
+:lang(ar) .ft-wordmark {
+  line-height: 1.3;
+  bottom: 0.3em;
+}
+.ft-end {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  padding-block: 1rem;
+}
+.ft-end::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 1.5rem;
+  height: 1px;
+  background: rgb(var(--border-subtle));
+}
+.ft-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: rgb(var(--foreground));
+}
+.ft-top-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--border-control));
+  transition: transform 0.25s var(--ease-out), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.ft-top:hover .ft-top-arrow {
+  transform: translateY(-3px);
+  color: rgb(var(--accent-contrast));
+  background: rgb(var(--accent));
+  border-color: transparent;
+}
+@media (min-width: 48rem) {
+  .ft-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem;
+  }
+  .ft-brand {
+    grid-column: 1 / -1;
+  }
+  .ft-heading {
+    margin-bottom: 1rem;
+  }
+  .ft-link {
+    min-height: 40px;
+  }
+  .ft-floor {
+    margin-top: 1.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .ft-grid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
+    gap: 4rem;
+  }
+  .ft-brand {
+    grid-column: auto;
+  }
+  .ft-link-list {
+    columns: 3;
+  }
+}
+@media print {
+  .ft-floor {
+    display: none;
+  }
+}
+
+/* The stand-in heights of the deferred parts (see "Rendering deferred while
+   the page loads" in the base layer), measured again for these layouts at
+   390px and 1440px, so a jump into the page still lands close. */
+#brands { --defer-h: 650px; }
+#testimonials { --defer-h: 1020px; }
+.site-main > .shell { --defer-h: 310px; }
+#how-we-start { --defer-h: 1340px; }
+#about { --defer-h: 1800px; }
+#faq { --defer-h: 860px; }
+#contact { --defer-h: 1190px; }
+.site-main + footer { --defer-h: 1110px; }
+@media (min-width: 48rem) {
+  #brands { --defer-h: 750px; }
+  #testimonials { --defer-h: 1130px; }
+  .site-main > .shell { --defer-h: 155px; }
+  #how-we-start { --defer-h: 1010px; }
+  #about { --defer-h: 1220px; }
+  #faq { --defer-h: 840px; }
+  #contact { --defer-h: 980px; }
+  .site-main + footer { --defer-h: 710px; }
+}
+
+/* Reduced motion: hover and press still change colour and edge, nothing
+   lifts or slides. */
+@media (prefers-reduced-motion: reduce) {
+  .ct-card-link:hover,
+  .ct-card-link:focus-within,
+  .ct-card-link:hover .ct-card-icon,
+  .ct-card-primary:hover .ct-card-go,
+  .ct-submit:hover:not(:disabled),
+  .ct-submit:active:not(:disabled),
+  .tm-arrow:hover,
+  .tm-pick:hover .tm-pick-avatar,
+  .ab-tech:hover,
+  .cta-primary:hover,
+  .rescue-door:hover,
+  .rescue-door:hover .rescue-cta-arrow,
+  .ft-social:hover,
+  .ft-link:hover,
+  .ft-cta:hover,
+  .ft-top:hover .ft-top-arrow {
+    transform: none;
+  }
+}
+
+/* Browsers without color-mix(): the tinted surfaces fall back to the plain
+   surface with a copper edge. */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .cta-slab,
+  :root[data-theme='light'] .cta-slab {
+    background: rgb(var(--surface));
+    border-color: rgb(var(--accent-vivid) / 0.6);
+  }
+  .ct-card-primary,
+  :root[data-theme='light'] .ct-card-primary {
+    background: rgb(var(--surface));
+  }
+  .cta-primary {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -2px 0 rgb(0 0 0 / 0.14);
+  }
+  @media (min-width: 48rem) {
+    .rescue-door,
+    :root[data-theme='light'] .rescue-door {
+      background: rgb(var(--surface));
+    }
+  }
+}
+/* === /v3:sections === */

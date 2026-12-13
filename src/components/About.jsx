@@ -9,21 +9,23 @@ import { getTechIcon } from './Projects';
 import { coverMeta } from '../lib/cover-meta';
 import { TEACHING_PUBLIC } from '../lib/teaching';
 import AlexandriaSky from './AlexandriaSky';
+import { useTilt } from '../lib/use-tilt';
 
-// A black-and-white studio portrait on a dark backdrop. It sits on a mat (the
-// cell's padding) with a hairline ring, so on the light theme's white cards it
-// reads as a framed photo rather than a dark hole in the page.
+// A black-and-white studio portrait on a dark backdrop. It is shown as an
+// object rather than a framed photo: the print, a name plate lifted off its
+// corner and a few of the brand's copper modules behind and in front of it,
+// each at its own depth, all turning together towards the pointer (useTilt;
+// `.ab-stage` in globals.css). At rest it is a still composition.
 const PORTRAIT = '/portrait.webp';
 
 const CORE_STACK = ['Next.js', 'React', 'NestJS', 'Laravel', 'Django', 'PostgreSQL', 'TypeScript', 'Tailwind'];
 
 /**
- * One cell of the bento. `span` carries the grid classes. On phones each cell
- * is an .m-card (`flush` for the portrait: no mat, the photo to the edge).
+ * One cell of the layout. On phones each cell is an .m-card.
  */
-const Cell = ({ span = '', index = 0, pad = 'p-6', flush = false, className = '', children }) => (
+const Cell = ({ index = 0, className = '', children }) => (
   <Reveal y={20} delay={revealDelay(index)}
-    className={`glass-card ${flush ? 'm-card-flush' : 'm-card'} max-md:shadow-[var(--elev-1)]! rounded-2xl border border-[rgb(var(--border))]/60 ${pad} text-start ${span} ${className}`}>
+    className={`ab-cell glass-card m-card max-md:shadow-[var(--elev-1)]! rounded-2xl border border-[rgb(var(--border))]/60 p-6 lg:p-7 text-start ${className}`}>
     {children}
   </Reveal>
 );
@@ -40,6 +42,7 @@ const About = () => {
   const portrait = coverMeta(PORTRAIT);
   const home = i18n.language === 'ar' ? '/ar' : '';
   const Arrow = i18n.language === 'ar' ? FaArrowLeft : FaArrowRight;
+  const stage = useTilt({ ease: 0.09 });
 
   const emphasis = {
     1: <span className="text-[rgb(var(--primary))] font-semibold" />,
@@ -50,110 +53,116 @@ const About = () => {
   // The full story (every role, the platform suite, education) is on /cv.
   return (
     // Phones: one of the two proof sections on the alternate band.
-    <section id="about" className="py-20 max-md:py-14 md:py-24 m-band relative">
+    <section id="about" className="py-20 max-md:py-14 md:py-24 m-band sec-plane relative" data-plane="light">
       <div className="shell relative z-10">
         <SectionHeading eyebrow={t('mHome.eyebrow.about')} title={t('about.title')} subtitle={t('about.subtitle')} />
 
-        {/* Phones (below sm): two columns, so Now and Based in sit side by
-            side as mini-cards; everything else spans both. */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-12 gap-4 max-md:gap-3">
+        {/* From lg: the portrait object beside the story (summary, then Now
+            and Based in side by side), the core stack across the bottom.
+            Phones: one column, Now and Based in as a pair. */}
+        <div className="ab-grid">
           {/* Portrait. The crop favours the top of the frame: a centred crop
-              cut the hair off in the short phone cell. Phones show it 4:5,
-              edge to edge in its card, with the caption over it. */}
-          <Cell span="col-span-2 sm:col-span-1 lg:col-span-4 lg:row-span-2" index={0} pad="p-2" flush>
-            <div className="relative h-full min-h-[304px] rounded-xl overflow-hidden ring-1 ring-[rgb(var(--border-control))]/25 max-md:h-auto max-md:min-h-0 max-md:aspect-[4/5] max-md:rounded-none max-md:ring-0">
-              <Image
-                src={PORTRAIT}
-                alt={t('about.portrait_alt')}
-                width={portrait.w}
-                height={portrait.h}
-                sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-                placeholder={portrait.blur ? 'blur' : 'empty'}
-                blurDataURL={portrait.blur}
-                className="absolute inset-0 w-full h-full object-cover object-[50%_15%]"
-              />
-              <div className="absolute inset-x-0 bottom-0 scrim-b p-5 pt-16 max-md:pt-24">
-                <p className="text-[rgb(var(--on-scrim))] font-display font-bold text-2xl max-md:text-[1.75rem] max-md:leading-tight">
-                  {t('about.values.name')}
-                </p>
-                <p className="text-[rgb(var(--on-scrim-muted))] text-sm">{t('about.values.role')}</p>
+              cut the hair off in a short cell. */}
+          <Reveal y={24} duration={0.6} className="ab-portrait">
+            <div ref={stage} className="ab-stage stage-3d">
+              <div className="ab-object tilt-surface">
+                <span aria-hidden="true" className="ab-block ab-block-back" />
+                <div className="ab-photo">
+                  <Image
+                    src={PORTRAIT}
+                    alt={t('about.portrait_alt')}
+                    width={portrait.w}
+                    height={portrait.h}
+                    sizes="(min-width: 1024px) 420px, (min-width: 768px) 320px, 100vw"
+                    placeholder={portrait.blur ? 'blur' : 'empty'}
+                    blurDataURL={portrait.blur}
+                    className="absolute inset-0 w-full h-full object-cover object-[50%_15%]"
+                  />
+                  <span aria-hidden="true" className="ab-photo-shade scrim-b" />
+                </div>
+                <div className="ab-plate slide-2">
+                  <p className="text-[rgb(var(--on-scrim))] font-display font-bold text-2xl max-md:text-[1.5rem] leading-tight">
+                    {t('about.values.name')}
+                  </p>
+                  <p className="text-[rgb(var(--on-scrim-muted))] text-sm mt-0.5">{t('about.values.role')}</p>
+                </div>
+                <span aria-hidden="true" className="ab-block ab-block-front depth-3" />
+                <span aria-hidden="true" className="ab-block ab-block-dot depth-4" />
               </div>
             </div>
-          </Cell>
+          </Reveal>
 
-          {/* Professional summary */}
-          <Cell span="col-span-2 sm:col-span-1 lg:col-span-8" index={1} className="space-y-4 max-md:space-y-3">
-            <CellLabel icon={<FaBriefcase />}>{t('about.professional_summary')}</CellLabel>
-            <p className="text-[rgb(var(--foreground))] leading-relaxed type-body">
-              <Trans i18nKey="about.summary_p1" components={emphasis} />
-            </p>
-            <p className="text-[rgb(var(--foreground))] leading-relaxed type-body">
-              <Trans i18nKey="about.summary_p2" components={emphasis} />
-            </p>
-            <div className="flex flex-wrap gap-x-6">
-              <a
-                href={`${home}/cv#experience`}
-                className="inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-[rgb(var(--primary))] hover:underline underline-offset-4">
-                {t('about.cv_link')}
-                <Arrow aria-hidden="true" className="text-xs" />
-              </a>
-              {TEACHING_PUBLIC && (
-              <a
-                  href={`${home}/teaching`}
+          <div className="ab-story">
+            {/* Professional summary: the first paragraph leads. */}
+            <Cell index={1} className="ab-summary space-y-4 max-md:space-y-3">
+              <CellLabel icon={<FaBriefcase />}>{t('about.professional_summary')}</CellLabel>
+              <p className="ab-lead text-[rgb(var(--foreground))] type-body">
+                <Trans i18nKey="about.summary_p1" components={emphasis} />
+              </p>
+              <p className="text-[rgb(var(--muted-foreground))] leading-relaxed type-body">
+                <Trans i18nKey="about.summary_p2" components={emphasis} />
+              </p>
+              <div className="flex flex-wrap gap-x-6">
+                <a
+                  href={`${home}/cv#experience`}
                   className="inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-[rgb(var(--primary))] hover:underline underline-offset-4">
-                  {t('about.teaching_link')}
+                  {t('about.cv_link')}
                   <Arrow aria-hidden="true" className="text-xs" />
                 </a>
-              )}
+                {TEACHING_PUBLIC && (
+                  <a
+                    href={`${home}/teaching`}
+                    className="inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-[rgb(var(--primary))] hover:underline underline-offset-4">
+                    {t('about.teaching_link')}
+                    <Arrow aria-hidden="true" className="text-xs" />
+                  </a>
+                )}
+              </div>
+            </Cell>
+
+            <div className="ab-facts">
+              {/* Now */}
+              <Cell index={2} className="max-md:p-4!">
+                <CellLabel icon={<FaBriefcase />}>{t('about.bento.now')}</CellLabel>
+                <p className="font-semibold text-[rgb(var(--foreground))] flex items-baseline gap-2 max-md:text-[15px] leading-snug">
+                  {/* The ping loops forever; on phones the hero's is the only one. */}
+                  <span className="relative flex h-2 w-2 shrink-0 translate-y-[-2px] max-md:translate-y-[-1px]">
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-[rgb(var(--success))] opacity-75 animate-ping max-md:hidden" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[rgb(var(--success))]" />
+                  </span>
+                  {t('about.bento.now_value')}
+                </p>
+                <p className="text-sm max-md:text-xs text-[rgb(var(--muted-foreground))] mt-1">{t('about.bento.now_meta')}</p>
+              </Cell>
+
+              {/* Based in */}
+              <Cell index={3} className="ab-base max-md:p-4!">
+                <CellLabel icon={<FaMapMarkerAlt />}>{t('about.bento.base')}</CellLabel>
+                <p className="font-semibold text-[rgb(var(--foreground))] md:text-lg max-md:text-[15px] max-md:leading-snug">{t('about.bento.base_value')}</p>
+                {/* Only the coordinates are monospace and left-to-right; the
+                    sentence after them follows the page's language and face. */}
+                <p className="text-sm max-md:text-xs text-[rgb(var(--muted-foreground))] mt-1">
+                  <span className="font-mono max-md:block" dir="ltr">31.2°N 29.9°E</span>
+                  <span className="max-md:hidden">{' · '}</span>
+                  {t('about.bento.base_meta')}
+                </p>
+                {/* His local time and the sky over the city; tints the section. */}
+                <AlexandriaSky />
+              </Cell>
             </div>
-          </Cell>
+          </div>
 
-          {/* Now */}
-          <Cell span="col-span-1 lg:col-span-4" index={2} className="max-md:p-4!">
-            <CellLabel icon={<FaBriefcase />}>{t('about.bento.now')}</CellLabel>
-            <p className="font-semibold text-[rgb(var(--foreground))] flex items-center max-md:items-baseline gap-2 max-md:text-[15px] max-md:leading-snug">
-              {/* The ping loops forever; on phones the hero's is the only one. */}
-              <span className="relative flex h-2 w-2 shrink-0 max-md:translate-y-[-1px]">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-[rgb(var(--success))] opacity-75 animate-ping max-md:hidden" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[rgb(var(--success))]" />
-              </span>
-              {t('about.bento.now_value')}
-            </p>
-            <p className="text-sm max-md:text-xs text-[rgb(var(--muted-foreground))] mt-1">{t('about.bento.now_meta')}</p>
-          </Cell>
-
-          {/* Based in */}
-          <Cell span="col-span-1 lg:col-span-4" index={3} className="max-md:p-4!">
-            <CellLabel icon={<FaMapMarkerAlt />}>{t('about.bento.base')}</CellLabel>
-            <p className="font-semibold text-[rgb(var(--foreground))] max-md:text-[15px] max-md:leading-snug">{t('about.bento.base_value')}</p>
-            {/* Only the coordinates are monospace and left-to-right; the
-                sentence after them follows the page's language and face. */}
-            <p className="text-sm max-md:text-xs text-[rgb(var(--muted-foreground))] mt-1">
-              <span className="font-mono max-md:block" dir="ltr">31.2°N 29.9°E</span>
-              {' · '}
-              {t('about.bento.base_meta')}
-            </p>
-            {/* His local time and part of the day; tints the section. */}
-            <AlexandriaSky />
-          </Cell>
-
-          {/* Core stack */}
-          <Cell span="col-span-2 lg:col-span-12" index={4} className="max-md:px-0!">
-            <div className="max-md:px-5">
-              <CellLabel icon={<FaLayerGroup />}>{t('about.bento.stack_title')}</CellLabel>
-            </div>
-            {/* Phones: one row of chips that scrolls sideways (.m-rail),
-                running to the card's edges. */}
-            <div className="flex flex-wrap gap-2 m-rail max-md:flex-nowrap max-md:mx-0! max-md:px-5! max-md:scroll-px-5! max-md:gap-2!">
+          {/* Core stack: eight lit plates in a row (four across on phones). */}
+          <Cell index={4} className="ab-stack">
+            <CellLabel icon={<FaLayerGroup />}>{t('about.bento.stack_title')}</CellLabel>
+            <ul className="ab-stack-grid">
               {CORE_STACK.map((tech) => (
-                <span
-                  key={tech}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 max-md:min-h-[38px] max-md:rounded-full rounded-lg bg-[rgb(var(--muted))]/30 border border-[rgb(var(--border))]/60 text-sm font-medium text-[rgb(var(--foreground))]">
-                  {getTechIcon(tech)}
-                  {tech}
-                </span>
+                <li key={tech} className="ab-tech">
+                  <span aria-hidden="true" className="ab-tech-icon">{getTechIcon(tech)}</span>
+                  <span dir="ltr">{tech}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </Cell>
         </div>
       </div>

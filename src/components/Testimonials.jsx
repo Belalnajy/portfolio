@@ -1,7 +1,7 @@
 "use client";
 import { useState, useMemo, useEffect, useRef } from "react";
-import { m, AnimatePresence } from "framer-motion";
 import Reveal from './Reveal';
+import BlockNumber from './BlockNumber';
 import {
   FaQuoteLeft,
   FaStar,
@@ -64,11 +64,6 @@ const TESTIMONIALS_CONFIG = [
   { key: 'ahmed_e', name: "Ahmed E.", date: '2026-01-18', platform: "Khamsat", link: "https://khamsat.com/user/belalnajy/reviews/1072456" },
 ];
 
-// How far (px) or how fast (px/s) a horizontal swipe on the review card has
-// to go before it changes the review; anything less springs back.
-const SWIPE_DISTANCE = 60;
-const SWIPE_VELOCITY = 500;
-
 const Stars = ({ className = '' }) => (
   <span className="flex items-center gap-0.5" aria-hidden="true">
     {[0, 1, 2, 3, 4].map((i) => (
@@ -115,24 +110,37 @@ const ReviewCard = ({ item, t }) => (
   </li>
 );
 
+// A review this long is clamped on phones (with a way to open it), so one
+// long card does not make the whole row a screen and a half tall.
+const LONG_REVIEW = 300;
+// The quote's size follows its length: a one-line review is set like a
+// headline, a long one like body text, so every card fills its plate.
+const lengthOf = (text) => (text.length < 70 ? 's' : text.length < 240 ? 'm' : 'l');
+
 /**
  * `variant="page"`: on /testimonials the page's own h1 and subtitle introduce
  * the reviews, so the section heading is left out (it used to say the same
  * thing twice, one under the other); the rating summary stays. Below md the
- * page lists every review as a card instead of the one-at-a-time picker.
+ * page lists every review as a card instead of the carousel.
+ *
+ * The carousel is a native scroller: every review is a card in the server
+ * HTML, in a row that snaps card by card, so a swipe, a trackpad, the arrow
+ * buttons, the arrow keys and the reviewer picker all move the same scroll
+ * position. The depth (the card in the middle forward and lit, its
+ * neighbours turned away) is drawn from that scroll position: each slide is
+ * told how far it is from the middle (`--p`, `--a`) and the CSS turns its
+ * card by that much (`.tm-card` in globals.css). Without script, and under
+ * reduced motion, the row is simply flat. It never moves by itself.
  */
 const Testimonials = ({ variant = 'section' }) => {
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
   const [activeIndex, setActiveIndex] = useState(0);
-  // +1 when the last move went forward, -1 back: the cards slide that way.
-  const [direction, setDirection] = useState(1);
-  // Swiping the card is for touch screens; a mouse keeps the arrows and dots
-  // (and can still select the review's text).
-  const [canSwipe, setCanSwipe] = useState(false);
-  useEffect(() => {
-    setCanSwipe(window.matchMedia('(pointer: coarse)').matches);
-  }, []);
+  // The long review opened on a phone (its key), if any.
+  const [opened, setOpened] = useState(null);
+  // Read out after a press of previous, next or a reviewer: the review that
+  // took the middle. Scrolling by hand announces nothing.
+  const [announcement, setAnnouncement] = useState('');
   // The page is statically prerendered, so "x days ago" can only be resolved on
   // the client. Until then we show the absolute month, which is identical in
   // both renders and never wrong.
@@ -192,29 +200,120 @@ const Testimonials = ({ variant = 'section' }) => {
     }));
   }, [t, now, isArabic]);
 
-  const goTo = (index, dir) => {
-    setDirection(dir ?? (index >= activeIndex ? 1 : -1));
-    setActiveIndex(index);
-  };
+  const count = testimonials.length;
+  const trackRef = useRef(null);
 
-  const nextTestimonial = () => {
-    setDirection(1);
-    setActiveIndex(prev => (prev + 1) % testimonials.length);
-  };
-
-  const prevTestimonial = () => {
-    setDirection(-1);
-    setActiveIndex(
-      prev => (prev - 1 + testimonials.length) % testimonials.length
+  // The card crossing the middle of the row is the current one: a hairline
+  // observer down the centre of the scroller, so the state follows the scroll
+  // however it was moved.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveIndex(Number(entry.target.dataset.index));
+        }
+      },
+      { root: track, rootMargin: '0px -49.5% 0px -49.5%' },
     );
-  };
+    [...track.children].forEach((slide) => observer.observe(slide));
+    return () => observer.disconnect();
+  }, [count]);
 
-  // A swipe toward the start of the reading direction moves forward: left in
-  // English, right in Arabic.
-  const handleDragEnd = (_, { offset, velocity }) => {
-    const forward = isArabic ? 1 : -1;
-    if (offset.x * forward > SWIPE_DISTANCE || velocity.x * forward > SWIPE_VELOCITY) nextTestimonial();
-    else if (offset.x * forward < -SWIPE_DISTANCE || velocity.x * forward < -SWIPE_VELOCITY) prevTestimonial();
+  // The depth. Each slide gets its distance from the middle of the row, in
+  // cards: --p signed (negative on the left of the screen, whatever the
+  // language), --a the same without the sign. Written at most once a frame
+  // while the row is scrolling, from positions measured once per resize;
+  // nothing runs while it rests. (A CSS view timeline would do this without
+  // script, but it reports no progress in a right-to-left scroller.)
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let frame = 0;
+    let centres = [];
+    let step = 1;
+    let half = 0;
+    const last = [];
+    const paint = () => {
+      frame = 0;
+      const left = track.scrollLeft;
+      const slides = track.children;
+      for (let i = 0; i < slides.length; i += 1) {
+        const offset = (centres[i] - left - half) / step;
+        // A little play around the middle, so a card that has snapped a
+        // pixel off centre still lies flat. Past two cards away it is all
+        // the same: turned right away and unlit.
+        const away = Math.min(2, Math.max(0, (Math.abs(offset) - 0.05) / 0.95));
+        const value = (Math.sign(offset) * away).toFixed(3);
+        if (last[i] === value) continue;
+        last[i] = value;
+        slides[i].style.setProperty('--p', value);
+        slides[i].style.setProperty('--a', away.toFixed(3));
+      }
+    };
+    const measure = () => {
+      const slides = [...track.children];
+      half = track.clientWidth / 2;
+      centres = slides.map((slide) => slide.offsetLeft + slide.offsetWidth / 2);
+      step = slides.length > 1 ? Math.abs(centres[1] - centres[0]) || 1 : track.clientWidth || 1;
+      paint();
+    };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(paint);
+    };
+    track.addEventListener('scroll', onScroll, { passive: true });
+    // The first measurement comes from the observer too, once the row is
+    // actually laid out: measuring at mount would force the layout of a
+    // section the page is still deferring (content-visibility) while it loads.
+    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    if (resize) resize.observe(track);
+    else measure();
+    return () => {
+      track.removeEventListener('scroll', onScroll);
+      resize?.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [count]);
+
+  // Bring a card to the middle. Only the row scrolls, never the page; the
+  // slide's own box is measured (the card inside it is the one transformed).
+  // Where the last press is heading, until the scroll has had time to get
+  // there: a second press of "next" on the way goes one further, instead of
+  // asking for the same card again.
+  const heading = useRef(null);
+  const headingTimer = useRef(0);
+  useEffect(() => () => clearTimeout(headingTimer.current), []);
+  const goTo = (index, { announce = true } = {}) => {
+    const track = trackRef.current;
+    const slide = track?.children[index];
+    if (!slide) return;
+    const delta = slide.offsetLeft + slide.offsetWidth / 2 - track.scrollLeft - track.clientWidth / 2;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollBy({ left: delta, behavior: smooth ? 'smooth' : 'auto' });
+    heading.current = index;
+    clearTimeout(headingTimer.current);
+    headingTimer.current = setTimeout(() => {
+      heading.current = null;
+    }, 700);
+    if (announce) {
+      const item = testimonials[index];
+      setAnnouncement(`${t('a11y.review_n', { n: index + 1, count })}. ${item.name}: ${item.text}`);
+    }
+  };
+  const from = () => heading.current ?? activeIndex;
+  const next = () => goTo((from() + 1) % count);
+  const prev = () => goTo((from() - 1 + count) % count);
+
+  // Arrow keys anywhere inside the carousel, in the reading direction.
+  const handleKeyDown = (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    const forward = (event.key === 'ArrowRight') !== isArabic;
+    if (forward) next();
+    else prev();
   };
 
   // Keep the phone's reviewer rail on the current review: after a swipe or an
@@ -228,7 +327,7 @@ const Testimonials = ({ variant = 'section' }) => {
       railMoved.current = true;
       return;
     }
-    if (!rail || rail.offsetParent === null) return;
+    if (!rail || rail.offsetParent === null || rail.scrollWidth <= rail.clientWidth) return;
     const chip = rail.children[activeIndex];
     if (!chip) return;
     const railBox = rail.getBoundingClientRect();
@@ -238,68 +337,46 @@ const Testimonials = ({ variant = 'section' }) => {
     rail.scrollBy({ left: delta, behavior: smooth ? 'smooth' : 'auto' });
   }, [activeIndex]);
 
-  // Forward slides toward the reading start: the next card comes in from the
-  // end side (right in English, left in Arabic) and the old one leaves the
-  // other way; going back mirrors it.
-  const side = isArabic ? -1 : 1;
-  const slide = {
-    enter: (dir) => ({ opacity: 0, x: 80 * dir * side }),
-    center: { opacity: 1, x: 0 },
-    exit: (dir) => ({ opacity: 0, x: -80 * dir * side }),
-  };
-
-  const renderStars = rating => {
-    return [...Array(5)].map((_, index) =>
-      <FaStar
-        key={index}
-        className={`${index < rating
-          ? "text-[rgb(var(--accent))]"
-          : "text-[rgb(var(--muted-foreground))]"} transition-colors`}
-      />
-    );
-  };
-
-  const active = testimonials[activeIndex];
   const isPage = variant === 'page';
+  const pad = (n) => String(n).padStart(2, '0');
+
+  // The rating summary: the section's headline figure, in the block numerals
+  // the hero uses for the same score.
+  const score = (
+    <Reveal y={20} duration={0.5} delay={isPage ? 0 : 0.1} className="tm-score">
+      <div className="tm-score-main">
+        <span className="sr-only">5.0 / 5</span>
+        <BlockNumber value="5.0" height={40} assemble="visible" className="tm-score-number" />
+        <span aria-hidden="true" className="tm-score-stars tm-stars" />
+      </div>
+      <p className="tm-score-stat">
+        <span dir="ltr" className="tm-score-value">100%</span>
+        <span className="tm-score-label">{t('testimonials.positive_reviews')}</span>
+      </p>
+      <p className="tm-score-stat">
+        <span dir="ltr" className="tm-score-value">{count}</span>
+        <span className="tm-score-label">{t('testimonials.reviews_count')}</span>
+      </p>
+    </Reveal>
+  );
 
   return (
     <section
       id="testimonials"
-      className={`${isPage ? 'pt-8 pb-20 max-md:pb-10' : 'm-section m-band'} relative text-start`}>
+      className={`${isPage ? 'pt-8 pb-20 max-md:pb-10' : 'm-section m-band sec-plane'} tm-section relative text-start`}
+      data-plane={isPage ? undefined : 'light'}>
       <div className="shell relative z-10">
-        {!isPage && (
-          <SectionHeading
-            className="max-w-6xl mx-auto mb-6 md:mb-8"
-            eyebrow={t('mHome.eyebrow.testimonials')}
-            title={t('testimonials.title')}
-            subtitle={t('testimonials.subtitle')}
-          />
-        )}
-        <Reveal y={20} duration={0.5}
-          className="max-w-6xl mx-auto">
-          <div className="flex items-center gap-x-6 gap-y-3 max-md:gap-x-3 flex-wrap max-md:text-sm">
-            <div className="flex items-center gap-2">
-              {/* Phones: one star and the score, so the summary fits one line;
-                  the card below shows all five. */}
-              <div className="flex gap-1 max-md:gap-0.5">
-                {[...Array(5)].map((_, i) =>
-                  <FaStar key={i} className={`text-[rgb(var(--accent))] text-xl max-md:text-base ${i > 0 ? 'max-md:hidden' : ''}`} />
-                )}
-              </div>
-              <span className="text-[rgb(var(--foreground))] font-bold text-lg max-md:text-base">
-                5.0
-              </span>
-            </div>
-            <div className="h-6 max-md:h-4 w-px bg-[rgb(var(--border))]" />
-            <div className="text-[rgb(var(--muted-foreground))]">
-              <span className="font-semibold text-[rgb(var(--foreground))]">100%</span> {t('testimonials.positive_reviews')}
-            </div>
-            <div className="h-6 max-md:h-4 w-px bg-[rgb(var(--border))]" />
-            <div className="text-[rgb(var(--muted-foreground))]">
-              <span className="font-semibold text-[rgb(var(--foreground))]">{testimonials.length}</span> {t('testimonials.reviews_count')}
-            </div>
-          </div>
-        </Reveal>
+        <div className={`max-w-6xl mx-auto ${isPage ? '' : 'xl:flex xl:items-end xl:justify-between xl:gap-12'}`}>
+          {!isPage && (
+            <SectionHeading
+              className="mb-6 md:mb-8 xl:mb-0 xl:flex-1 xl:min-w-0"
+              eyebrow={t('mHome.eyebrow.testimonials')}
+              title={t('testimonials.title')}
+              subtitle={t('testimonials.subtitle')}
+            />
+          )}
+          {score}
+        </div>
 
         {/* /testimonials on a phone: every review, one under the other. */}
         {isPage && (
@@ -310,179 +387,135 @@ const Testimonials = ({ variant = 'section' }) => {
           </ul>
         )}
 
-        <Reveal y={20} duration={0.5} delay={0.3}
-          className={`mt-10 max-md:mt-6 max-w-6xl mx-auto ${isPage ? 'max-md:hidden' : ''}`}>
-          <div className="relative">
-            {/* initial={false}: the first card is simply there in the server
-                HTML (it used to slide in at page load, far below the fold,
-                and stayed invisible without JavaScript); switching cards
-                still slides. */}
-            {/* Polite live region: the review that replaces the current one
-                is read out after a press of previous, next or a dot. */}
-            <div aria-live="polite">
-            <AnimatePresence mode="wait" initial={false} custom={direction}>
-              <m.div
-                key={activeIndex}
-                custom={direction}
-                variants={slide}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                // Phones: the card follows the finger and springs back unless
-                // the swipe went far or fast enough (handleDragEnd).
-                drag={canSwipe ? 'x' : false}
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.22}
-                onDragEnd={handleDragEnd}
-                className="glass-card m-card max-md:shadow-[var(--elev-2)]! p-5 sm:p-8 md:p-12 rounded-2xl relative overflow-hidden">
-                <div aria-hidden="true" className={`absolute top-6 start-6 max-md:top-4 max-md:end-4 max-md:start-auto ${isArabic ? '-scale-x-100' : ''} text-[rgb(var(--primary))]/10`}>
-                  <FaQuoteLeft className="text-7xl lg:text-9xl max-md:text-4xl" />
-                </div>
-
-                <div className="relative z-10">
-                  <div
-                    role="img"
-                    aria-label={`${active.rating}/5`}
-                    className="flex items-center gap-1 mb-6 max-md:mb-7 justify-start">
-                    {renderStars(active.rating)}
-                  </div>
-
-                  <p className="text-base sm:text-lg md:text-xl lg:text-2xl text-[rgb(var(--foreground))] leading-relaxed mb-6 sm:mb-8 max-md:mb-5 md:italic font-medium max-md:font-normal text-start max-md:text-[1.0625rem] max-md:leading-[1.65] rtl:max-md:leading-[1.85]">
-                    "{active.text}"
-                  </p>
-
-                  {active.categories &&
-                    // Phones skip the rating chips: the same three on nearly
-                    // every review, three rows tall at 390px.
-                    <div className="flex flex-wrap gap-2 mb-8 max-md:hidden justify-start">
-                      {active.categories.map((category, idx) =>
-                        <span
-                          key={idx}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[rgb(var(--primary))]/5 text-[rgb(var(--foreground))] text-xs border border-[rgb(var(--border))]">
-                          <FaStar aria-hidden="true" className="text-[10px] text-[rgb(var(--accent-vivid))]" /> {category}
-                        </span>
-                      )}
-                    </div>
-                  }
-
-                  {active.link && active.link !== "#" &&
-                    <m.a
-                      href={active.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      whileHover={{ scale: 1.02, y: -2 }}
-                      whileTap={{ scale: 0.98 }}
-                      // An outline button: the page's filled copper is for
-                      // its one primary action, getting in touch.
-                      className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] px-5 mb-10 max-md:mb-5 rounded-xl border border-[rgb(var(--primary))]/40 text-[rgb(var(--primary))] text-sm font-semibold hover:bg-[rgb(var(--primary))]/10 transition-colors">
-                      <FaExternalLinkAlt aria-hidden="true" className="text-xs" />
-                      <span>
-                        {t('testimonials.view_review', { platform: active.platform })}
-                      </span>
-                    </m.a>
-                  }
-
-                  <div className="flex items-center gap-6 max-md:gap-3 flex-col max-md:items-stretch md:flex-row md:justify-between border-t border-[rgb(var(--border))]/50 pt-8 max-md:pt-4">
-                    <div className="flex items-center gap-4 max-md:gap-3 text-start">
-                      <div aria-hidden="true" className="w-16 h-16 max-md:w-11 max-md:h-11 shrink-0 rounded-2xl max-md:rounded-full bg-gradient-to-br from-[rgb(var(--primary))] to-[rgb(var(--primary))]/60 flex items-center justify-center text-[rgb(var(--accent-contrast))] text-2xl max-md:text-lg font-bold shadow-lg max-md:shadow-none shadow-[rgb(var(--primary))]/20">
-                        {active.name.charAt(0)}
+        <Reveal y={20} duration={0.5} delay={0.15}
+          className={`mt-8 md:mt-12 max-w-6xl mx-auto ${isPage ? 'max-md:hidden' : ''}`}>
+          {/* Arrow keys work from whatever control inside has focus. */}
+          <div className="tm-stage" onKeyDown={handleKeyDown}>
+            <p className="sr-only" aria-live="polite">{announcement}</p>
+            <ul
+              ref={trackRef}
+              className="tm-track"
+              aria-label={t('mHome.eyebrow.testimonials')}>
+              {testimonials.map((item, index) => {
+                const current = index === activeIndex;
+                const long = item.text.length > LONG_REVIEW;
+                const open = opened === item.key;
+                return (
+                  <li
+                    key={item.key}
+                    data-index={index}
+                    data-current={current ? '' : undefined}
+                    className="tm-slide">
+                    {/* A neighbour comes to the middle when it is clicked; the
+                        controls below do the same for the keyboard. */}
+                    <figure
+                      className="tm-card"
+                      data-len={lengthOf(item.text)}
+                      onClick={current ? undefined : () => goTo(index, { announce: false })}>
+                      <div className="tm-card-top">
+                        {/* Five stars as one masked element (.tm-stars), not
+                            five icons: there are eleven cards. */}
+                        <span role="img" aria-label={`${item.rating}/5`} className="tm-stars" />
+                        <span className="tm-card-date">{item.date}</span>
                       </div>
-                      <div className="min-w-0">
-                        <p className="font-bold text-[rgb(var(--foreground))] text-xl max-md:text-base mb-1 max-md:mb-0">
-                          <bdi dir="auto" lang={scriptLang(active.name)}>
-                            {active.name}
-                          </bdi>
-                        </p>
-                        <p className="text-[rgb(var(--muted-foreground))] text-sm max-md:text-xs font-medium">
-                          {active.role}
-                        </p>
-                        <p className="text-[rgb(var(--muted-foreground))] text-xs mt-1 max-md:hidden">
-                          <bdi dir="auto" lang={scriptLang(active.company)}>
-                            {active.company}
-                          </bdi>
-                        </p>
-                      </div>
-                    </div>
 
-                    <div className="flex items-center gap-4 max-md:gap-2 max-md:ps-14">
-                      {active.platform && (
-                        <span lang="en" className="px-5 py-2 max-md:px-2.5 max-md:py-0.5 rounded-xl max-md:rounded-full bg-[rgb(var(--card))]/5 text-[rgb(var(--primary))] text-sm max-md:text-xs font-bold border border-[rgb(var(--border))] tracking-wide uppercase">
-                          {active.platform}
-                        </span>
+                      <div className="tm-quote">
+                        <FaQuoteLeft aria-hidden="true" className={`tm-quote-mark ${isArabic ? '-scale-x-100' : ''}`} />
+                        <blockquote>
+                          <p id={`tm-text-${item.key}`} data-clamped={long && !open ? '' : undefined}>
+                            {item.text}
+                          </p>
+                        </blockquote>
+                        {long && (
+                          <button
+                            type="button"
+                            className="tm-more"
+                            aria-expanded={open}
+                            aria-controls={`tm-text-${item.key}`}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setOpened(open ? null : item.key);
+                            }}>
+                            {t(open ? 'v3_sections.review_less' : 'v3_sections.review_more')}
+                          </button>
+                        )}
+                      </div>
+
+                      {/* From md only (.tm-chips): phones skip the rating
+                          chips, the same three on nearly every review and
+                          three rows tall at 390px. */}
+                      {item.categories && (
+                        <ul className="tm-chips">
+                          {item.categories.map((category) => (
+                            <li key={category}>{category}</li>
+                          ))}
+                        </ul>
                       )}
-                      <span className="text-[rgb(var(--muted-foreground))] text-sm max-md:text-xs font-medium whitespace-nowrap">
-                        {active.date}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </m.div>
-            </AnimatePresence>
-            </div>
+
+                      <figcaption className="tm-by">
+                        <span aria-hidden="true" className="tm-avatar">
+                          {item.name.charAt(0)}
+                        </span>
+                        <span className="tm-by-text">
+                          <span className="tm-name">
+                            <bdi dir="auto" lang={scriptLang(item.name)}>{item.name}</bdi>
+                          </span>
+                          <span className="tm-role">{item.role}</span>
+                          <span className="tm-service max-md:hidden">
+                            <bdi dir="auto" lang={scriptLang(item.company)}>{item.company}</bdi>
+                          </span>
+                        </span>
+                        {item.link && item.link !== '#' && (
+                          // An outline button: the page's filled copper is for
+                          // its one primary action, getting in touch.
+                          <a
+                            href={item.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            // Ten links with the same words: the reviewer's
+                            // name tells them apart for a screen reader.
+                            aria-label={`${t('testimonials.view_review', { platform: item.platform })}: ${item.name}`}
+                            onClick={(event) => event.stopPropagation()}
+                            className="tm-link press">
+                            <FaExternalLinkAlt aria-hidden="true" className="text-[11px] shrink-0" />
+                            <span>{t('testimonials.view_review', { platform: item.platform })}</span>
+                          </a>
+                        )}
+                      </figcaption>
+                    </figure>
+                  </li>
+                );
+              })}
+            </ul>
 
             {/* The row follows the document direction: in Arabic "previous"
-                is on the right and points right. Phones show the position
-                ("3 / 11") between the arrows instead of the dots. */}
-            <div className="flex items-center justify-center gap-4 sm:gap-6 mt-10 max-md:mt-4 max-md:justify-between">
-              <m.button
-                whileHover={{ scale: 1.1, x: isArabic ? 5 : -5 }}
-                whileTap={{ scale: 0.9 }}
-                onClick={prevTestimonial}
-                type="button"
-                className="shrink-0 w-14 h-14 max-md:w-12 max-md:h-12 rounded-2xl max-md:rounded-full bg-[rgb(var(--card))] border border-[rgb(var(--border))] flex items-center justify-center text-[rgb(var(--foreground))] hover:bg-[rgb(var(--primary))] hover:text-[rgb(var(--accent-contrast))] transition-all shadow-xl max-md:shadow-[var(--elev-1)]"
-                aria-label={t('a11y.review_prev')}>
-                <FaChevronLeft className={isArabic ? 'rotate-180' : ''} />
-              </m.button>
-
-              <p className="sm:hidden font-display text-sm font-semibold tabular-nums text-[rgb(var(--muted-foreground))]" dir="ltr" aria-hidden="true">
-                <span className="text-[rgb(var(--foreground))]">{activeIndex + 1}</span>
-                {' / '}
-                {testimonials.length}
+                is on the right and points right. Between the arrows, the
+                position ("03 / 11") and a rule that fills as the reviews go
+                by; the reviewer picker below jumps to any of them. */}
+            <div className="tm-controls">
+              <button type="button" onClick={prev} className="tm-arrow press" aria-label={t('a11y.review_prev')}>
+                <FaChevronLeft aria-hidden="true" className={isArabic ? 'rotate-180' : ''} />
+              </button>
+              <p className="tm-count" aria-hidden="true">
+                <span dir="ltr" className="tm-count-now">{pad(activeIndex + 1)}</span>
+                <span className="tm-count-bar">
+                  <span style={{ transform: `scaleX(${(activeIndex + 1) / count})` }} />
+                </span>
+                <span dir="ltr">{pad(count)}</span>
               </p>
-
-              {/* Dots from sm up. Eleven of them do not fit beside the arrows
-                  on a phone (they squeezed the arrows off-screen), and the
-                  reviewer cards below already jump to any review. */}
-              <div className="hidden sm:flex items-center gap-1">
-                {testimonials.map((_, index) =>
-                  <button
-                    key={index}
-                    type="button"
-                    onClick={() => goTo(index)}
-                    className="group/dot h-11 min-w-6 px-2 flex items-center justify-center"
-                    aria-current={index === activeIndex ? 'true' : undefined}
-                    aria-label={t('a11y.review_n', { n: index + 1, count: testimonials.length })}
-                  >
-                    <span
-                      className={`block h-2 rounded-full transition-all duration-300 ${index === activeIndex
-                        ? "bg-[rgb(var(--primary))] w-10 shadow-lg"
-                        : "bg-[rgb(var(--muted))] w-2 group-hover/dot:bg-[rgb(var(--muted-foreground))]"}`}
-                    />
-                  </button>
-                )}
-              </div>
-
-              <m.button
-                whileHover={{ scale: 1.1, x: isArabic ? -5 : 5 }}
-                whileTap={{ scale: 0.9 }}
-                onClick={nextTestimonial}
-                type="button"
-                className="shrink-0 w-14 h-14 max-md:w-12 max-md:h-12 rounded-2xl max-md:rounded-full bg-[rgb(var(--card))] border border-[rgb(var(--border))] flex items-center justify-center text-[rgb(var(--foreground))] hover:bg-[rgb(var(--primary))] hover:text-[rgb(var(--accent-contrast))] transition-all shadow-xl max-md:shadow-[var(--elev-1)]"
-                aria-label={t('a11y.review_next')}>
-                <FaChevronRight className={isArabic ? 'rotate-180' : ''} />
-              </m.button>
+              <button type="button" onClick={next} className="tm-arrow press" aria-label={t('a11y.review_next')}>
+                <FaChevronRight aria-hidden="true" className={isArabic ? 'rotate-180' : ''} />
+              </button>
             </div>
           </div>
 
-          {/* Phones: the reviewers as a rail of avatar chips, one row that
-              scrolls sideways, instead of an eleven-card grid that filled a
-              screen and a half. */}
+          {/* The reviewers: jump to any review. Phones: one row of avatar
+              chips that scrolls sideways; from md they all fit in a row. */}
           <div
             ref={railRef}
             role="group"
             aria-label={t('mHome.reviewers')}
-            className="md:hidden m-rail mt-5 pt-1 pb-1">
+            className="tm-picker m-rail">
             {testimonials.map((testimonial, index) => {
               const current = index === activeIndex;
               return (
@@ -491,47 +524,16 @@ const Testimonials = ({ variant = 'section' }) => {
                   type="button"
                   aria-current={current ? 'true' : undefined}
                   onClick={() => goTo(index)}
-                  className="press w-16 flex flex-col items-center gap-1.5 py-1 rounded-xl">
-                  <span
-                    aria-hidden="true"
-                    className={`w-14 h-14 rounded-full flex items-center justify-center text-lg font-bold transition-colors duration-200 ${current
-                      ? 'bg-[rgb(var(--primary))] text-[rgb(var(--accent-contrast))] ring-2 ring-[rgb(var(--primary))]/35 ring-offset-2 ring-offset-[rgb(var(--background))]'
-                      : 'bg-[rgb(var(--surface))] text-[rgb(var(--primary))] border border-[rgb(var(--border-subtle))]'}`}>
+                  className="tm-pick press">
+                  <span aria-hidden="true" className="tm-pick-avatar">
                     {testimonial.name.charAt(0)}
                   </span>
-                  <span dir="auto" className={`w-full text-xs text-center truncate ${current ? 'font-semibold text-[rgb(var(--foreground))]' : 'text-[rgb(var(--muted-foreground))]'}`}>
+                  <span dir="auto" className="tm-pick-name">
                     <bdi dir="auto" lang={scriptLang(testimonial.name)}>{testimonial.name}</bdi>
                   </span>
                 </button>
               );
             })}
-          </div>
-
-          <div className="max-md:hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 mt-16">
-            {testimonials.map((testimonial, index) =>
-              <m.button
-                key={testimonial.id}
-                type="button"
-                aria-current={index === activeIndex ? 'true' : undefined}
-                onClick={() => goTo(index)}
-                whileHover={{ y: -5 }}
-                whileTap={{ scale: 0.95 }}
-                className={`p-4 rounded-2xl transition-all duration-300 group ${index === activeIndex
-                  ? "bg-[rgb(var(--primary))]/10 border-2 border-[rgb(var(--primary))] shadow-lg shadow-[rgb(var(--primary))]/10"
-                  : "glass-card border border-[rgb(var(--border))] hover:border-[rgb(var(--primary))]/30 hover:bg-[rgb(var(--primary))]/5"}`}>
-                <div aria-hidden="true" className={`w-12 h-12 mx-auto rounded-xl flex items-center justify-center text-lg font-bold mb-3 transition-colors ${index === activeIndex 
-                  ? 'bg-[rgb(var(--primary))] text-[rgb(var(--accent-contrast))]' 
-                  : 'bg-[rgb(var(--primary))]/10 text-[rgb(var(--primary))] group-hover:bg-[rgb(var(--primary))]/20'}`}>
-                  {testimonial.name.charAt(0)}
-                </div>
-                <p className="text-xs text-[rgb(var(--foreground))] font-bold text-center truncate mb-1">
-                  <bdi dir="auto" lang={scriptLang(testimonial.name)}>{testimonial.name}</bdi>
-                </p>
-                <p lang="en" className="text-[11px] text-[rgb(var(--muted-foreground))] text-center truncate uppercase">
-                  {testimonial.platform || '\u00A0'}
-                </p>
-              </m.button>
-            )}
           </div>
         </Reveal>
       </div>

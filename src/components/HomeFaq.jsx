@@ -68,21 +68,14 @@ export const FaqItem = ({ question, answer }) => {
     <details
       open={open}
       onToggle={handleToggle}
-      className={`group glass-card m-card-flush max-md:shadow-[var(--elev-1)]! rounded-2xl border border-[rgb(var(--border))]/50 transition-colors ${
-        expanded ? 'border-[rgb(var(--primary))]/40 max-md:border-[rgb(var(--primary))]/40!' : ''
-      }`}>
+      data-open={expanded ? '' : undefined}
+      className="faq-item group glass-card m-card-flush max-md:shadow-[var(--elev-1)]! rounded-2xl border border-[rgb(var(--border))]/50">
       <summary
         onClick={handleClick}
         className="press-tint flex items-center justify-between gap-4 cursor-pointer list-none p-5 sm:p-6 max-md:min-h-[60px] rounded-2xl font-semibold text-[rgb(var(--foreground))] [&::-webkit-details-marker]:hidden">
-        <h3 className="text-base sm:text-lg max-md:leading-snug rtl:max-md:leading-[1.6]">{question}</h3>
-        <span
-          aria-hidden="true"
-          className={`shrink-0 inline-flex items-center justify-center w-8 h-8 -my-1 rounded-full transition-[rotate,background-color] duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${
-            expanded
-              ? 'rotate-45 bg-[rgb(var(--primary))]/12'
-              : 'max-md:bg-[rgb(var(--primary))]/8'
-          }`}>
-          <FaPlus className="text-sm text-[rgb(var(--primary))]" />
+        <h3 className="faq-q text-base sm:text-lg max-md:leading-snug rtl:max-md:leading-[1.6]">{question}</h3>
+        <span aria-hidden="true" className="faq-toggle">
+          <FaPlus className="text-xs" />
         </span>
       </summary>
       <div
@@ -90,7 +83,7 @@ export const FaqItem = ({ question, answer }) => {
           expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
         }`}>
         <div className="overflow-hidden min-h-0">
-          <p className="px-5 sm:px-6 pb-5 sm:pb-6 -mt-1 text-[rgb(var(--muted-foreground))] leading-relaxed type-body">
+          <p className="faq-a px-5 sm:px-6 pb-5 sm:pb-6 -mt-1 text-[rgb(var(--muted-foreground))] leading-relaxed type-body">
             {answer}
           </p>
         </div>
@@ -107,15 +100,20 @@ export const FaqItem = ({ question, answer }) => {
 const HomeFaq = ({ lang = 'en' }) => {
   const { title, subtitle, eyebrow } = HEADINGS[lang];
 
+  // From lg the heading stands beside the list and stays in view while it
+  // is read (sticky), so opening an answer moves only the questions under it.
   return (
-    <section id="faq" className="m-section relative text-start">
+    <section id="faq" className="m-section sec-plane relative text-start" data-plane="floor">
       <div className="shell relative z-10">
-        <SectionHeading eyebrow={eyebrow} title={title} subtitle={subtitle} />
-
-        <div className="space-y-3 max-md:space-y-2.5 max-w-3xl">
-          {FAQ_ITEMS[lang].map(({ question, answer }) => (
-            <FaqItem key={question} question={question} answer={answer} />
-          ))}
+        <div className="faq-layout">
+          <div className="faq-side">
+            <SectionHeading eyebrow={eyebrow} title={title} subtitle={subtitle} />
+          </div>
+          <div className="faq-list space-y-3 max-md:space-y-2.5">
+            {FAQ_ITEMS[lang].map(({ question, answer }) => (
+              <FaqItem key={question} question={question} answer={answer} />
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -19,6 +19,9 @@ import { REVEAL_VIEWPORT, LONG_LIST_VIEWPORT } from '../lib/motion';
  * - `delay`, `duration`: seconds. Duration defaults to the site's reveal
  *   duration (shorter on phones), set in CSS.
  * - `long`: use the longer lead distance meant for very tall grids.
+ * - `near`: the opposite of a lead: wait until the element is actually on
+ *   screen. For an entrance that is meant to be watched (a section heading,
+ *   an object that assembles) rather than finished before anyone arrives.
  * - `immediate`: do not wait for scrolling (or for JavaScript): the animation
  *   runs from the first paint. For content in the first viewport.
  * - `rise`: like `immediate`, but move without fading. An element at opacity 0 is
@@ -28,6 +31,8 @@ import { REVEAL_VIEWPORT, LONG_LIST_VIEWPORT } from '../lib/motion';
 
 // One observer per lead distance, shared by every Reveal on the page.
 const observers = new Map();
+// `near`: the element has come a little way into the viewport.
+const NEAR_MARGIN = '0px 0px -8% 0px';
 const callbacks = new WeakMap();
 
 /** Returns a cleanup, or null when no observer can be made (then reveal now). */
@@ -76,6 +81,7 @@ const Reveal = ({
   delay,
   duration,
   long = false,
+  near = false,
   immediate = false,
   rise = false,
   className = '',
@@ -95,7 +101,7 @@ const Reveal = ({
     if (fromFirstPaint) return undefined;
     const element = ref.current;
     if (!element) return undefined;
-    const { margin } = long ? LONG_LIST_VIEWPORT : REVEAL_VIEWPORT;
+    const margin = near ? NEAR_MARGIN : (long ? LONG_LIST_VIEWPORT : REVEAL_VIEWPORT).margin;
     const stop =
       typeof IntersectionObserver === 'undefined'
         ? null
@@ -103,7 +109,7 @@ const Reveal = ({
     // No observer (very old browser, or construction failed): show it now.
     if (!stop) setPhase('done');
     return stop ?? undefined;
-  }, [fromFirstPaint, long]);
+  }, [fromFirstPaint, long, near]);
 
   // Keyboard focus can land inside a block the scroll has not revealed yet
   // (tabbing moves faster than the observer's lead): show it at once, no
