@@ -132,8 +132,8 @@ const LANGUAGE_FLIP = `(function(){var f;try{f=sessionStorage.getItem('${LANGUAG
 // scroll anchoring does not cover a change of `content-visibility`).
 // `data-rendered` on <html> switches the rule off; on a part, just that part.
 const DEFERRED_RENDER = [
-  '.site-main:has(> #home) > :not(#home, #projects)',
-  '.m-page-top:has(> #projects) > :not(#projects)',
+  '.site-main > #home ~ :is(#brands, #testimonials, #how-we-start, #about, #faq, #contact, .cta-band)',
+  '.m-page-top > #projects ~ :is(#skills, #certifications)',
   '#project-results > article:nth-child(n + 3)',
   '.site-main + footer',
 ].join(',');

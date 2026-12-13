@@ -170,7 +170,10 @@ const Projects = ({ variant = 'full' }) => {
     if (isHome) return;
     const wanted = new URLSearchParams(window.location.search).get('industry');
     if (INDUSTRIES.includes(wanted)) setIndustry(wanted);
-    setLinkResolved(true);
+    // Only a ?industry= link has anything to resolve (the guard hid the
+    // results for it). Setting this on every visit re-rendered the whole
+    // archive once more, straight after hydration, for nothing.
+    if (wanted !== null) setLinkResolved(true);
   }, [isHome]);
 
   // Runs after the commit that rendered the filtered grid, so the results

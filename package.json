@@ -10,6 +10,7 @@
     "lint": "eslint src --max-warnings 0",
     "lighthouse": "node scripts/lighthouse.mjs",
     "cover-meta": "node scripts/cover-meta.mjs",
+    "icons": "node scripts/icons.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "indexnow:all": "node scripts/indexnow.mjs --all",
     "test": "node --test \"tests/unit/*.test.mjs\"",

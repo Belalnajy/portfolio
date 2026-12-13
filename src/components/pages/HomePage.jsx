@@ -10,6 +10,7 @@ import CtaBand from '../CtaBand';
 import HomeFaq from '../HomeFaq';
 import Contact from '../Contact';
 import SectionMarker, { Numbered } from '../SectionMarker';
+import HydrationChain from '../HydrationChain';
 
 /**
  * The short landing page, in the order a client decides: the offer, the
@@ -25,16 +26,20 @@ const SECTION_IDS = ['projects', 'brands', 'testimonials', 'how-we-start', 'abou
 
 const HomePage = ({ lang, bundle }) => (
   <SiteShell lang={lang} bundle={bundle}>
-    <Hero />
-    <Numbered n="01"><Projects variant="home" /></Numbered>
-    <Numbered n="02"><BrandLogos /></Numbered>
-    <Numbered n="03"><Testimonials /></Numbered>
-    <CtaBand copy="proof" />
-    <Numbered n="04"><HowWeStart /></Numbered>
-    <Numbered n="05"><About /></Numbered>
-    <CtaBand copy="questions" />
-    <Numbered n="06"><HomeFaq lang={lang} /></Numbered>
-    <Numbered n="07"><Contact /></Numbered>
+    {/* The page hydrates piece by piece, top to bottom: the shell around it
+        first, then the hero, then each section in turn. */}
+    <HydrationChain>
+      <Hero />
+      <Numbered n="01"><Projects variant="home" /></Numbered>
+      <Numbered n="02"><BrandLogos /></Numbered>
+      <Numbered n="03"><Testimonials /></Numbered>
+      <CtaBand copy="proof" />
+      <Numbered n="04"><HowWeStart /></Numbered>
+      <Numbered n="05"><About /></Numbered>
+      <CtaBand copy="questions" />
+      <Numbered n="06"><HomeFaq lang={lang} /></Numbered>
+      <Numbered n="07"><Contact /></Numbered>
+    </HydrationChain>
     <SectionMarker ids={SECTION_IDS} />
   </SiteShell>
 );

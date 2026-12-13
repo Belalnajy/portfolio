@@ -404,12 +404,18 @@
      reveal lead distances, anchor offsets, the document's height, rows a
      filter adds later. The estimated height only stands in for a part until
      it is drawn. Only under `.js`: without JavaScript nothing would end it.
-     A browser without `:has()` skips the two parts that need it (`:is()`
-     forgives them), one without `:is()` the whole rule. */
+     A browser without `:is()` skips the whole rule.
+     The parts are named, and found from the block before them (`#home ~`),
+     on purpose. Written as `.site-main:has(> #home) > :not(#home, #projects)`
+     the same rule cost a restyle of everything inside <main> each time the
+     parser added a section to it (`:has()` had to be asked again, and its
+     subject could be any element), and of the whole document when
+     `data-rendered` was set on <html> (about 40 ms each, on a laptop). A
+     named part is restyled alone. Add a new deferred part to both lists. */
   .js:not([data-rendered])
     :is(
-      .site-main:has(> #home) > :not(#home, #projects),
-      .m-page-top:has(> #projects) > :not(#projects),
+      .site-main > #home ~ :is(#brands, #testimonials, #how-we-start, #about, #faq, #contact, .cta-band),
+      .m-page-top > #projects ~ :is(#skills, #certifications),
       #project-results > article:nth-child(n + 3),
       .site-main + footer
     ):not([data-rendered]) {
@@ -5002,7 +5008,12 @@ html {
 .tm-score > * {
   padding: 0.875rem 1rem;
 }
-.tm-score > * + * {
+/* Every cell after the first. Not `> * + *`: a sibling selector with no
+   class or tag on either side makes the browser restyle the whole subtree of
+   any element a child is added to or removed from, anywhere in the document
+   (measured: two restyles of the entire page, 30-50 ms each, while it
+   loads, and one for every menu, sheet or toast that mounts later). */
+.tm-score > :where(:not(:first-child)) {
   border-inline-start: 1px solid rgb(var(--border-subtle));
 }
 .tm-score-main {
@@ -7206,3 +7217,48 @@ html {
   }
 }
 /* === /v3:sections === */
+
+/* === v3:perf === */
+/* An icon drawn from an image file (src/icons/mask-icon.jsx): the file masks
+   the element and the text colour shows through, so it follows `color` the
+   way an inline path filled with currentColor does. Kept when printing
+   (backgrounds are dropped by default), and drawn in the text colour of a
+   forced-colours theme, as the inline icon was. */
+.mask-icon {
+  background-color: currentColor;
+  -webkit-mask: var(--mask-icon) center / contain no-repeat;
+  mask: var(--mask-icon) center / contain no-repeat;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media (forced-colors: active) {
+  .mask-icon {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}
+
+/* The language switch on an English page is the one Arabic word in its first
+   screen ("عربي"), and for those four letters the browser fetched the whole
+   Arabic subset of Cairo (31 KB) at the highest priority, ahead of the first
+   paint. The face below is that same file cut down to the four letters
+   (4 KB, every weight; made with harfbuzz's subsetter, `subset-font`, from
+   next/font's Arabic file), under a name of its own so no other text mixes
+   the two files. It is written into the stylesheet rather than fetched: as
+   a file it is one more request the first paint waits for, after the
+   stylesheet that names it. The full subset still loads, later, when the
+   Arabic further down the page (the reviews, the footer) is drawn. If the
+   label's wording changes, the selector stops matching and the button
+   simply uses Cairo as before: cut a new subset for the new word. */
+@font-face {
+  font-family: 'Cairo Switch';
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('data:font/woff2;base64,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') format('woff2');
+  unicode-range: U+0628, U+0631, U+0639, U+064A;
+}
+button[lang='ar'][aria-label^='عربي'] {
+  font-family: 'Cairo Switch', var(--font-cairo), sans-serif;
+}
+/* === /v3:perf === */

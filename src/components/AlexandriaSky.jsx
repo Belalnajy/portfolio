@@ -65,12 +65,32 @@ const AlexandriaSky = () => {
       setSky((current) => (current && current.time === next.time && current.phase === next.phase && current.arc === next.arc ? current : next));
       section?.setAttribute('data-sky', next.phase);
     };
-    update();
-    const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') update();
-    }, 30000);
-    document.addEventListener('visibilitychange', update);
+    // The clock starts when the section is about to be seen, not when the
+    // page loads: the first date a page formats makes the browser load its
+    // calendar and time-zone data (about 20 ms on a laptop), and this sits
+    // some seven screens down.
+    let timer;
+    let watcher;
+    const start = () => {
+      watcher?.disconnect();
+      update();
+      timer = setInterval(() => {
+        if (document.visibilityState === 'visible') update();
+      }, 30000);
+      document.addEventListener('visibilitychange', update);
+    };
+    if (typeof IntersectionObserver === 'undefined' || !root.current) start();
+    else {
+      watcher = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) start();
+        },
+        { rootMargin: '1200px 0px' },
+      );
+      watcher.observe(root.current);
+    }
     return () => {
+      watcher?.disconnect();
       clearInterval(timer);
       document.removeEventListener('visibilitychange', update);
       section?.removeAttribute('data-sky');
