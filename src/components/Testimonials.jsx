@@ -347,11 +347,7 @@ const Testimonials = ({ variant = 'section' }) => {
       <div className="tm-score-main">
         <span className="sr-only">5.0 / 5</span>
         <BlockNumber value="5.0" height={40} assemble="visible" className="tm-score-number" />
-        <span aria-hidden="true" className="tm-score-stars">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <FaStar key={i} />
-          ))}
-        </span>
+        <span aria-hidden="true" className="tm-score-stars tm-stars" />
       </div>
       <p className="tm-score-stat">
         <span dir="ltr" className="tm-score-value">100%</span>
@@ -417,9 +413,9 @@ const Testimonials = ({ variant = 'section' }) => {
                       data-len={lengthOf(item.text)}
                       onClick={current ? undefined : () => goTo(index, { announce: false })}>
                       <div className="tm-card-top">
-                        <span role="img" aria-label={`${item.rating}/5`}>
-                          <Stars className="text-base max-md:text-sm" />
-                        </span>
+                        {/* Five stars as one masked element (.tm-stars), not
+                            five icons: there are eleven cards. */}
+                        <span role="img" aria-label={`${item.rating}/5`} className="tm-stars" />
                         <span className="tm-card-date">{item.date}</span>
                       </div>
 
@@ -445,14 +441,13 @@ const Testimonials = ({ variant = 'section' }) => {
                         )}
                       </div>
 
-                      {/* Phones skip the rating chips: the same three on nearly
-                          every review, three rows tall at 390px. */}
+                      {/* From md only (.tm-chips): phones skip the rating
+                          chips, the same three on nearly every review and
+                          three rows tall at 390px. */}
                       {item.categories && (
-                        <ul className="tm-chips max-md:hidden">
+                        <ul className="tm-chips">
                           {item.categories.map((category) => (
-                            <li key={category}>
-                              <FaStar aria-hidden="true" /> {category}
-                            </li>
+                            <li key={category}>{category}</li>
                           ))}
                         </ul>
                       )}

@@ -2230,12 +2230,6 @@ html {
    anything meant for the phone's .m-card look is scoped to md and up.
    --------------------------------------------------------------------------- */
 
-/* The display face as .font-display spells it (see "Design system v2"), for
-   the rules below that set it from CSS. */
-:root {
-  --display-face: 'Space Grotesk', 'Space Grotesk Latin Fallback', var(--font-cairo), sans-serif;
-}
-
 /* --- Section heading (components/SectionHeading.jsx) ----------------------
    The kicker row: the section's number in blocks, a short copper rule drawn
    out from it, and the eyebrow. Then the title, which rises from behind a
@@ -2339,6 +2333,7 @@ html {
    112px from lg. */
 .sec-plane {
   position: relative;
+  overflow-x: hidden;
   overflow-x: clip;
   padding-block: 3.5rem;
 }
@@ -2545,11 +2540,24 @@ html {
   height: 28px;
   width: auto;
 }
+/* Five stars (Font Awesome's, as a mask repeated five times): one element
+   that takes the copper and the font size like the icons it stands for. */
+.tm-stars,
+.tm-chips {
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'%3E%3Cpath d='M259.3 17.8L194 150.2 47.9 171.5c-26.2 3.8-36.7 36.1-17.7 54.6l105.7 103-25 145.5c-4.5 26.3 23.2 46 46.4 33.7L288 439.6l130.7 68.7c23.2 12.2 50.9-7.4 46.4-33.7l-25-145.5 105.7-103c19-18.5 8.5-50.8-17.7-54.6L382 150.2 316.7 17.8c-11.7-23.6-45.6-23.9-57.4 0z'/%3E%3C/svg%3E");
+}
+.tm-stars {
+  display: inline-block;
+  flex: none;
+  width: 6.25em;
+  height: 1em;
+  font-size: 0.875rem;
+  background-color: rgb(var(--accent-vivid));
+  -webkit-mask: var(--star) 0 50% / 1.25em 1em repeat-x;
+  mask: var(--star) 0 50% / 1.25em 1em repeat-x;
+}
 .tm-score-stars {
-  display: flex;
-  gap: 3px;
   font-size: 0.75rem;
-  color: rgb(var(--accent-vivid));
 }
 .tm-score-stat {
   display: flex;
@@ -2559,7 +2567,7 @@ html {
   min-width: 0;
 }
 .tm-score-value {
-  font-family: var(--display-face);
+  font-family: 'Space Grotesk', 'Space Grotesk Latin Fallback', var(--font-cairo), sans-serif;
   font-weight: 700;
   font-size: 1.375rem;
   line-height: 1.1;
@@ -2590,12 +2598,16 @@ html {
   .tm-score-stars {
     font-size: 1rem;
   }
+  .tm-card .tm-stars {
+    font-size: 1rem;
+  }
   .tm-score-value {
     font-size: 1.625rem;
   }
 }
 
 .tm-section {
+  overflow-x: hidden;
   overflow-x: clip;
 }
 .tm-stage {
@@ -2637,11 +2649,6 @@ html {
   scrollbar-width: none;
   perspective: 1100px;
   perspective-origin: 50% 45%;
-}
-@supports (width: 1cqw) {
-  .tm-track {
-    --tm-w: 86cqw;
-  }
 }
 .tm-track::-webkit-scrollbar {
   display: none;
@@ -2730,7 +2737,7 @@ html {
   line-height: 1.85;
 }
 .tm-card[data-len='s'] .tm-quote p {
-  font-family: var(--display-face);
+  font-family: 'Space Grotesk', 'Space Grotesk Latin Fallback', var(--font-cairo), sans-serif;
   font-size: 1.375rem;
   line-height: 1.25;
   font-weight: 600;
@@ -2782,9 +2789,13 @@ html {
   background: rgb(var(--accent) / 0.06);
   border: 1px solid rgb(var(--border-subtle));
 }
-.tm-chips svg {
-  font-size: 10px;
-  color: rgb(var(--accent-vivid));
+.tm-chips li::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background-color: rgb(var(--accent-vivid));
+  -webkit-mask: var(--star) center / contain no-repeat;
+  mask: var(--star) center / contain no-repeat;
 }
 .tm-by {
   display: flex;
@@ -2851,7 +2862,7 @@ html {
 }
 @media (min-width: 48rem) {
   .tm-track {
-    --tm-w: min(74cqw, 44rem);
+    --tm-w: min(66vw, 44rem);
     --tm-gap: 1.5rem;
     --tm-turn: 38deg;
     --tm-sink: -220px;
@@ -2894,7 +2905,6 @@ html {
     line-height: 1.85;
   }
   .tm-by {
-    flex-wrap: nowrap;
     gap: 1rem;
     padding-top: 1.25rem;
   }
@@ -2906,13 +2916,35 @@ html {
   .tm-name {
     font-size: 1.0625rem;
   }
+}
+@media (min-width: 64rem) {
+  .tm-by {
+    flex-wrap: nowrap;
+  }
   .tm-link {
     flex: none;
   }
 }
 @media (min-width: 64rem) {
   .tm-track {
-    --tm-w: min(62cqw, 44rem);
+    --tm-w: min(54vw, 44rem);
+  }
+}
+/* A card is a share of the page column (the stage), not of the screen,
+   wherever container units exist. */
+@supports (width: 1cqw) {
+  .tm-track {
+    --tm-w: 86cqw;
+  }
+  @media (min-width: 48rem) {
+    .tm-track {
+      --tm-w: min(74cqw, 44rem);
+    }
+  }
+  @media (min-width: 64rem) {
+    .tm-track {
+      --tm-w: min(62cqw, 44rem);
+    }
   }
 }
 /* The turn. --p and --a come from the scroll position (Testimonials.jsx):
@@ -2965,7 +2997,7 @@ html {
   display: flex;
   align-items: center;
   gap: 0.875rem;
-  font-family: var(--display-face);
+  font-family: 'Space Grotesk', 'Space Grotesk Latin Fallback', var(--font-cairo), sans-serif;
   font-weight: 600;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
@@ -3282,11 +3314,10 @@ html {
   justify-content: space-between;
   margin-bottom: 0.75rem;
 }
-.step-number .blk-number {
+.step-digits {
+  display: block;
   height: 14px;
   width: auto;
-}
-.step-number .blk-ink {
   fill: rgb(var(--accent-vivid));
 }
 .step-icon {
@@ -3307,7 +3338,7 @@ html {
   .step-plate {
     position: relative;
     height: 100%;
-    padding: 1.5rem;
+    padding: 1.125rem;
     border-radius: 1.25rem;
     border: 1px solid rgb(var(--border-subtle));
     /* No lighter than the surface: the copper deliverable chip sits on it. */
@@ -3321,7 +3352,7 @@ html {
     content: '';
     position: absolute;
     top: -1px;
-    inset-inline: 1.5rem;
+    inset-inline: 1.125rem;
     height: 2px;
     border-radius: 2px;
     background: linear-gradient(90deg, rgb(var(--accent-vivid)), rgb(var(--accent)));
@@ -3336,8 +3367,16 @@ html {
   .step-icon {
     display: grid;
   }
-  .step-number .blk-number {
+  .step-digits {
     height: 22px;
+  }
+}
+@media (min-width: 64rem) {
+  .step-plate {
+    padding: 1.5rem;
+  }
+  .step-plate::before {
+    inset-inline: 1.5rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
@@ -3457,7 +3496,7 @@ html {
 [dir='rtl'] .rescue-door:hover .rescue-cta-arrow {
   transform: translateX(-4px);
 }
-@media (max-width: 47.99rem) {
+@media (max-width: 63.99rem) {
   /* The badge and the title make room for the modules in the corner. */
   .rescue-door > div > :not(:last-child) {
     padding-inline-end: 2.75rem;
@@ -3465,10 +3504,9 @@ html {
 }
 @media (min-width: 48rem) {
   .rescue-door {
-    flex-direction: row;
-    align-items: center;
-    gap: 2.25rem;
-    padding: 2.25rem 2.5rem;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: 2rem;
     border-radius: 1.5rem;
     border: 1px solid rgb(var(--accent) / 0.38);
     background: linear-gradient(
@@ -3485,6 +3523,25 @@ html {
   .rescue-door:hover {
     border-color: rgb(var(--accent) / 0.75);
     transform: translateY(-3px);
+  }
+  .rescue-blocks {
+    top: 2rem;
+    inset-inline-end: 2rem;
+    grid-template-columns: repeat(4, 12px);
+    gap: 4px;
+  }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .rescue-door > div > :not(:last-child) {
+    padding-inline-end: 5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .rescue-door {
+    flex-direction: row;
+    align-items: center;
+    gap: 2.25rem;
+    padding: 2.25rem 2.5rem;
   }
   .rescue-blocks {
     position: static;
@@ -3685,7 +3742,24 @@ html {
     margin-bottom: 0;
     padding-inline-start: 0.5rem;
   }
+  /* The print is as tall as the story beside it. */
+  .ab-portrait,
+  .ab-object {
+    height: 100%;
+  }
+  .ab-object {
+    aspect-ratio: auto;
+    min-height: 20rem;
+  }
   .ab-stack {
+    grid-column: 1 / -1;
+  }
+  /* md to lg: the portrait beside the summary, then Now and Based in across
+     the full width (the story's two cells join the grid directly). */
+  .ab-story {
+    display: contents;
+  }
+  .ab-facts {
     grid-column: 1 / -1;
   }
   .ab-stack-grid {
@@ -3708,16 +3782,17 @@ html {
   .ab-grid {
     gap: 1.5rem 3.5rem;
   }
+  .ab-story {
+    display: flex;
+  }
+  .ab-facts {
+    grid-column: auto;
+  }
   .ab-story,
   .ab-facts {
     gap: 1.5rem;
   }
-  .ab-portrait,
   .ab-object {
-    height: 100%;
-  }
-  .ab-object {
-    aspect-ratio: auto;
     min-height: 30rem;
   }
   .ab-plate {
@@ -4004,7 +4079,7 @@ html {
 .ct-card-value {
   font-size: 0.875rem;
   color: rgb(var(--muted-foreground));
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .ct-card-primary {
   grid-column: 1 / -1;
@@ -4035,7 +4110,7 @@ html {
   color: #128c4a;
 }
 .ct-card-primary .ct-card-title {
-  font-family: var(--display-face);
+  font-family: 'Space Grotesk', 'Space Grotesk Latin Fallback', var(--font-cairo), sans-serif;
   font-size: 1.25rem;
   font-weight: 700;
 }
@@ -4219,21 +4294,10 @@ html {
 }
 @media (min-width: 48rem) {
   .ct-grid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: 2rem;
   }
-  /* The plates share out the form's height between them: icon at the top of
-     each, its name and value at the foot. */
   .ct-ways {
     display: grid;
-    grid-template-rows: auto 1fr 1fr;
-  }
-  .ct-card:not(.ct-card-primary) {
-    justify-content: space-between;
-    min-height: 9.5rem;
-  }
-  .ct-card:not(.ct-card-primary) > div {
-    flex: none;
   }
   .ct-form {
     position: relative;
@@ -4257,7 +4321,20 @@ html {
 }
 @media (min-width: 64rem) {
   .ct-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: 3.5rem;
+  }
+  /* The plates share out the form's height between them: icon at the top of
+     each, its name and value at the foot. */
+  .ct-ways {
+    grid-template-rows: auto 1fr 1fr;
+  }
+  .ct-card:not(.ct-card-primary) {
+    justify-content: space-between;
+    min-height: 9.5rem;
+  }
+  .ct-card:not(.ct-card-primary) > div {
+    flex: none;
   }
   .ct-form {
     padding: 2.5rem;
@@ -4383,7 +4460,7 @@ html {
 }
 .ft-floor {
   position: relative;
-  height: clamp(5.5rem, 17vw, 14.5rem);
+  height: clamp(5.5rem, 15.5vw, 13.5rem);
   margin-top: 2rem;
   overflow: hidden;
   pointer-events: none;
@@ -4528,5 +4605,28 @@ html {
   #faq { --defer-h: 840px; }
   #contact { --defer-h: 980px; }
   .site-main + footer { --defer-h: 710px; }
+}
+
+/* Browsers without color-mix(): the tinted surfaces fall back to the plain
+   surface with a copper edge. */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .cta-slab,
+  :root[data-theme='light'] .cta-slab {
+    background: rgb(var(--surface));
+    border-color: rgb(var(--accent-vivid) / 0.6);
+  }
+  .ct-card-primary,
+  :root[data-theme='light'] .ct-card-primary {
+    background: rgb(var(--surface));
+  }
+  .cta-primary {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -2px 0 rgb(0 0 0 / 0.14);
+  }
+  @media (min-width: 48rem) {
+    .rescue-door,
+    :root[data-theme='light'] .rescue-door {
+      background: rgb(var(--surface));
+    }
+  }
 }
 /* === /v3:sections === */

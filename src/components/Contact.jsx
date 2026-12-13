@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef, useMemo, useEffect } from 'react';
+import { Fragment, useState, useRef, useMemo, useEffect } from 'react';
 import Reveal from './Reveal';
 import { revealDelay } from '../lib/motion';
 import {
@@ -33,6 +33,24 @@ const MAX_LENGTH = { name: 100, email: 254, message: 5000 };
 // Nobody reads the form, types three fields and submits this fast; scripts
 // do. A faster submit is delayed until this much time has passed, not refused.
 const MIN_FILL_TIME_MS = 3000;
+
+// An address or a handle in a narrow plate: it may break after a slash or
+// before the @, never in the middle of a word. <wbr> rather than a hidden
+// character, so a copied address is still the address.
+const breakable = (value) =>
+  value.split(/(\/|@)/).map((part, index) =>
+    part === '/' ? (
+      <Fragment key={index}>
+        /<wbr />
+      </Fragment>
+    ) : part === '@' ? (
+      <Fragment key={index}>
+        <wbr />@
+      </Fragment>
+    ) : (
+      part
+    ),
+  );
 
 const Contact = () => {
   const { showNotification } = useSite();
@@ -295,7 +313,7 @@ const Contact = () => {
                         // either language; dir="ltr" keeps "@" and "." in place.
                         dir={item.reveal || item.highlight ? undefined : 'ltr'}
                         className="ct-card-value text-start block after:absolute after:inset-0 after:content-[''] after:rounded-[inherit]">
-                        {item.value}
+                        {item.reveal || item.highlight ? item.value : breakable(item.value)}
                       </a>
                     ) : (
                       <p className="ct-card-value text-start">{item.value}</p>

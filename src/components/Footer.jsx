@@ -91,10 +91,9 @@ const Footer = () => {
 
   const Arrow = isArabic ? FaArrowLeft : FaArrowRight;
 
-  // The page's ending: the brand statement and the link columns on a plate
-  // of their own, then the name laid out on the floor in perspective,
-  // running away to a horizon, with the way back to the top on that line
-  // (`.ft-*` in globals.css).
+  // The page's ending: the brand statement and the link columns, then the
+  // name laid out on the floor in perspective, running away towards the
+  // horizon, and under it the way back to the top (`.ft-*` in globals.css).
   return (
     <footer
       className="ft relative text-[rgb(var(--foreground))] pt-14 md:pt-20 pb-[calc(var(--tabbar-total)+1.5rem)] md:pb-0 overflow-hidden text-start">

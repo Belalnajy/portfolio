@@ -106,8 +106,8 @@ const Face = ({ index, side, shown }) => {
         width={width}
         height={height}
         // w-auto/h-auto: the width/height attributes only describe the
-        // file; the CSS box decides the drawn size. In dark mode the
-        // tile itself is the plate (.logo-tile in globals.css).
+        // file; the CSS box decides the drawn size. The tile itself is
+        // the plate, in both themes (.logo-tile in globals.css).
         className="logo-mark w-auto h-auto max-w-full max-h-full object-contain group-hover:scale-110"
         loading="lazy"
       />

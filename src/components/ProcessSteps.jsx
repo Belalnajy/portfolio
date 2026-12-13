@@ -9,8 +9,8 @@ import {
   FaLifeRing,
 } from 'react-icons/fa';
 import Reveal from './Reveal';
-import BlockNumber from './BlockNumber';
 import { revealDelay } from '../lib/motion';
+import { GLYPHS, UNIT, MODULE, RADIUS, cellsOf } from '../lib/block-patterns';
 
 const PROCESS_STEPS = [
   { key: 'discovery', icon: <FaComments /> },
@@ -20,6 +20,30 @@ const PROCESS_STEPS = [
   { key: 'launch', icon: <FaRocket /> },
   { key: 'support', icon: <FaLifeRing /> },
 ];
+
+// A step's number in the block numerals, as one path: these numbers never
+// change or assemble, so they do not need BlockNumber's thirteen movable
+// modules per digit (some fifty elements a step), only their outline.
+const GAP = 0.7; // columns between digits, as BlockNumber sets them
+const moduleAt = (x, y) =>
+  `M${x + RADIUS} ${y}h${MODULE - 2 * RADIUS}a${RADIUS} ${RADIUS} 0 0 1 ${RADIUS} ${RADIUS}v${MODULE - 2 * RADIUS}` +
+  `a${RADIUS} ${RADIUS} 0 0 1 -${RADIUS} ${RADIUS}h-${MODULE - 2 * RADIUS}a${RADIUS} ${RADIUS} 0 0 1 -${RADIUS} -${RADIUS}` +
+  `v-${MODULE - 2 * RADIUS}a${RADIUS} ${RADIUS} 0 0 1 ${RADIUS} -${RADIUS}z`;
+const StepNumber = ({ value }) => {
+  let column = 0;
+  let d = '';
+  for (const char of value) {
+    for (const [r, c] of cellsOf(GLYPHS[char])) d += moduleAt((column + c) * UNIT, r * UNIT);
+    column += GLYPHS[char][0].length + GAP;
+  }
+  const width = (column - GAP) * UNIT - (UNIT - MODULE);
+  const height = 5 * UNIT - (UNIT - MODULE);
+  return (
+    <svg className="step-digits" viewBox={`0 0 ${width} ${height}`} width={(22 * width) / height} height={22} focusable="false">
+      <path d={d} />
+    </svg>
+  );
+};
 
 /**
  * The delivery process as a grid of steps, each with its deliverable. One
@@ -52,9 +76,9 @@ const ProcessSteps = ({ count = PROCESS_STEPS.length, className = 'grid grid-col
           <div className="step-plate min-w-0 max-md:flex-1 m-card">
             <div className="step-head">
               <span className="step-number" aria-hidden="true">
-                <BlockNumber value={String(index + 1).padStart(2, '0')} height={22} />
+                <StepNumber value={String(index + 1).padStart(2, '0')} />
               </span>
-              <span aria-hidden="true" className="step-icon max-md:hidden">
+              <span aria-hidden="true" className="step-icon">
                 {step.icon}
               </span>
             </div>
