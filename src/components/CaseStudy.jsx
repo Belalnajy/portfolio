@@ -3,17 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import { track } from '@vercel/analytics';
 import { I18nextProvider } from 'react-i18next';
 import Reveal from './Reveal';
-import { revealDelay } from '../lib/motion';
 import { useTranslation } from 'react-i18next';
 import {
   FaArrowLeft,
   FaArrowRight,
   FaExternalLinkAlt,
-  FaExclamationTriangle,
-  FaLightbulb,
-  FaCubes,
-  FaCheckCircle,
-  FaCheck,
   FaLayerGroup,
   FaGooglePlay,
   FaApple,
@@ -27,7 +21,13 @@ import { getTechIcon } from './Projects';
 import IconDefaults from './IconDefaults';
 import LanguageToggle from './LanguageToggle';
 import ProjectKindLabel from './ProjectKindLabel';
-import DeviceFrame, { frameKind, hostOf } from './DeviceFrame';
+import { frameKind, hostOf } from './DeviceFrame';
+import HeroStage from './case-study/HeroStage';
+import { Chapter, ChapterHeader, ChapterRail } from './case-study/Chapters';
+import Showcase from './case-study/Showcase';
+import NextProject from './case-study/NextProject';
+import { useReducedMotion } from './case-study/use-reduced-motion';
+import { coverMeta } from '../lib/cover-meta';
 import { galleryMeta } from '../lib/gallery-meta';
 import { asArray } from '../lib/as-array';
 import { useTheme } from '../lib/useTheme';
@@ -69,19 +69,6 @@ const CaseStudy = ({ lang = DEFAULT_LANGUAGE, bundle, ...props }) => {
  * Light or dark. The page stands outside the site shell, so it had no way to
  * change the theme; this is the same store the shell's toggles use.
  */
-/** True when the visitor asked for less motion; false on the server. */
-const useReducedMotion = () => {
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => setReduce(query.matches);
-    sync();
-    query.addEventListener('change', sync);
-    return () => query.removeEventListener('change', sync);
-  }, []);
-  return reduce;
-};
-
 const ThemeButton = () => {
   const { t } = useTranslation();
   const { isDark, toggle } = useTheme();
@@ -96,86 +83,20 @@ const ThemeButton = () => {
   );
 };
 
-/**
- * The desktop screens on a phone: a swipeable rail of slides, 85% of the
- * screen wide so the next one peeks in, with a "2 / 4" counter. Each slide
- * still opens the full-size capture. The counter follows the slide that is
- * mostly in view (an IntersectionObserver on the rail, so it is the same in
- * both directions).
- */
-const ScreenRail = ({ shots, host, mockups, name }) => {
-  const { t } = useTranslation();
-  const railRef = useRef(null);
-  const [current, setCurrent] = useState(0);
-  const single = shots.length === 1;
+// The story's chapters, in order, and how each lists its points (Chapters.jsx).
+const CHAPTERS = [
+  { key: 'challenge', variant: 'cards' },
+  { key: 'approach', variant: 'steps' },
+  { key: 'delivered', variant: 'tiles' },
+  { key: 'outcome', variant: 'result' },
+];
 
-  useEffect(() => {
-    const rail = railRef.current;
-    if (!rail || single || typeof IntersectionObserver === 'undefined') return undefined;
-    const slides = [...rail.children];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setCurrent(slides.indexOf(entry.target));
-        }
-      },
-      { root: rail, threshold: 0.6 },
-    );
-    slides.forEach((slide) => observer.observe(slide));
-    return () => observer.disconnect();
-  }, [single]);
-
-  return (
-    <div>
-      <div
-        ref={railRef}
-        className="m-rail items-start pb-1">
-        {shots.map((src, i) => (
-          <a
-            key={src}
-            href={src}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`press block rounded-xl ${single ? 'w-full' : 'w-[85vw]'}`}>
-            <DeviceFrame
-              src={src}
-              alt={t('case_studies.screen_alt', { name, n: i + 1 })}
-              kind={frameKind(src, mockups)}
-              host={host}
-              ratio="natural"
-              meta={galleryMeta(src)}
-              // A slide is 85vw; a lone screen spans the column.
-              sizes={single ? 'calc(100vw - 40px)' : '85vw'}
-            />
-          </a>
-        ))}
-      </div>
-      {!single && (
-        <div className="mt-4 flex items-center justify-between gap-4" aria-hidden="true">
-          <span className="flex items-center gap-1.5">
-            {shots.map((src, i) => (
-              <span
-                key={src}
-                className={`h-1.5 rounded-full transition-all duration-200 ${
-                  i === current ? 'w-5 bg-[rgb(var(--accent))]' : 'w-1.5 bg-[rgb(var(--muted-foreground))]/35'
-                }`}
-              />
-            ))}
-          </span>
-          <span dir="ltr" className="text-xs font-semibold tabular-nums text-[rgb(var(--muted-foreground))]">
-            {current + 1} / {shots.length}
-          </span>
-        </div>
-      )}
-    </div>
-  );
-};
+const isPhoneShot = (src) => src.endsWith('-m.webp');
 
 const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appStoreUrl, github, stack, gallery, nav, kind }) => {
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
   const Back = isArabic ? FaArrowRight : FaArrowLeft;
-  const Forward = isArabic ? FaArrowLeft : FaArrowRight;
   const Chevron = isArabic ? FaChevronLeft : FaChevronRight;
   const copy = (isArabic && narrative.ar) || narrative.en;
   // Links back into the site follow the language being read. "Back to
@@ -192,6 +113,7 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
   // The sticky bar on phones repeats the closing card's two actions, so it
   // steps away once that card is on screen, and stays away below it.
   const ctaRef = useRef(null);
+  const storyRef = useRef(null);
   const [ctaReached, setCtaReached] = useState(false);
   const reduceMotion = useReducedMotion();
   useEffect(() => {
@@ -205,8 +127,9 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
   }, []);
 
   // The product's own links: the live site, or both stores for a mobile app,
-  // and the source where it is published. In the header from 768 up; on a
-  // phone they sit under the summary, where there is room to name them.
+  // and the source where it is published. A private system has none. In the
+  // header and the facts band from 768 up; on a phone they sit under the
+  // summary, where there is room to name them.
   const links = [
     ...(liveUrl && appStoreUrl
       ? [
@@ -218,27 +141,38 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
     ...(github ? [{ href: github, label: 'GitHub', Icon: FaGithub, type: 'github', aria: `GitHub: ${t('projects.modal.source_code')}` }] : []),
   ];
 
-  const blocks = [
-    { key: 'challenge', icon: <FaExclamationTriangle />, accent: 'text-[rgb(var(--accent))]' },
-    { key: 'approach', icon: <FaLightbulb />, accent: 'text-[rgb(var(--accent))]' },
-    { key: 'delivered', icon: <FaCubes />, accent: 'text-[rgb(var(--accent-hover))]' },
-    { key: 'outcome', icon: <FaCheckCircle />, accent: 'text-[rgb(var(--success))]' },
+  // The screens. The opening stage borrows two of them: the first desktop
+  // screen stands behind the cover, the phone capture in front of it. The
+  // showcase lists them all, desktop screens first; a study without a
+  // gallery shows its cover there, as one frame.
+  const name = CASE_STUDIES[slug]?.name || copy.title;
+  const wideShots = (gallery ?? []).filter((src) => !isPhoneShot(src));
+  const phoneShot = (gallery ?? []).find(isPhoneShot);
+  const shots =
+    gallery?.length > 0
+      ? [
+          ...wideShots.map((src, i) => ({
+            src,
+            alt: t('case_studies.screen_alt', { name, n: i + 1 }),
+            kind: frameKind(src, mockups),
+            ...galleryMeta(src),
+          })),
+          ...(phoneShot
+            ? [{ src: phoneShot, alt: t('case_studies.screen_mobile_alt', { name }), kind: 'phone', ...galleryMeta(phoneShot) }]
+            : []),
+        ]
+      : [{ src: image, alt: copy.title, kind: frameKind(image, mockups), ...coverMeta(image) }];
+
+  const chapters = CHAPTERS.filter(({ key }) => copy[key]);
+  // The showcase is the last numbered chapter.
+  const total = chapters.length + 1;
+  const railItems = [
+    ...chapters.map(({ key }) => ({ id: key, label: t(`case_studies.sections.${key}`) })),
+    { id: 'screens', label: t('case_studies.screens_title') },
   ];
 
-  const facts = (
-    <>
-      {['role', 'scope', 'audience'].map((fact) => (
-        <div key={fact} className={`px-5 py-4 ${fact === 'audience' ? 'max-md:col-span-2' : ''}`}>
-          <dt className="text-[11px] font-bold uppercase tracking-wider text-[rgb(var(--primary))] mb-1.5 max-md:text-xs max-md:font-semibold max-md:tracking-[0.14em]">
-            {t(`case_studies.facts.${fact}`)}
-          </dt>
-          <dd className="text-sm font-medium leading-snug text-[rgb(var(--foreground))] max-md:leading-normal">
-            {copy.facts[fact]}
-          </dd>
-        </div>
-      ))}
-    </>
-  );
+  const factLabel =
+    'text-[11px] font-bold uppercase tracking-[0.16em] rtl:tracking-normal rtl:text-xs text-[rgb(var(--accent))] mb-2 max-md:text-xs max-md:font-semibold max-md:tracking-[0.14em]';
 
   return (
     <div className="min-h-screen bg-[rgb(var(--background))] text-[rgb(var(--foreground))] overflow-x-clip">
@@ -287,29 +221,28 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
       {/* tabIndex -1 so the skip link moves focus here, not just the scroll.
           On a phone the bottom padding clears the sticky action bar. */}
       <main id="main" tabIndex={-1} className="focus:outline-none max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
-      {/* Hero */}
-      <section className="relative pt-12 pb-10 md:pt-20 md:pb-14 max-md:pt-8 max-md:pb-7 overflow-hidden">
-        <div className="max-md:hidden absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-72 bg-[rgb(var(--primary))]/8 blur-[120px] rounded-full pointer-events-none" />
-        {/* The phone gets the same warm light as a gradient: a 120px blur
-            is a full-screen paint on every scroll frame. */}
-        <div aria-hidden="true" className="md:hidden absolute inset-x-0 top-0 h-80 pointer-events-none bg-[radial-gradient(70%_60%_at_50%_0%,rgb(var(--accent)/0.13),transparent_72%)]" />
+      {/* Opening: the pitch, then the project's screens composed in space. */}
+      <section className="relative pt-12 md:pt-14 max-md:pt-8 overflow-hidden">
+        {/* The copper light, as gradients: no blur filter to repaint. */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[34rem] max-md:h-80 pointer-events-none bg-[radial-gradient(60%_70%_at_50%_0%,rgb(var(--accent)/0.14),transparent_72%)]" />
+        <div aria-hidden="true" className="max-md:hidden absolute inset-x-0 top-0 h-[40rem] pointer-events-none dot-grid [mask-image:radial-gradient(55%_60%_at_50%_10%,#000,transparent_75%)]" />
 
-        <div className="container mx-auto px-5 sm:px-6 relative z-10 max-w-4xl text-center max-md:text-start">
+        <div className="container mx-auto px-5 sm:px-6 relative z-10 max-w-5xl text-center max-md:text-start">
           {/* The hero animates with CSS from the first paint (see Reveal).
               The title, summary and cover move without fading: one of them
               is the page's largest paint and must not start transparent. */}
           <Reveal immediate y={12} duration={0.5}
-            className="flex flex-wrap items-center justify-center max-md:justify-start gap-2 mb-5 max-md:mb-4"
+            className="flex flex-wrap items-center justify-center max-md:justify-start gap-2 mb-6 max-md:mb-4"
           >
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase bg-[rgb(var(--muted))]/40 text-[rgb(var(--muted-foreground))] border border-[rgb(var(--border))] max-md:text-[rgb(var(--foreground))] max-md:bg-[rgb(var(--accent))]/10 max-md:border-[rgb(var(--accent))]/30">
-              <FaLayerGroup className="text-[10px] max-md:text-[rgb(var(--accent))]" />
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase bg-[rgb(var(--accent))]/10 text-[rgb(var(--foreground))] border border-[rgb(var(--accent))]/30">
+              <FaLayerGroup className="text-[10px] text-[rgb(var(--accent))]" />
               {t('case_studies.label')}
             </span>
             {/* What kind of project this is, in the words a client searches
                 with ("Gym coach website"). A chip of its own, so a long one
                 wraps to the next line instead of breaking the label. */}
             {copy.seo?.tag && (
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap text-[rgb(var(--muted-foreground))] border border-[rgb(var(--border))]">
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap text-[rgb(var(--muted-foreground))] border border-[rgb(var(--border-control))]/50">
                 {copy.seo.tag}
               </span>
             )}
@@ -323,18 +256,19 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
           )}
 
           <Reveal as="h1" rise y={16} duration={0.6} delay={0.05}
-            className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4 max-md:text-[2rem] max-md:leading-[1.12] max-md:rtl:leading-[1.45] max-md:text-balance"
+            className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-bold tracking-tight leading-tight lg:leading-[1.1] lg:rtl:leading-[1.38] text-balance mb-5 max-md:mb-4 max-md:text-[2rem] max-md:leading-[1.12] max-md:rtl:leading-[1.45]"
           >
             {copy.title}
           </Reveal>
 
           <Reveal as="p" rise y={16} duration={0.6} delay={0.1}
-            className="text-base sm:text-lg text-[rgb(var(--muted-foreground))] leading-relaxed max-md:text-base max-md:leading-[1.65] max-md:rtl:leading-[1.85]"
+            className="mx-auto max-w-[52rem] text-base sm:text-lg text-[rgb(var(--muted-foreground))] leading-relaxed rtl:leading-[1.85] max-md:text-base max-md:leading-[1.65]"
           >
             {copy.summary}
           </Reveal>
 
-          {/* The product's links, on a phone (the header has them from 768 up). */}
+          {/* The product's links, on a phone (the header and the facts band
+              have them from 768 up). */}
           {links.length > 0 && (
             <Reveal immediate y={12} duration={0.5} delay={0.12} className="md:hidden mt-5 flex flex-wrap gap-2">
               {links.map(({ href, label, Icon, type, aria }) => (
@@ -352,214 +286,135 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
               ))}
             </Reveal>
           )}
+        </div>
 
-          {/* Fact strip: one panel split by hairlines rather than three
-              floating cards of uneven height. A row from sm up; the dividers
-              are logical, so they sit right in RTL. On a phone the facts
-              follow the cover instead, as a two-column card. */}
-          <Reveal as="dl" immediate y={16} duration={0.6} delay={0.15}
-            className="max-md:hidden grid grid-cols-1 sm:grid-cols-3 mt-9 text-start glass-card rounded-2xl border border-[rgb(var(--border))]/60 divide-y sm:divide-y-0 sm:divide-x divide-[rgb(var(--border))]/60"
-          >
-            {facts}
-          </Reveal>
+        {/* The stage. Its padding is the room the layers standing off the
+            cover need (a screen behind its top, the phone past its bottom),
+            fixed in CSS, so nothing moves when an image arrives. */}
+        <div className="container mx-auto px-5 sm:px-6 relative z-10">
+          <div className={`mx-auto max-w-[65rem] md:max-xl:px-[5%] pb-[10%] max-md:pt-10 max-md:pb-[16%] ${wideShots[0] ? 'pt-28' : 'pt-20'}`}>
+            <HeroStage
+              slug={slug}
+              image={image}
+              alt={copy.title}
+              mockups={mockups}
+              host={host}
+              back={wideShots[0]}
+              phone={phoneShot}
+            />
+          </div>
         </div>
       </section>
 
-      {/* Cover: the widest thing on the page, in the same frame as the
-          project's row and card, and the same view-transition name, so the
-          screen carries over from the row that linked here. */}
+      {/* Facts band: role, scope and audience across, then the stack and the
+          product's links. One panel split by hairlines; the dividers are
+          logical, so they sit right in RTL. On a phone, a two-column card
+          (the links are under the summary there). */}
       <section className="container mx-auto px-5 sm:px-6 max-w-6xl">
-        <Reveal rise y={24} duration={0.6} delay={0.2}>
-          <DeviceFrame
-            src={image}
-            alt={copy.title}
-            kind={frameKind(image, mockups)}
-            host={host}
-            // The 1152px column less its gutters, then the viewport less them.
-            sizes="(min-width: 1152px) 1104px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 40px)"
-            // The page's LCP element (in the first viewport at desktop
-            // widths, the first image on a phone): the one image this page
-            // preloads.
-            preload
-            style={{ viewTransitionName: `cover-${slug}` }}
-            className="rounded-2xl max-md:shadow-[var(--elev-2)]"
-          />
-        </Reveal>
-
-        {/* The facts on a phone: Role and Scope side by side, the audience
-            across the card under them. */}
         <Reveal as="dl" y={16} duration={0.5}
-          className={`md:hidden mt-4 grid grid-cols-2 text-start ${M_CARD} [&>div]:px-5 [&>div]:py-4 [&>div:nth-child(2)]:border-s [&>div:nth-child(3)]:border-t [&>div]:border-[rgb(var(--border-subtle))]`}
+          className={`grid grid-cols-2 md:grid-cols-3 text-start glass-card rounded-2xl m-card max-md:p-0! [&>div]:px-5 [&>div]:py-4 md:[&>div]:px-7 md:[&>div]:py-6 [&>div]:border-[rgb(var(--border-subtle))]`}
         >
-          {facts}
-        </Reveal>
-      </section>
-
-      {/* Narrative blocks */}
-      <section className="container mx-auto px-5 sm:px-6 max-w-4xl py-14 md:py-20 max-md:pt-12 max-md:pb-10 space-y-10 md:space-y-14 max-md:space-y-11">
-        {blocks.map((block, index) => {
-          const section = copy[block.key] || {};
-          const points = asArray(section.points);
-          return (
-            <Reveal as="article" y={24} delay={revealDelay(index)}
-              key={block.key}
-              className="text-start"
-            >
-              {/* On a phone the outline numeral (faint on the light theme)
-                  becomes an eyebrow over the heading. */}
-              <p aria-hidden="true" dir="ltr" className="md:hidden mb-2 m-eyebrow rtl:text-end">
-                {String(index + 1).padStart(2, '0')} / {String(blocks.length).padStart(2, '0')}
-              </p>
-              <div className="flex items-center gap-4 mb-4 max-md:gap-3">
-                <span
-                  className="max-md:hidden font-display text-4xl md:text-5xl font-bold text-outline leading-none select-none"
-                  dir="ltr"
-                  aria-hidden="true"
-                >
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span
-                  className={`inline-flex shrink-0 items-center justify-center w-11 h-11 max-md:w-10 max-md:h-10 rounded-xl bg-[rgb(var(--muted))]/20 border border-[rgb(var(--border))]/50 ${block.accent}`}
-                >
-                  {block.icon}
-                </span>
-                <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight max-md:text-[1.5rem] max-md:leading-[1.2] max-md:rtl:leading-[1.5]">
-                  {t(`case_studies.sections.${block.key}`)}
-                </h2>
-              </div>
-
-              <p className="text-base sm:text-lg text-[rgb(var(--muted-foreground))] leading-relaxed max-md:text-base max-md:leading-[1.7] max-md:rtl:leading-[1.85]">
-                {section.body}
-              </p>
-
-              {/* From sm up, a grid of small cards; on a phone one card of
-                  check rows split by hairlines. */}
-              {points.length > 0 && (
-                <ul className={`mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 max-md:gap-0 max-md:px-5 max-md:py-1 ${M_CARD}`}>
-                  {points.map((point, i) => (
+          {['role', 'scope', 'audience'].map((fact, i) => (
+            <div
+              key={fact}
+              className={`${i === 1 ? 'border-s' : ''} ${i === 2 ? 'max-md:col-span-2 max-md:border-t md:border-s' : ''}`}>
+              <dt className={factLabel}>{t(`case_studies.facts.${fact}`)}</dt>
+              <dd className="text-sm md:text-[0.9375rem] font-medium leading-snug rtl:leading-relaxed text-[rgb(var(--foreground))] max-md:leading-normal">
+                {copy.facts[fact]}
+              </dd>
+            </div>
+          ))}
+          {stack?.length > 0 && (
+            <div className={`border-t col-span-2 ${links.length > 0 ? '' : 'md:col-span-3'}`}>
+              <dt className={factLabel}>{t('case_studies.sections.stack')}</dt>
+              <dd>
+                <ul className="flex flex-wrap gap-2 pt-1">
+                  {stack.map((tech) => (
                     <li
-                      key={i}
-                      className="flex items-start gap-3 glass-card rounded-xl border border-[rgb(var(--border))]/50 p-4 text-sm text-[rgb(var(--muted-foreground))] max-md:bg-transparent! max-md:shadow-none! max-md:rounded-none! max-md:border-x-0! max-md:border-b-0! max-md:border-t! max-md:first:border-t-0! max-md:border-[rgb(var(--border-subtle))]! max-md:px-0 max-md:py-3.5 max-md:text-[0.9375rem] max-md:leading-normal max-md:text-[rgb(var(--foreground))]/85"
+                      key={tech}
+                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[rgb(var(--muted))]/25 border border-[rgb(var(--border))]/70 text-[0.8125rem] font-medium"
                     >
-                      <FaCheckCircle className="max-md:hidden mt-0.5 text-[rgb(var(--muted-foreground))] shrink-0" />
-                      <span aria-hidden="true" className="md:hidden mt-0.5 inline-flex shrink-0 items-center justify-center w-5 h-5 rounded-full bg-[rgb(var(--accent))]/12 text-[rgb(var(--accent))]">
-                        <FaCheck className="text-[9px]" />
-                      </span>
-                      <span>{point}</span>
+                      {getTechIcon(tech)}
+                      {tech}
                     </li>
                   ))}
                 </ul>
-              )}
-            </Reveal>
-          );
-        })}
-
-        {/* Stack */}
-        {stack?.length > 0 && (
-          <Reveal as="article" y={24} duration={0.5}
-            className="text-start"
-          >
-            <p className="md:hidden m-eyebrow mb-2">{t('mPages.eyebrow.stack')}</p>
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight mb-5 max-md:font-display max-md:text-[1.5rem] max-md:mb-4">
-              {t('case_studies.sections.stack')}
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[rgb(var(--muted))]/15 border border-[rgb(var(--border))]/50 text-sm font-medium max-md:rounded-full max-md:bg-[rgb(var(--surface))] max-md:border-[rgb(var(--border-subtle))]"
-                >
-                  {getTechIcon(tech)}
-                  {tech}
-                </span>
-              ))}
+              </dd>
             </div>
-          </Reveal>
-        )}
+          )}
+          {links.length > 0 && (
+            <div className={`max-md:hidden border-t ${stack?.length > 0 ? 'border-s' : 'col-span-3'}`}>
+              <dt className={factLabel}>{t('v3_casestudy.links')}</dt>
+              <dd className="flex flex-wrap gap-2 pt-1">
+                {links.map(({ href, label, Icon, type, aria }, i) => (
+                  <a
+                    key={type}
+                    href={href}
+                    onClick={() => trackLink(type)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={aria}
+                    className={`inline-flex items-center gap-2.5 min-h-11 px-4 rounded-xl text-sm font-semibold border transition-colors ${
+                      i === 0
+                        ? 'bg-[rgb(var(--accent))]/12 border-[rgb(var(--accent))]/45 text-[rgb(var(--foreground))] hover:bg-[rgb(var(--accent))]/22'
+                        : 'border-[rgb(var(--border-control))]/50 text-[rgb(var(--foreground))] hover:border-[rgb(var(--accent))]/60'
+                    }`}>
+                    <Icon aria-hidden="true" className="text-xs text-[rgb(var(--accent))]" />
+                    {label}
+                  </a>
+                ))}
+              </dd>
+            </div>
+          )}
+        </Reveal>
       </section>
 
-      {/* Screens from the live product. Desktop views run down the main
-          column in the browser frame; the phone view sits beside them in a
-          phone frame, so the responsive claim in the narrative is something
-          you can see. Each opens the full-size capture.
-          On a phone the phone view comes first, at a size that reads, then
-          the desktop views as a swipeable rail (ScreenRail). */}
-      {gallery?.length > 0 && (() => {
-        const name = CASE_STUDIES[slug]?.name || copy.title;
-        const desktop = gallery.filter((src) => !src.endsWith('-m.webp'));
-        const phone = gallery.find((src) => src.endsWith('-m.webp'));
-        const Shot = ({ src, alt, sizes, className = '' }) => (
-          <a
-            href={src}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`group block rounded-xl ${className}`}>
-            <DeviceFrame
-              src={src}
-              alt={alt}
-              kind={frameKind(src, mockups)}
-              host={host}
-              ratio="natural"
-              meta={galleryMeta(src)}
-              sizes={sizes}
-              className="transition-colors group-hover:border-[rgb(var(--primary))]/50"
+      {/* The story, as numbered chapters. From 1024 a rail in its own column
+          follows the scroll and links to each chapter. */}
+      <section
+        ref={storyRef}
+        className="container mx-auto px-5 sm:px-6 max-w-6xl py-20 md:py-28 max-md:pt-14 max-md:pb-14 lg:grid lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-x-16 xl:gap-x-20">
+        <aside className="max-lg:hidden">
+          <ChapterRail items={railItems} storyRef={storyRef} label={t('v3_casestudy.chapters')} />
+        </aside>
+        <div className="min-w-0 space-y-20 md:space-y-28 max-md:space-y-14">
+          {chapters.map(({ key, variant }, index) => (
+            <Chapter
+              key={key}
+              id={key}
+              index={index}
+              total={total}
+              title={t(`case_studies.sections.${key}`)}
+              body={copy[key].body}
+              points={asArray(copy[key].points)}
+              variant={variant}
             />
-          </a>
-        );
-        return (
-          <section className="container mx-auto px-5 sm:px-6 max-w-6xl pb-16 md:pb-20 max-md:pb-12">
-            <p className="md:hidden m-eyebrow mb-2 text-start">{t('mPages.eyebrow.screens')}</p>
-            <div className="flex items-end justify-between gap-4 mb-6 max-md:mb-5">
-              <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-start max-md:text-[1.5rem]">
-                {t('case_studies.screens_title')}
-              </h2>
-            </div>
+          ))}
+        </div>
+      </section>
 
-            {/* Phone layout */}
-            <div className="md:hidden space-y-8">
-              {phone && (
-                <div className="mx-auto w-[64vw] max-w-[270px]">
-                  <Shot
-                    src={phone}
-                    alt={t('case_studies.screen_mobile_alt', { name })}
-                    sizes="(max-width: 420px) 64vw, 270px"
-                    className="press rounded-[1.75rem]"
-                  />
-                </div>
-              )}
-              {desktop.length > 0 && <ScreenRail shots={desktop} host={host} mockups={mockups} name={name} />}
-            </div>
-
-            {/* From 768 up */}
-            <div className={`max-md:hidden grid gap-6 ${phone ? 'md:grid-cols-3' : ''} items-start`}>
-              <div className={`grid gap-6 min-w-0 ${phone ? 'md:col-span-2' : 'sm:grid-cols-2'}`}>
-                {desktop.map((src, i) => {
-                  const alt = t('case_studies.screen_alt', { name, n: i + 1 });
-                  const sizes = phone
-                    ? '(min-width: 1152px) 731px, 66vw'
-                    : '(min-width: 1152px) 544px, 50vw';
-                  return <Shot key={src} src={src} alt={alt} sizes={sizes} />;
-                })}
-              </div>
-              {phone && (
-                <div className="md:sticky md:top-24 max-w-[280px] w-full mx-auto">
-                  <Shot
-                    src={phone}
-                    alt={t('case_studies.screen_mobile_alt', { name })}
-                    sizes="268px"
-                    className="rounded-[1.75rem]"
-                  />
-                </div>
-              )}
-            </div>
-          </section>
-        );
-      })()}
+      {/* Screens from the live product, as the last chapter: a deck from 768
+          up, a snap rail on a phone, and a lightbox to see one large
+          (Showcase.jsx). A band of its own, lit from the middle. */}
+      <section
+        id="screens"
+        aria-labelledby="screens-title"
+        className="relative border-y border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface))]/40 overflow-hidden">
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-[radial-gradient(45%_55%_at_50%_62%,rgb(var(--accent-vivid)/0.1),transparent_72%)]" />
+        <div className="relative container mx-auto px-5 sm:px-6 max-w-6xl py-20 md:py-24 max-md:py-12 text-start">
+          <Reveal y={24}>
+            <ChapterHeader index={chapters.length} total={total} title={t('case_studies.screens_title')} id="screens-title" />
+          </Reveal>
+          <div className="mt-12 md:mt-14 max-md:mt-7">
+            <Showcase shots={shots} host={host} name={name} />
+          </div>
+        </div>
+      </section>
 
       {/* Reactions and comments, before the closing call to action. The
           project lists link here (#comments); scroll-mt clears the sticky
           header. */}
-      <div id="comments" className="container mx-auto px-5 sm:px-6 max-w-4xl scroll-mt-20 [&:has(section)]:pb-16 [&:has(section)]:max-md:pb-10">
+      <div id="comments" className="container mx-auto px-5 sm:px-6 max-w-4xl scroll-mt-20 pt-16 max-md:pt-10 [&:has(section)]:pb-16 [&:has(section)]:max-md:pb-10">
         <Engagement target={caseTarget(slug)} />
       </div>
 
@@ -592,37 +447,9 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
         </Reveal>
       </section>
 
-      {/* Prev / next case study — the archive becomes a loop, not a dead end. */}
-      {nav && (
-        <nav className="container mx-auto px-5 sm:px-6 max-w-4xl pb-20 max-md:pb-8" aria-label={t('case_studies.label')}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-md:gap-3">
-            <a
-              href={`${home}/case-study/${nav.prev.slug}`}
-              className={`press group glass-card rounded-2xl border border-[rgb(var(--border))]/50 p-5 hover:border-[rgb(var(--primary))]/40 transition-colors text-start m-card`}
-            >
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[rgb(var(--muted-foreground))] mb-2 flex items-center gap-2 max-md:text-xs max-md:tracking-[0.14em]">
-                <Back className="text-[10px]" />
-                {t('case_studies.previous')}
-              </p>
-              <p className="font-display font-bold text-[rgb(var(--foreground))] group-hover:text-[rgb(var(--primary))] transition-colors">
-                {nav.prev.name}
-              </p>
-            </a>
-            <a
-              href={`${home}/case-study/${nav.next.slug}`}
-              className={`press group glass-card rounded-2xl border border-[rgb(var(--border))]/50 p-5 hover:border-[rgb(var(--primary))]/40 transition-colors text-start sm:text-end m-card`}
-            >
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[rgb(var(--muted-foreground))] mb-2 flex items-center gap-2 sm:justify-end max-md:text-xs max-md:tracking-[0.14em]">
-                {t('case_studies.next')}
-                <Forward className="text-[10px]" />
-              </p>
-              <p className="font-display font-bold text-[rgb(var(--foreground))] group-hover:text-[rgb(var(--primary))] transition-colors">
-                {nav.next.name}
-              </p>
-            </a>
-          </div>
-        </nav>
-      )}
+      {/* The next case study as the finale, the previous one under it: the
+          archive is a loop, not a dead end (NextProject.jsx). */}
+      {nav && <NextProject nav={nav} home={home} />}
       </main>
 
       {/* Phones: the page has no tab bar, so the next step stays under the

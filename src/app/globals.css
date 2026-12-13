@@ -3987,3 +3987,543 @@ html {
   translate: calc(var(--tilt-x) * 8px) calc(var(--tilt-y) * 6px) 50px;
 }
 /* === /v3:projects === */
+
+/* === v3:casestudy === */
+/* ---------------------------------------------------------------------------
+   Case study pages (components/CaseStudy.jsx, components/case-study/*)
+   A case study reads as a launch: the project's own screens composed in
+   space at the top, a facts band, numbered chapters with a rail that follows
+   the scroll, a deck of screens, and the next project as a finale.
+   Everything here is transform and opacity only. At rest, without script and
+   under reduced motion every layer sits where the layout put it.
+   --------------------------------------------------------------------------- */
+
+/* --- 1. The opening stage --------------------------------------------------
+   .cs-stage sets the perspective and carries useTilt()'s --tilt-x/--tilt-y.
+   .cs-stage-scroll tips the whole composition back as it leaves the screen
+   (a scroll-driven animation where the browser has one, nothing otherwise).
+   .cs-stage-surface is the plane the layers stand on: it has a resting pose,
+   turns with the pointer, and settles into place on the first paint. */
+.cs-stage {
+  --tilt-max: 5deg;
+  --cs-rest-x: 5deg;
+  --cs-rest-y: -7deg;
+  --cs-dir: 1;
+  position: relative;
+  perspective: 1800px;
+  perspective-origin: 50% 30%;
+}
+[dir='rtl'] .cs-stage {
+  --cs-rest-y: 7deg;
+  --cs-dir: -1;
+}
+.cs-stage-scroll {
+  transform-style: preserve-3d;
+}
+.cs-stage-surface {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--cs-rest-x) - var(--tilt-y) * var(--tilt-max)))
+    rotateY(calc(var(--cs-rest-y) + var(--tilt-x) * var(--tilt-max)));
+  animation: csSettle 1.15s var(--ease-out) backwards;
+  will-change: transform;
+}
+@keyframes csSettle {
+  from {
+    transform: rotateX(15deg) rotateY(0deg) translate3d(0, 32px, -90px);
+  }
+}
+.cs-layer {
+  position: absolute;
+}
+/* The cover is in the flow: its frame is what reserves the stage's height. */
+.cs-layer-cover {
+  position: relative;
+  z-index: 1;
+  transform: translateZ(0);
+}
+.cs-layer-back {
+  z-index: 0;
+  inset-inline-start: -13%;
+  top: -23%;
+  width: 62%;
+  transform: translate3d(calc(var(--tilt-x) * -10px), calc(var(--tilt-y) * -8px), -170px);
+  animation: csBackIn 1.3s var(--ease-out) 0.3s backwards;
+}
+/* Pushed back with a veil of the page colour, not a filter. */
+.cs-layer-back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 0.75rem;
+  background: rgb(var(--background) / 0.34);
+  pointer-events: none;
+}
+.cs-layer-phone {
+  z-index: 2;
+  inset-inline-end: -3%;
+  bottom: -12%;
+  width: 17.5%;
+  transform: translate3d(calc(var(--tilt-x) * 14px), calc(var(--tilt-y) * 10px), 110px);
+  animation: csPhoneIn 1.05s var(--ease-out) 0.45s backwards;
+}
+.cs-layer-phone > div {
+  box-shadow: 0 40px 70px -30px rgb(0 0 0 / 0.75), 0 12px 24px -12px rgb(0 0 0 / 0.5);
+}
+.cs-layer-cover > div {
+  box-shadow: 0 50px 90px -40px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(var(--border-subtle) / 0.6);
+}
+:root[data-theme='light'] .cs-layer-cover > div {
+  box-shadow: 0 50px 90px -44px rgb(74 52 24 / 0.5), 0 0 0 1px rgb(var(--border-subtle));
+}
+:root[data-theme='light'] .cs-layer-phone > div {
+  box-shadow: 0 40px 70px -30px rgb(74 52 24 / 0.55), 0 12px 24px -12px rgb(74 52 24 / 0.3);
+}
+/* The two extra screens are not rendered until their entrance starts
+   (`display` in the first keyframe, held through the delay), so their lazy
+   images are requested after the first paint instead of competing with the
+   cover and the text for it. A browser that cannot animate `display` simply
+   shows them from the start. */
+@keyframes csBackIn {
+  from {
+    display: none;
+    opacity: 0;
+    transform: translate3d(calc(var(--cs-dir) * 7%), 14%, -60px);
+  }
+}
+@keyframes csPhoneIn {
+  from {
+    display: none;
+    opacity: 0;
+    transform: translate3d(0, 44px, 30px);
+  }
+}
+/* The copper light the composition stands in, and the shadow it throws. */
+.cs-stage-glow {
+  position: absolute;
+  inset: -18% -12% -10%;
+  background: radial-gradient(52% 48% at 50% 46%, rgb(var(--accent-vivid) / 0.2), transparent 70%);
+  transform: translateZ(-260px);
+  pointer-events: none;
+}
+:root[data-theme='light'] .cs-stage-glow {
+  background: radial-gradient(52% 48% at 50% 46%, rgb(var(--accent-vivid) / 0.26), transparent 70%);
+}
+/* The brand's modules as plates standing at depth around the screens. */
+.cs-plate {
+  position: absolute;
+  width: var(--s, 2.5rem);
+  aspect-ratio: 1;
+  border-radius: 24%;
+  background: linear-gradient(140deg, rgb(var(--accent-vivid)), rgb(var(--accent)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 14px 26px -12px rgb(0 0 0 / 0.6);
+  transform: translate3d(
+    calc(var(--tilt-x) * var(--z, 0) * 0.09px),
+    calc(var(--tilt-y) * var(--z, 0) * 0.07px),
+    calc(var(--z, 0) * 1px)
+  );
+  animation: csPlateIn 0.9s var(--ease-out) calc(0.45s + var(--i, 0) * 70ms) backwards;
+  pointer-events: none;
+}
+.cs-plate[data-ghost] {
+  background: rgb(var(--accent-vivid) / 0.08);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--accent-vivid) / 0.55);
+}
+@keyframes csPlateIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.4);
+  }
+}
+@media (max-width: 47.99rem) {
+  .cs-stage {
+    --cs-rest-x: 3deg;
+    --cs-rest-y: -4deg;
+    perspective: 1100px;
+  }
+  [dir='rtl'] .cs-stage {
+    --cs-rest-y: 4deg;
+  }
+  .cs-layer-phone {
+    inset-inline-end: -2%;
+    bottom: -16%;
+    width: 23%;
+    transform: translate3d(calc(var(--tilt-x) * 8px), calc(var(--tilt-y) * 6px), 60px);
+  }
+  .cs-layer-phone > div {
+    border-radius: 1.1rem;
+    padding: 3px;
+  }
+  .cs-layer-phone > div > div {
+    border-radius: 0.9rem;
+  }
+  .cs-stage-glow {
+    transform: none;
+  }
+  /* Smaller plates, already in place: a phone gets fewer moving layers. */
+  .cs-plate {
+    width: calc(var(--s, 2.5rem) * 0.55);
+    animation: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cs-stage-scroll {
+      animation: csStageLeave linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes csStageLeave {
+  to {
+    transform: rotateX(11deg) translate3d(0, -2%, -140px);
+  }
+}
+
+/* --- 2. Chapters -----------------------------------------------------------
+   The numerals are drawn in the block language by ChapterNumeral
+   (components/case-study/Chapters.jsx). */
+/* The rail beside the story: a hairline with a copper fill that grows with
+   the scroll (--cs-progress, 0..1, written by ChapterRail). */
+.cs-rail-track {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: rgb(var(--border-subtle));
+  overflow: hidden;
+}
+.cs-rail-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(var(--accent-vivid)), rgb(var(--accent)));
+  transform-origin: top;
+  transform: scaleY(var(--cs-progress, 0));
+}
+.cs-rail a {
+  color: rgb(var(--muted-foreground));
+  transition: color 0.25s ease, transform 0.35s var(--ease-out);
+}
+.cs-rail a:hover,
+.cs-rail a[aria-current] {
+  color: rgb(var(--foreground));
+}
+.cs-rail a[aria-current] .cs-rail-n {
+  color: rgb(var(--accent));
+}
+/* The stepped list of a chapter: a line of modules down the start edge. */
+.cs-steps {
+  position: relative;
+}
+.cs-steps::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.9rem;
+  inset-inline-start: 0.4375rem;
+  width: 1px;
+  background: linear-gradient(rgb(var(--accent-vivid) / 0.7), rgb(var(--border-subtle)));
+}
+.cs-step-node {
+  position: relative;
+  flex: none;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  margin-top: 0.3rem;
+  border-radius: 28%;
+  background: linear-gradient(140deg, rgb(var(--accent-vivid)), rgb(var(--accent)));
+  box-shadow: 0 0 0 4px rgb(var(--background));
+}
+
+/* --- 3. The deck of screens ------------------------------------------------
+   From 768px, three or more screens stand as a coverflow: the active one
+   flat in the middle, its neighbours turned and set back on either side.
+   Each card sits in a slot the size of the deck, so the offsets below are
+   fractions of the deck, whatever the card's own width (a phone is narrow).
+   Showcase.jsx sets data-pos on each slot (0 in front, ±1, ±2, hidden) and
+   the rules below turn it into --x, --z and --ry. Before the deck has been
+   seen the cards wait stacked behind the first one, then fan out. */
+.cs-deck {
+  --cs-dir: 1;
+  position: relative;
+  aspect-ratio: 1104 / 500;
+  perspective: 1700px;
+  perspective-origin: 50% 42%;
+}
+[dir='rtl'] .cs-deck {
+  --cs-dir: -1;
+}
+.cs-deck-slot {
+  --x: 0;
+  --z: 0px;
+  --ry: 0deg;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform: translate3d(calc(var(--x) * var(--cs-dir) * 1%), 0, var(--z)) rotateY(calc(var(--ry) * var(--cs-dir)));
+  transition: transform 0.8s var(--ease-out), opacity 0.5s ease, visibility 0s linear 0s;
+  z-index: 3;
+}
+.cs-deck-slot[data-pos='1'] { --x: 32; --z: -250px; --ry: -31deg; z-index: 2; }
+.cs-deck-slot[data-pos='-1'] { --x: -32; --z: -250px; --ry: 31deg; z-index: 2; }
+.cs-deck-slot[data-pos='2'] { --x: 47; --z: -500px; --ry: -38deg; z-index: 1; }
+.cs-deck-slot[data-pos='-2'] { --x: -47; --z: -500px; --ry: 38deg; z-index: 1; }
+.cs-deck-slot[data-pos='hidden'] {
+  --z: -640px;
+  z-index: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.8s var(--ease-out), opacity 0.4s ease, visibility 0s linear 0.5s;
+}
+.js .cs-deck:not([data-live]) .cs-deck-slot:not([data-pos='0']) {
+  --x: 0;
+  --z: -320px;
+  --ry: 0deg;
+}
+.cs-deck-card {
+  position: relative;
+  display: block;
+  width: 54%;
+  pointer-events: auto;
+  border-radius: 0.75rem;
+}
+.cs-deck-card[data-kind='phone'] {
+  width: 19%;
+  border-radius: 1.75rem;
+}
+/* A neighbour is dimmed with a veil of the page colour until it is chosen. */
+.cs-deck-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(var(--background));
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.cs-deck-slot:not([data-pos='0']) .cs-deck-card::after { opacity: 0.32; }
+.cs-deck-slot[data-pos='2'] .cs-deck-card::after,
+.cs-deck-slot[data-pos='-2'] .cs-deck-card::after { opacity: 0.55; }
+.cs-deck-slot:not([data-pos='0']) .cs-deck-card:hover::after,
+.cs-deck-slot:not([data-pos='0']) .cs-deck-card:focus-visible::after { opacity: 0.12; }
+.cs-deck-slot[data-pos='0'] .cs-deck-card > div {
+  box-shadow: 0 44px 80px -36px rgb(0 0 0 / 0.8), 0 0 60px -20px rgb(var(--accent-vivid) / 0.22);
+}
+:root[data-theme='light'] .cs-deck-slot[data-pos='0'] .cs-deck-card > div {
+  box-shadow: 0 44px 80px -40px rgb(74 52 24 / 0.5), 0 0 60px -20px rgb(var(--accent-vivid) / 0.25);
+}
+.cs-deck-zoom {
+  position: absolute;
+  inset-inline-end: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 1;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s ease, transform 0.25s var(--ease-out);
+}
+.cs-deck-slot[data-pos='0'] .cs-deck-card:hover .cs-deck-zoom,
+.cs-deck-slot[data-pos='0'] .cs-deck-card:focus-visible .cs-deck-zoom,
+.cs-solo:hover .cs-deck-zoom,
+.cs-solo:focus-visible .cs-deck-zoom {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: none) {
+  .cs-deck-slot[data-pos='0'] .cs-deck-zoom,
+  .cs-solo .cs-deck-zoom {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* One or two screens: no deck, a small stage that turns with the pointer. */
+.cs-solo-stage {
+  --tilt-max: 3deg;
+  perspective: 1600px;
+}
+.cs-solo-surface {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--tilt-y) * var(--tilt-max) * -1)) rotateY(calc(var(--tilt-x) * var(--tilt-max)));
+}
+.cs-solo-front {
+  transform: translateZ(70px);
+}
+
+/* --- 4. The next project ---------------------------------------------------
+   One large card that leans towards the pointer; the cover stands off it. */
+.cs-next {
+  --tilt-max: 3deg;
+  display: block;
+  perspective: 1600px;
+}
+.cs-next-surface {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--tilt-y) * var(--tilt-max) * -1)) rotateY(calc(var(--tilt-x) * var(--tilt-max)));
+  border-radius: 1.75rem;
+  border: 1px solid rgb(var(--border-subtle));
+  background:
+    radial-gradient(60% 90% at calc(50% + var(--cs-dir, 1) * 30%) 60%, rgb(var(--accent-vivid) / 0.14), transparent 70%),
+    rgb(var(--surface));
+  box-shadow: var(--elev-3);
+  transition: border-color 0.3s ease;
+  will-change: transform;
+}
+[dir='rtl'] .cs-next {
+  --cs-dir: -1;
+}
+.cs-next:hover .cs-next-surface,
+.cs-next:focus-visible .cs-next-surface {
+  border-color: rgb(var(--accent) / 0.55);
+}
+/* The lift is more than the turn pushes the cover's far edge back, so the
+   cover never cuts through the card it stands on. */
+.cs-next-cover {
+  transform: translateZ(72px) rotateY(calc(var(--cs-dir, 1) * -8deg)) rotateX(3deg);
+  transition: transform 0.6s var(--ease-out);
+}
+.cs-next:hover .cs-next-cover,
+.cs-next:focus-visible .cs-next-cover {
+  transform: translateZ(104px) rotateY(calc(var(--cs-dir, 1) * -5deg)) rotateX(1deg);
+}
+.cs-next-cover > div {
+  box-shadow: 0 40px 70px -34px rgb(0 0 0 / 0.75);
+}
+:root[data-theme='light'] .cs-next-cover > div {
+  box-shadow: 0 40px 70px -36px rgb(74 52 24 / 0.5);
+}
+.cs-next-arrow {
+  transition: transform 0.35s var(--ease-out);
+}
+.cs-next:hover .cs-next-arrow,
+.cs-next:focus-visible .cs-next-arrow {
+  transform: translateX(calc(var(--cs-dir, 1) * 6px));
+}
+@media (max-width: 47.99rem) {
+  .cs-next-surface {
+    border-radius: var(--radius-card);
+  }
+  .cs-next-cover,
+  .cs-next:hover .cs-next-cover {
+    transform: translateZ(36px) rotateX(2deg);
+  }
+}
+
+/* --- 5. The lightbox -------------------------------------------------------
+   A snap track, one screen per slide: a swipe on a phone, the arrow keys or
+   the buttons elsewhere. */
+.cs-lightbox {
+  animation: csFade 0.2s ease-out both;
+}
+.cs-lightbox-track {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.cs-lightbox-track::-webkit-scrollbar {
+  display: none;
+}
+.cs-lightbox-track > * {
+  flex: none;
+  width: 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.cs-lightbox-img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 9.5rem);
+  object-fit: contain;
+}
+@keyframes csFade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: the layers rest flat where the layout put them, the deck
+   is a plain grid of every screen, nothing settles, turns or fans. */
+@media (prefers-reduced-motion: reduce) {
+  .cs-stage-surface,
+  .cs-layer,
+  .cs-layer-back,
+  .cs-layer-phone,
+  .cs-plate,
+  .cs-stage-glow,
+  .cs-solo-surface,
+  .cs-solo-front,
+  .cs-next-surface,
+  .cs-next-cover,
+  .cs-next:hover .cs-next-cover,
+  .cs-next:focus-visible .cs-next-cover,
+  .cs-next-arrow,
+  .cs-next:hover .cs-next-arrow {
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+  /* Flat, the screen behind needs less of an offset to show. */
+  .cs-layer-back {
+    top: -9%;
+    inset-inline-start: -5%;
+  }
+  .cs-deck {
+    aspect-ratio: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .cs-deck-slot,
+  .js .cs-deck:not([data-live]) .cs-deck-slot:not([data-pos='0']),
+  .cs-deck-slot[data-pos='hidden'] {
+    position: static;
+    transform: none;
+    transition: none;
+    opacity: 1;
+    visibility: visible;
+  }
+  .cs-deck-card,
+  .cs-deck-card[data-kind='phone'] {
+    width: 100%;
+  }
+  .cs-deck-card[data-kind='phone'] {
+    max-width: 15rem;
+  }
+  .cs-deck-card::after {
+    display: none;
+  }
+  .cs-deck-zoom {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .cs-deck-controls {
+    display: none;
+  }
+  .cs-rail a,
+  .cs-lightbox {
+    transition: none;
+    animation: none;
+  }
+}
+@media print {
+  .cs-stage-surface,
+  .cs-layer,
+  .cs-plate {
+    animation: none;
+  }
+  .cs-rail,
+  .cs-deck-controls {
+    display: none;
+  }
+}
+/* === /v3:casestudy === */

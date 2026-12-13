@@ -1491,6 +1491,16 @@ const en = {
         wall_label: 'More projects from the archive',
         wall_pause: 'Pause the project wall',
         wall_play: 'Play the project wall'
+      },
+      v3_casestudy: {
+        chapters: 'In this case study',
+        links: 'Links',
+        gallery: {
+          prev: 'Previous screen',
+          next: 'Next screen',
+          open: '{{name}}: view large',
+          dialog: '{{name}}: screens'
+        }
       }
     }
 };
