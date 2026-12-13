@@ -2165,3 +2165,55 @@ html {
     forced-color-adjust: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Depth (lib/use-tilt.js)
+   A `.stage-3d` is a small theatre: it sets the perspective, and useTilt()
+   writes --tilt-x / --tilt-y (-1..1, 0 at rest) on it as the pointer or the
+   phone moves. Inside it:
+   - `.tilt-surface` turns as one plane towards the visitor,
+   - `.depth-1` … `.depth-4` lift a layer off that plane, and also slide it
+     a little with the tilt, so nearer layers move more (parallax).
+   --tilt-max is the largest angle, --depth-step the lift per level.
+   At rest, without script, and under reduced motion every value is 0: the
+   layers sit flat where the layout put them, so nothing depends on this.
+   --------------------------------------------------------------------------- */
+.stage-3d {
+  --tilt-x: 0;
+  --tilt-y: 0;
+  --tilt-max: 7deg;
+  --depth-step: 22px;
+  perspective: 1400px;
+  perspective-origin: 50% 40%;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.tilt-surface {
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--tilt-y) * var(--tilt-max) * -1)) rotateY(calc(var(--tilt-x) * var(--tilt-max)));
+  will-change: transform;
+}
+.depth-1 { --depth: 1; }
+.depth-2 { --depth: 2; }
+.depth-3 { --depth: 3; }
+.depth-4 { --depth: 4; }
+.depth-1,
+.depth-2,
+.depth-3,
+.depth-4 {
+  transform: translate3d(
+    calc(var(--tilt-x) * var(--depth) * 4px),
+    calc(var(--tilt-y) * var(--depth) * 4px),
+    calc(var(--depth) * var(--depth-step))
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .tilt-surface,
+  .depth-1,
+  .depth-2,
+  .depth-3,
+  .depth-4 {
+    transform: none;
+  }
+}
