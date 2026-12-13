@@ -1,19 +1,26 @@
 import Image from 'next/image';
 import { coverMeta } from '../lib/cover-meta';
 import { COVER_RATIO, fitFor } from '../lib/device-frame';
+import FrameTilt from './projects/FrameTilt';
 
 /**
  * One frame for every project picture, so the whole archive reads as one set:
- * the home rows, the /work cards, the details sheet, the case-study hero and
- * gallery, and the LMS suite on /cv all draw their screens through here.
+ * the home scenes, the /work cards, the details sheet, the case-study hero
+ * and gallery, and the LMS suite on /cv all draw their screens through here.
  *
  * - `browser`: a light window bar (three dots and a faint address pill with
  *   the project's host) over the screen. Pure decoration: aria-hidden, no
  *   controls. The pill stays left-to-right text in Arabic, like a real one.
- * - `phone`: a plain rounded body with a thin bezel, no notch, for the `-m`
- *   phone captures.
+ * - `phone`: a dark body with a thin bezel, no notch, for the `-m` phone
+ *   captures. Its corner radius and bezel follow its width (container
+ *   units), so it keeps a real phone's proportions at any size.
  * - `bare`: the same rounded edge with no bar, for pictures that are already
  *   composed mockups or illustrations (the registry's `mockups`).
+ *
+ * Every frame is lit from one side, the top start corner: a hairline of
+ * light along its top and start edges (the glass edge) and a shadow that
+ * falls towards the bottom end. The styles are `.df*` under "v3:projects" in
+ * globals.css.
  *
  * The screen sits in a fixed-ratio box, so nothing shifts while it loads.
  * Covers are 1920x1000, which is the default box (96/50) and fills it
@@ -27,17 +34,22 @@ export { COVER_RATIO, hostOf, frameKind, fitFor } from '../lib/device-frame';
 const BrowserBar = ({ host }) => (
   <div
     aria-hidden="true"
-    className="flex items-center gap-3 h-6 sm:h-7 px-2.5 sm:px-3 border-b border-[rgb(var(--border-subtle))] bg-[rgb(var(--border-subtle))]/45">
+    className="df-bar flex items-center gap-3 h-6 sm:h-7 px-2.5 sm:px-3 border-b border-[rgb(var(--border-subtle))]">
     <span className="flex w-9 sm:w-10 shrink-0 gap-1 sm:gap-1.5">
       {[0, 1, 2].map((dot) => (
-        <span key={dot} className="size-[7px] sm:size-2 rounded-full bg-[rgb(var(--muted-foreground))]/35" />
+        <span key={dot} className="df-dot size-[7px] sm:size-2 rounded-full" />
       ))}
     </span>
     <span className="flex flex-1 min-w-0 justify-center">
       <span
         dir="ltr"
-        className="block w-full max-w-[15rem] h-4 sm:h-[1.125rem] px-3 rounded-full bg-[rgb(var(--background))]/70 text-center text-[9px] sm:text-[10px] leading-4 sm:leading-[1.125rem] font-medium text-[rgb(var(--muted-foreground))] truncate">
-        {host}
+        className="df-pill flex items-center justify-center gap-1 w-full max-w-[15rem] h-4 sm:h-[1.125rem] px-3 rounded-full text-[9px] sm:text-[10px] leading-4 sm:leading-[1.125rem] font-medium text-[rgb(var(--muted-foreground))]">
+        {host && (
+          <svg viewBox="0 0 10 12" className="h-[7px] sm:h-2 w-auto shrink-0 opacity-60" fill="currentColor" fillRule="evenodd">
+            <path d="M5 0a3 3 0 0 0-3 3v2H1.5A1.5 1.5 0 0 0 0 6.5v4A1.5 1.5 0 0 0 1.5 12h7a1.5 1.5 0 0 0 1.5-1.5v-4A1.5 1.5 0 0 0 8.5 5H8V3a3 3 0 0 0-3-3Zm1.6 5H3.4V3a1.6 1.6 0 0 1 3.2 0v2Z" />
+          </svg>
+        )}
+        <span className="truncate">{host}</span>
       </span>
     </span>
     {/* Balances the dots, so the pill sits in the true centre. */}
@@ -62,8 +74,19 @@ const BrowserBar = ({ host }) => (
  * - `alignBar`: in a grid of frames, a bare frame keeps an empty band where
  *   the bar would be, so its screen and the title under it line up with the
  *   browser-framed neighbours.
- * - `overlay`: drawn over the picture, inside the screen (the home rows put
- *   a FramePreview here).
+ * - `overlay`: drawn over the picture, inside the screen (the scenes put a
+ *   FramePreview here).
+ *
+ * Depth (all optional, all at rest without script and under reduced motion;
+ * see "Depth" in globals.css and lib/use-tilt.js):
+ * - `tilt`: the frame becomes its own small stage and turns towards the
+ *   pointer over it, or with the phone's tilt. For a frame that stands alone.
+ * - `float`: 1 to 4. Inside someone else's stage (a `.tilt-surface` whose
+ *   ancestor carries the tilt values), lifts the frame that many steps off
+ *   the surface, so it slides against its neighbours as the stage turns.
+ *   Ignored with `tilt`.
+ * - `glare`: a band of light across the screen that follows the same tilt
+ *   values (the stage's, or the frame's own with `tilt`); invisible at rest.
  */
 const DeviceFrame = ({
   src,
@@ -79,17 +102,21 @@ const DeviceFrame = ({
   style,
   alignBar = false,
   overlay = null,
+  tilt = false,
+  float = 0,
+  glare = false,
 }) => {
   const meta = metaProp ?? coverMeta(src);
   const box = ratio === 'natural' ? meta.w / meta.h : ratio;
   const fit = fitFor(meta, box);
   const phone = kind === 'phone';
+  const depth = tilt ? 'tilt-surface' : float ? `depth-${Math.min(4, Math.max(1, Math.round(float)))}` : '';
 
   const screen = (
     <div
       className={`relative overflow-hidden ${box === COVER_RATIO ? 'aspect-[96/50]' : ''} ${
         fit === 'contain' ? 'bg-[rgb(var(--muted))]/60' : ''
-      } ${phone ? 'rounded-[1.4rem]' : ''}`}
+      } ${phone ? 'df-phone-screen' : ''}`}
       style={box === COVER_RATIO ? undefined : { aspectRatio: `${meta.w} / ${meta.h}` }}>
       <Image
         src={src}
@@ -106,39 +133,40 @@ const DeviceFrame = ({
         className={`absolute inset-0 h-full w-full ${imageClassName}`}
       />
       {overlay}
+      {glare && <span aria-hidden="true" className="df-glare" />}
     </div>
   );
 
+  let frame;
   if (phone) {
-    return (
+    frame = (
+      // The outer box is only the size (and the container the body's
+      // proportions are measured against); the body is the phone.
+      <div style={style} className={`df-phone ${depth} ${className}`}>
+        <div className="df-phone-body">{screen}</div>
+      </div>
+    );
+  } else {
+    frame = (
       <div
         style={style}
-        className={`rounded-[1.75rem] p-1.5 bg-[rgb(var(--scrim))] ring-1 ring-[rgb(var(--border-control))]/40 shadow-xl ${className}`}>
+        className={`df overflow-hidden rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface))] ${depth} ${className}`}>
+        {kind === 'browser' && <BrowserBar host={host} />}
         {screen}
       </div>
     );
+    if (kind === 'bare' && alignBar) {
+      frame = (
+        <div>
+          {/* The bar's height: 24px (28px from sm) plus its 1px rule. */}
+          <div aria-hidden="true" className="h-[25px] sm:h-[29px]" />
+          {frame}
+        </div>
+      );
+    }
   }
 
-  const frame = (
-    <div
-      style={style}
-      className={`overflow-hidden rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface))] shadow-[0_18px_48px_-24px_rgb(var(--scrim)/0.55)] ${className}`}>
-      {kind === 'browser' && <BrowserBar host={host} />}
-      {screen}
-    </div>
-  );
-
-  if (kind === 'bare' && alignBar) {
-    return (
-      <div>
-        {/* The bar's height: 24px (28px from sm) plus its 1px rule. */}
-        <div aria-hidden="true" className="h-[25px] sm:h-[29px]" />
-        {frame}
-      </div>
-    );
-  }
-
-  return frame;
+  return tilt ? <FrameTilt>{frame}</FrameTilt> : frame;
 };
 
 export default DeviceFrame;

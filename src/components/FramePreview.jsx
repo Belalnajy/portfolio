@@ -49,23 +49,37 @@ const FramePreview = ({ screens, sizes }) => {
     };
 
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      // A tab left in the background stops walking; it starts again the
+      // next time the pointer comes over the row.
+      const onHidden = () => document.hidden && stop();
       row.addEventListener('pointerenter', start);
       row.addEventListener('pointerleave', stop);
+      document.addEventListener('visibilitychange', onHidden);
       return () => {
         clearTimeout(dwell);
         row.removeEventListener('pointerenter', start);
         row.removeEventListener('pointerleave', stop);
+        document.removeEventListener('visibilitychange', onHidden);
       };
     }
     if (typeof IntersectionObserver === 'undefined') return undefined;
-    // Touch: the frame crossing the middle band of the screen.
-    const observer = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()), {
-      rootMargin: '-42% 0px -42% 0px',
-    });
+    // Touch: the frame crossing the middle band of the screen, in a tab that
+    // is being looked at.
+    let inBand = false;
+    const sync = () => (inBand && !document.hidden ? start() : stop());
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inBand = entry.isIntersecting;
+        sync();
+      },
+      { rootMargin: '-42% 0px -42% 0px' },
+    );
     observer.observe(element);
+    document.addEventListener('visibilitychange', sync);
     return () => {
       clearTimeout(dwell);
       observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
     };
   }, [screens.length]);
 
