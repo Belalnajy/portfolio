@@ -2645,10 +2645,32 @@ html {
    to edge. --wall-dir mirrors the plane's skew in Arabic; the rows themselves
    run left to right in both languages.
    --------------------------------------------------------------------------- */
+/* The block is skipped by the renderer until the scroll comes near it (it is
+   the heaviest thing on the home page and sits well below the fold); the
+   reserved height is the real one at each width, so nothing below it moves
+   when it is drawn. */
 .wall-block {
   position: relative;
   z-index: 10;
   margin-block-start: 5rem;
+  padding-block-end: 0.5rem;
+  content-visibility: auto;
+  contain-intrinsic-size: auto calc(55vw + 147px);
+}
+@media (min-width: 48rem) {
+  .wall-block {
+    contain-intrinsic-size: auto calc(clamp(21rem, 37vw, 31rem) + 88px);
+  }
+}
+@media (min-width: 64rem) {
+  .wall-block {
+    contain-intrinsic-size: auto calc(clamp(21rem, 37vw, 31rem) + 36px);
+  }
+}
+@media (min-width: 48rem) and (prefers-reduced-motion: reduce) {
+  .wall-block {
+    contain-intrinsic-size: auto 663px;
+  }
 }
 .wall {
   --wall-dir: 1;

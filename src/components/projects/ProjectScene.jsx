@@ -1,5 +1,5 @@
 'use client';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslation } from 'react-i18next';
 import Reveal from '../Reveal';
@@ -105,6 +105,42 @@ const ProjectScene = ({
     [tilt, view],
   );
 
+  // The two satellites are decoration, and the browser's own lazy-loading
+  // would fetch them (for several rows at once) while the page is still
+  // loading, in competition with the text and the cover that matter. Their
+  // pictures are held until the page has loaded and the row is within a
+  // screen or so of the viewport (the row already on screen: until the load).
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const node = tilt.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setNear(true);
+      return undefined;
+    }
+    let observer;
+    const start = () => {
+      if (rise) {
+        setNear(true);
+        return;
+      }
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          setNear(true);
+          observer.disconnect();
+        },
+        { rootMargin: '700px 0px' },
+      );
+      observer.observe(node);
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+    return () => {
+      window.removeEventListener('load', start);
+      observer?.disconnect();
+    };
+  }, [rise, tilt]);
+
   return (
     // The first row of /work is the page's largest paint: it rises in from the
     // first frame instead of waiting, transparent, for the scroll observer.
@@ -136,8 +172,10 @@ const ProjectScene = ({
                         alt=""
                         kind={frameKind(back, project.mockups)}
                         host={host}
+                        ratio="natural"
                         meta={WIDE_SHOT}
                         sizes={SCENE_SIZES.back}
+                        hold={!near}
                       />
                     </div>
                   )}
@@ -162,7 +200,7 @@ const ProjectScene = ({
                   </div>
                   {phone && (
                     <div className="scene-phone">
-                      <DeviceFrame src={phone} alt="" kind="phone" ratio="natural" meta={PHONE_SHOT} sizes={SCENE_SIZES.phone} />
+                      <DeviceFrame src={phone} alt="" kind="phone" ratio="natural" meta={PHONE_SHOT} sizes={SCENE_SIZES.phone} hold={!near} />
                     </div>
                   )}
                 </a>

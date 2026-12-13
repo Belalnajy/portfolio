@@ -1,14 +1,30 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import { getImageProps } from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { FaPause, FaPlay } from 'react-icons/fa';
 import { coverMeta } from '../../lib/cover-meta';
 import { trackCaseStudy } from './shared';
 
-// A tile is about 264px wide from 768 up and 44% of the viewport on phones.
-const TILE_SIZES = '(min-width: 768px) 264px, 44vw';
 const ROWS = 3;
+// A tile is about 264px wide from 768 up and 44% of the viewport on phones
+// (about 170px). Asked for at 192px, next/image gives a two-step srcset: the
+// 256px file for 1x screens and the 384px one for 2x and up, which is the
+// right file for a phone and a slightly soft one for a desktop tile that is
+// dimmed, tilted and small anyway. A `sizes` srcset would list fifteen files
+// per tile, in the HTML of a page that only ever needs these two.
+const TILE_WIDTH = 192;
+
+/**
+ * A tile's picture: a plain lazy <img> with next/image's sources (the same
+ * optimised files), not the Image component. Thirty-seven of those would
+ * each hydrate their own state for a placeholder and a loading priority
+ * these tiles never use.
+ */
+const tilePicture = (src) => {
+  const { w, h } = coverMeta(src);
+  return getImageProps({ src, alt: '', width: TILE_WIDTH, height: Math.round((TILE_WIDTH * h) / w), loading: 'lazy' }).props;
+};
 
 /**
  * The breadth of the archive, after the featured scenes on the home page:
@@ -29,7 +45,7 @@ const ROWS = 3;
  * only the rail scrolls). Where the browser has view timelines, each tile
  * turns slightly as it crosses the screen. Nothing drifts by itself there.
  *
- * Covers are lazy and small (TILE_SIZES); none is preloaded.
+ * Covers are lazy and small (TILE_WIDTH); none is preloaded.
  *
  * Props: `projects` (the entries to show), `isArabic`, `children` (the call
  * to action under the wall; the pause control sits beside it).
@@ -106,14 +122,7 @@ const ArchiveWall = ({ projects, isArabic, children }) => {
                     onClick={() => trackCaseStudy(project, 'wall')}
                     className="wall-tile press">
                     <span className="wall-shot">
-                      <Image
-                        src={project.image}
-                        alt=""
-                        width={coverMeta(project.image).w}
-                        height={coverMeta(project.image).h}
-                        sizes={TILE_SIZES}
-                        loading="lazy"
-                      />
+                      <img {...tilePicture(project.image)} alt="" />
                     </span>
                     <span className="wall-name" dir={isArabic ? 'rtl' : 'ltr'}>
                       {project.title}

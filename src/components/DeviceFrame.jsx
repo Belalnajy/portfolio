@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image, { getImageProps } from 'next/image';
 import { coverMeta } from '../lib/cover-meta';
 import { COVER_RATIO, fitFor } from '../lib/device-frame';
 import FrameTilt from './projects/FrameTilt';
@@ -30,6 +30,13 @@ import FrameTilt from './projects/FrameTilt';
  */
 
 export { COVER_RATIO, hostOf, frameKind, fitFor } from '../lib/device-frame';
+
+/** The smallest file of a srcset that is at least `min` pixels wide. */
+const candidate = (srcSet, min) =>
+  srcSet
+    ?.split(', ')
+    .map((entry) => entry.split(' '))
+    .find(([, width]) => parseInt(width, 10) >= min)?.[0];
 
 const BrowserBar = ({ host }) => (
   <div
@@ -76,6 +83,10 @@ const BrowserBar = ({ host }) => (
  *   browser-framed neighbours.
  * - `overlay`: drawn over the picture, inside the screen (the scenes put a
  *   FramePreview here).
+ * - `hold`: keep the frame but do not fetch its picture yet (the screen is
+ *   empty until the caller clears it). For a decorative picture that the
+ *   browser's own lazy-loading would fetch too early. Only for a picture
+ *   with no blur placeholder and no `preload`; ignored otherwise.
  *
  * Depth (all optional, all at rest without script and under reduced motion;
  * see "Depth" in globals.css and lib/use-tilt.js):
@@ -105,6 +116,7 @@ const DeviceFrame = ({
   tilt = false,
   float = 0,
   glare = false,
+  hold = false,
 }) => {
   const meta = metaProp ?? coverMeta(src);
   const box = ratio === 'natural' ? meta.w / meta.h : ratio;
@@ -112,26 +124,56 @@ const DeviceFrame = ({
   const phone = kind === 'phone';
   const depth = tilt ? 'tilt-surface' : float ? `depth-${Math.min(4, Math.max(1, Math.round(float)))}` : '';
 
+  // A filled screen keeps its top (the header of the site); a picture shown
+  // whole sits in the middle of the box.
+  const pictureStyle = { objectFit: fit, objectPosition: fit === 'cover' ? 'top' : 'center' };
+  const pictureClass = `absolute inset-0 h-full w-full ${imageClassName}`;
+  const framed = Boolean(meta.blur) || preload;
+  const plain = framed
+    ? null
+    : getImageProps({ src, alt, width: meta.w, height: meta.h, sizes, loading: 'lazy', style: pictureStyle }).props;
+
   const screen = (
     <div
       className={`relative overflow-hidden ${box === COVER_RATIO ? 'aspect-[96/50]' : ''} ${
         fit === 'contain' ? 'bg-[rgb(var(--muted))]/60' : ''
       } ${phone ? 'df-phone-screen' : ''}`}
       style={box === COVER_RATIO ? undefined : { aspectRatio: `${meta.w} / ${meta.h}` }}>
-      <Image
-        src={src}
-        alt={alt}
-        width={meta.w}
-        height={meta.h}
-        sizes={sizes}
-        placeholder={meta.blur ? 'blur' : 'empty'}
-        blurDataURL={meta.blur}
-        {...(preload && { preload: true, fetchPriority: 'high' })}
-        // A filled screen keeps its top (the header of the site); a picture
-        // shown whole sits in the middle of the box.
-        style={{ objectFit: fit, objectPosition: fit === 'cover' ? 'top' : 'center' }}
-        className={`absolute inset-0 h-full w-full ${imageClassName}`}
-      />
+      {framed ? (
+        <Image
+          src={src}
+          alt={alt}
+          width={meta.w}
+          height={meta.h}
+          sizes={sizes}
+          placeholder={meta.blur ? 'blur' : 'empty'}
+          blurDataURL={meta.blur}
+          {...(preload && { preload: true, fetchPriority: 'high' })}
+          style={pictureStyle}
+          className={pictureClass}
+        />
+      ) : (
+        // No placeholder to swap and no priority to manage: a plain lazy
+        // <img> with next/image's sources, so the frame has nothing to
+        // hydrate (the scenes draw two of these beside every cover).
+        <>
+          <img {...plain} {...(hold && { src: undefined, srcSet: undefined })} alt={alt} className={pictureClass} />
+          {/* Held back by script, so without script it is simply there: one
+              mid-sized file, not the whole srcset a second time. */}
+          {hold && (
+            <noscript>
+              <img
+                src={candidate(plain.srcSet, meta.w < meta.h ? 256 : 640) ?? plain.src}
+                alt={alt}
+                loading="lazy"
+                decoding="async"
+                style={plain.style}
+                className={pictureClass}
+              />
+            </noscript>
+          )}
+        </>
+      )}
       {overlay}
       {glare && <span aria-hidden="true" className="df-glare" />}
     </div>
