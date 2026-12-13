@@ -4079,6 +4079,13 @@ html {
   background: rgb(var(--background) / 0.34);
   pointer-events: none;
 }
+/* On paper a thin wash turns a dark screen a dirty grey. There the screen
+   behind fades well into the page, as distance does in daylight, with a
+   breath of the copper light so the haze is warm rather than neutral. */
+:root[data-theme='light'] .cs-layer-back::after {
+  background: linear-gradient(rgb(var(--accent-vivid) / 0.07), rgb(var(--accent-vivid) / 0.07)),
+    linear-gradient(to bottom, rgb(var(--background) / 0.68), rgb(var(--background) / 0.86));
+}
 .cs-layer-phone {
   z-index: 2;
   inset-inline-end: -3%;
@@ -4087,17 +4094,22 @@ html {
   transform: translate3d(calc(var(--tilt-x) * 14px), calc(var(--tilt-y) * 10px), 110px);
   animation: csPhoneIn 1.05s var(--ease-out) 0.45s backwards;
 }
-.cs-layer-phone > div {
-  box-shadow: 0 40px 70px -30px rgb(0 0 0 / 0.75), 0 12px 24px -12px rgb(0 0 0 / 0.5);
+/* The shadows these two throw from where they stand. They are set on the
+   frame itself (DeviceFrame's `.df`; for a phone the visible body,
+   `.df-phone-body`, whose outer box is only its size). */
+.cs-layer-phone .df-phone-body {
+  box-shadow: 0 0 0 1px rgb(var(--border-control) / 0.4), 0 40px 70px -30px rgb(0 0 0 / 0.75),
+    0 12px 24px -12px rgb(0 0 0 / 0.5);
 }
-.cs-layer-cover > div {
+.cs-layer-cover .df {
   box-shadow: 0 50px 90px -40px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(var(--border-subtle) / 0.6);
 }
-:root[data-theme='light'] .cs-layer-cover > div {
+:root[data-theme='light'] .cs-layer-cover .df {
   box-shadow: 0 50px 90px -44px rgb(74 52 24 / 0.5), 0 0 0 1px rgb(var(--border-subtle));
 }
-:root[data-theme='light'] .cs-layer-phone > div {
-  box-shadow: 0 40px 70px -30px rgb(74 52 24 / 0.55), 0 12px 24px -12px rgb(74 52 24 / 0.3);
+:root[data-theme='light'] .cs-layer-phone .df-phone-body {
+  box-shadow: 0 0 0 1px rgb(16 23 31 / 0.5), 0 40px 70px -30px rgb(74 52 24 / 0.55),
+    0 12px 24px -12px rgb(74 52 24 / 0.3);
 }
 /* The two extra screens are not rendered until their entrance starts
    (`display` in the first keyframe, held through the delay), so their lazy
@@ -4170,13 +4182,6 @@ html {
     width: 23%;
     transform: translate3d(calc(var(--tilt-x) * 8px), calc(var(--tilt-y) * 6px), 60px);
   }
-  .cs-layer-phone > div {
-    border-radius: 1.1rem;
-    padding: 3px;
-  }
-  .cs-layer-phone > div > div {
-    border-radius: 0.9rem;
-  }
   .cs-stage-glow {
     transform: none;
   }
@@ -4189,7 +4194,9 @@ html {
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .cs-stage-scroll {
-      animation: csStageLeave linear both;
+      /* 1ms, not the `auto` default: a browser with scroll timelines but
+         without `auto` durations would otherwise hold the last keyframe. */
+      animation: csStageLeave 1ms linear both;
       animation-timeline: view();
       animation-range: exit 0% exit 100%;
     }
@@ -4199,6 +4206,12 @@ html {
   to {
     transform: rotateX(11deg) translate3d(0, -2%, -140px);
   }
+}
+
+/* A frame with no host to show keeps its window bar and dots but not the
+   empty address pill (private systems, apps, projects that are not online). */
+.cs-nohost .df-pill {
+  visibility: hidden;
 }
 
 /* --- 2. Chapters -----------------------------------------------------------
@@ -4226,9 +4239,13 @@ html {
   color: rgb(var(--muted-foreground));
   transition: color 0.25s ease, transform 0.35s var(--ease-out);
 }
-.cs-rail a:hover,
 .cs-rail a[aria-current] {
   color: rgb(var(--foreground));
+}
+@media (hover: hover) {
+  .cs-rail a:hover {
+    color: rgb(var(--foreground));
+  }
 }
 .cs-rail a[aria-current] .cs-rail-n {
   color: rgb(var(--accent));
@@ -4261,7 +4278,7 @@ html {
    flat in the middle, its neighbours turned and set back on either side.
    Each card sits in a slot the size of the deck, so the offsets below are
    fractions of the deck, whatever the card's own width (a phone is narrow).
-   Showcase.jsx sets data-pos on each slot (0 in front, ±1, ±2, hidden) and
+   Showcase.jsx sets data-pos on each slot (0 in front, then ±1, ±2, ±3) and
    the rules below turn it into --x, --z and --ry. Before the deck has been
    seen the cards wait stacked behind the first one, then fan out. */
 .cs-deck {
@@ -4291,8 +4308,16 @@ html {
 .cs-deck-slot[data-pos='-1'] { --x: -32; --z: -250px; --ry: 31deg; z-index: 2; }
 .cs-deck-slot[data-pos='2'] { --x: 47; --z: -500px; --ry: -38deg; z-index: 1; }
 .cs-deck-slot[data-pos='-2'] { --x: -47; --z: -500px; --ry: 38deg; z-index: 1; }
-.cs-deck-slot[data-pos='hidden'] {
+.cs-deck-slot[data-pos='3'] { --x: 58; --z: -700px; --ry: -42deg; z-index: 0; }
+.cs-deck-slot[data-pos='-3'] { --x: -58; --z: -700px; --ry: 42deg; z-index: 0; }
+/* A screen with no place on stage (`data-hide`: the far one of four, or any
+   past the second neighbour) waits out of sight behind the middle one. Only
+   with script: without it nothing could bring that screen forward, so it
+   keeps the place its data-pos gives it and every screen is on the page. */
+.js .cs-deck-slot[data-hide] {
+  --x: 0;
   --z: -640px;
+  --ry: 0deg;
   z-index: 0;
   opacity: 0;
   visibility: hidden;
@@ -4310,9 +4335,11 @@ html {
   pointer-events: auto;
   border-radius: 0.75rem;
 }
+/* The phone frame's corners are 15% of its width; the same curve here, so
+   the veil and the focus ring follow the body. */
 .cs-deck-card[data-kind='phone'] {
   width: 19%;
-  border-radius: 1.75rem;
+  border-radius: 15% / 6.9%;
 }
 /* A neighbour is dimmed with a veil of the page colour until it is chosen. */
 .cs-deck-card::after {
@@ -4326,15 +4353,18 @@ html {
   pointer-events: none;
 }
 .cs-deck-slot:not([data-pos='0']) .cs-deck-card::after { opacity: 0.32; }
-.cs-deck-slot[data-pos='2'] .cs-deck-card::after,
-.cs-deck-slot[data-pos='-2'] .cs-deck-card::after { opacity: 0.55; }
-.cs-deck-slot:not([data-pos='0']) .cs-deck-card:hover::after,
+.cs-deck-slot:is([data-pos='2'], [data-pos='-2'], [data-pos='3'], [data-pos='-3']) .cs-deck-card::after { opacity: 0.55; }
 .cs-deck-slot:not([data-pos='0']) .cs-deck-card:focus-visible::after { opacity: 0.12; }
-.cs-deck-slot[data-pos='0'] .cs-deck-card > div {
-  box-shadow: 0 44px 80px -36px rgb(0 0 0 / 0.8), 0 0 60px -20px rgb(var(--accent-vivid) / 0.22);
+@media (hover: hover) {
+  .cs-deck-slot:not([data-pos='0']) .cs-deck-card:hover::after { opacity: 0.12; }
 }
-:root[data-theme='light'] .cs-deck-slot[data-pos='0'] .cs-deck-card > div {
-  box-shadow: 0 44px 80px -40px rgb(74 52 24 / 0.5), 0 0 60px -20px rgb(var(--accent-vivid) / 0.25);
+.cs-deck-slot[data-pos='0'] .cs-deck-card :is(.df, .df-phone-body) {
+  box-shadow: 0 0 0 1px rgb(var(--border-control) / 0.35), 0 44px 80px -36px rgb(0 0 0 / 0.8),
+    0 0 60px -20px rgb(var(--accent-vivid) / 0.22);
+}
+:root[data-theme='light'] .cs-deck-slot[data-pos='0'] .cs-deck-card :is(.df, .df-phone-body) {
+  box-shadow: 0 0 0 1px rgb(16 23 31 / 0.14), 0 44px 80px -40px rgb(74 52 24 / 0.5),
+    0 0 60px -20px rgb(var(--accent-vivid) / 0.25);
 }
 .cs-deck-zoom {
   position: absolute;
@@ -4345,12 +4375,17 @@ html {
   transform: translateY(4px);
   transition: opacity 0.25s ease, transform 0.25s var(--ease-out);
 }
-.cs-deck-slot[data-pos='0'] .cs-deck-card:hover .cs-deck-zoom,
 .cs-deck-slot[data-pos='0'] .cs-deck-card:focus-visible .cs-deck-zoom,
-.cs-solo:hover .cs-deck-zoom,
 .cs-solo:focus-visible .cs-deck-zoom {
   opacity: 1;
   transform: none;
+}
+@media (hover: hover) {
+  .cs-deck-slot[data-pos='0'] .cs-deck-card:hover .cs-deck-zoom,
+  .cs-solo:hover .cs-deck-zoom {
+    opacity: 1;
+    transform: none;
+  }
 }
 @media (hover: none) {
   .cs-deck-slot[data-pos='0'] .cs-deck-zoom,
@@ -4396,9 +4431,15 @@ html {
 [dir='rtl'] .cs-next {
   --cs-dir: -1;
 }
-.cs-next:hover .cs-next-surface,
+/* The card answers a pointer that can hover, and the keyboard; a tap on a
+   phone must not leave it lifted. */
 .cs-next:focus-visible .cs-next-surface {
   border-color: rgb(var(--accent) / 0.55);
+}
+@media (hover: hover) {
+  .cs-next:hover .cs-next-surface {
+    border-color: rgb(var(--accent) / 0.55);
+  }
 }
 /* The lift is more than the turn pushes the cover's far edge back, so the
    cover never cuts through the card it stands on. */
@@ -4406,31 +4447,50 @@ html {
   transform: translateZ(72px) rotateY(calc(var(--cs-dir, 1) * -8deg)) rotateX(3deg);
   transition: transform 0.6s var(--ease-out);
 }
-.cs-next:hover .cs-next-cover,
 .cs-next:focus-visible .cs-next-cover {
   transform: translateZ(104px) rotateY(calc(var(--cs-dir, 1) * -5deg)) rotateX(1deg);
 }
-.cs-next-cover > div {
+@media (hover: hover) {
+  .cs-next:hover .cs-next-cover {
+    transform: translateZ(104px) rotateY(calc(var(--cs-dir, 1) * -5deg)) rotateX(1deg);
+  }
+}
+.cs-next-cover .df {
   box-shadow: 0 40px 70px -34px rgb(0 0 0 / 0.75);
 }
-:root[data-theme='light'] .cs-next-cover > div {
+:root[data-theme='light'] .cs-next-cover .df {
   box-shadow: 0 40px 70px -36px rgb(74 52 24 / 0.5);
 }
 .cs-next-arrow {
   transition: transform 0.35s var(--ease-out);
 }
-.cs-next:hover .cs-next-arrow,
 .cs-next:focus-visible .cs-next-arrow {
   transform: translateX(calc(var(--cs-dir, 1) * 6px));
+}
+@media (hover: hover) {
+  .cs-next:hover .cs-next-arrow {
+    transform: translateX(calc(var(--cs-dir, 1) * 6px));
+  }
 }
 @media (max-width: 47.99rem) {
   .cs-next-surface {
     border-radius: var(--radius-card);
   }
   .cs-next-cover,
-  .cs-next:hover .cs-next-cover {
+  .cs-next:hover .cs-next-cover,
+  .cs-next:focus-visible .cs-next-cover {
     transform: translateZ(36px) rotateX(2deg);
   }
+}
+
+/* --- 4b. The closing call to action ------------------------------------------
+   The home page's copper-edged slab (.cta-stage, .cta-slab and the rest,
+   under "Call-to-action slab"), reused as it is. The one variant: the
+   primary button there is WhatsApp's green; this page's primary action is
+   "Start a conversation", so it is the copper fill with its own text colour. */
+.cs-cta .cta-primary {
+  --wa: rgb(var(--accent));
+  color: rgb(var(--accent-contrast));
 }
 
 /* --- 5. The lightbox -------------------------------------------------------
@@ -4456,12 +4516,30 @@ html {
   scroll-snap-align: center;
   scroll-snap-stop: always;
 }
+/* A screen in the lightbox. The box has the picture's shape and final size
+   from the start (width set inline: the smaller of the slide, the picture's
+   own width and what its height allows), and is painted with the copy the
+   page has already loaded, so it is never an empty scrim; the large picture
+   fades in over it once it has arrived. */
+.cs-lightbox-frame {
+  position: relative;
+  overflow: hidden;
+  background-color: rgb(var(--on-scrim) / 0.06);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
 .cs-lightbox-img {
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: calc(100dvh - 9.5rem);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.cs-lightbox-img[data-loaded] {
+  opacity: 1;
 }
 @keyframes csFade {
   from {
@@ -4504,7 +4582,7 @@ html {
   }
   .cs-deck-slot,
   .js .cs-deck:not([data-live]) .cs-deck-slot:not([data-pos='0']),
-  .cs-deck-slot[data-pos='hidden'] {
+  .js .cs-deck-slot[data-hide] {
     position: static;
     transform: none;
     transition: none;
@@ -4530,7 +4608,8 @@ html {
     display: none;
   }
   .cs-rail a,
-  .cs-lightbox {
+  .cs-lightbox,
+  .cs-lightbox-img {
     transition: none;
     animation: none;
   }

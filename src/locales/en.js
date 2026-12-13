@@ -1472,9 +1472,7 @@ const en = {
           skills: 'Skills',
           certifications: 'Credentials',
           experience: 'Experience',
-          suite: 'Product suite',
-          screens: 'Screens',
-          stack: 'Stack'
+          suite: 'Product suite'
         }
       },
       v3_hero: {
@@ -1500,7 +1498,8 @@ const en = {
           prev: 'Previous screen',
           next: 'Next screen',
           open: '{{name}}: view large',
-          dialog: '{{name}}: screens'
+          dialog: '{{name}}: screens',
+          track: 'Screens'
         }
       },
       // v3 "sections" stream: the few labels its components add.
