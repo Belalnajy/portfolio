@@ -2229,7 +2229,7 @@ html {
    percentages, for desktop and once for phones. Layers:
      .hs            the theatre: perspective, container, fades as it leaves
      .hs-tip        tips back and sinks with --leave (use-scroll-leave.js)
-     .hs-pose       the resting angle, leaning away from the headline
+     .hs-pose       the resting angle, turned towards the headline
      .tilt-surface  follows the pointer / the phone (use-tilt.js)
      .hs-layer      one object, placed with --x/--y/--w and a .depth-N
      .hs-slot       its entrance, once, from the first paint
@@ -2294,7 +2294,7 @@ html {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to bottom, rgb(var(--background)) 0%, rgb(var(--background) / 0.55) 14%, rgb(var(--background) / 0) 46%, rgb(var(--background) / 0) 62%, rgb(var(--background)) 100%),
+    linear-gradient(to bottom, rgb(var(--background)) 0%, rgb(var(--background) / 0.55) 12%, rgb(var(--background) / 0) 40%, rgb(var(--background) / 0) var(--hb-hold, 62%), rgb(var(--background)) 100%),
     radial-gradient(var(--hb-reach) 130% at calc(50% + var(--hs-dir, 1) * var(--hb-shift)) 22%, rgb(var(--background) / 0) 36%, rgb(var(--background)) 100%);
 }
 @media (min-width: 64rem) {
@@ -2304,9 +2304,13 @@ html {
   }
 }
 @media (min-width: 80rem) {
+  /* Wide: the floor runs from the horizon to the foot of the hero, behind
+     the chips and the caption, and only dissolves in the last stretch. */
   .hb-floor {
-    --hb-reach: 40rem;
-    --hb-shift: 6rem;
+    --hb-reach: 50rem;
+    --hb-shift: 8rem;
+    --hb-hold: 74%;
+    height: 46svh;
   }
 }
 /* The horizon: a hairline of copper under the stage, and its glow above. */
@@ -2376,10 +2380,6 @@ html {
   .hs-root {
     max-width: none;
     margin-inline: 0;
-  }
-  /* From 1200 the stage runs past the column into the page margin. */
-  .hs-frame {
-    width: min(100% + max(0px, (100vw - 75rem) / 2 - 1.5rem), 37rem);
   }
 }
 .hs-tip,
@@ -2572,87 +2572,32 @@ html {
   overflow: hidden;
 }
 
-/* The brand mark's modules: rounded copper plates with a little thickness
-   (two darker copies behind the face), on the mark's own pitch. */
-.hs-block {
-  --b: 5cqw;
-  position: absolute;
-  inset-inline-start: var(--x);
-  top: var(--y);
-  width: var(--b);
-  aspect-ratio: 1;
-  z-index: var(--zi, 3);
-  border-radius: 28%;
-  background: linear-gradient(var(--hs-sheen), rgb(var(--accent-vivid)), rgb(var(--accent)) 62%);
-  box-shadow:
-    inset calc(var(--hs-dir) * 1px) 1px 0 rgb(255 240 210 / 0.55),
-    calc(var(--hs-dir) * var(--b) * 0.28) calc(var(--b) * 0.5) calc(var(--b) * 0.7) calc(var(--b) * -0.2) rgb(var(--hs-cast) / var(--hs-cast-a));
-  transform-style: preserve-3d;
-  animation: hsSettle 0.8s var(--ease-out) var(--hs-enter, 1.1s) backwards;
-}
-.hs-block::before,
-.hs-block::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: rgb(var(--accent) / 0.92);
-  transform: translateZ(calc(var(--b) * -0.09));
-}
-.hs-block::after {
-  background: rgb(var(--accent-subtle));
-  box-shadow: inset 0 0 0 1px rgb(var(--accent) / 0.6);
-  transform: translateZ(calc(var(--b) * -0.18));
-}
-.hs-block-a {
-  --x: 50.5%;
-  --y: 68cqw;
-  --zi: 5;
-  --hs-enter: 1.3s;
-}
-.hs-block-b {
-  --x: 56.75%;
-  --y: 68cqw;
-  --zi: 8;
-  --hs-enter: 1.38s;
-}
-.hs-block-c {
-  --x: 56.75%;
-  --y: 74.25cqw;
-  --zi: 8;
-  --hs-enter: 1.46s;
-  background: rgb(var(--foreground));
-  box-shadow: calc(var(--hs-dir) * var(--b) * 0.28) calc(var(--b) * 0.5) calc(var(--b) * 0.7) calc(var(--b) * -0.2) rgb(var(--hs-cast) / var(--hs-cast-a));
-}
-.hs-block-c::before,
-.hs-block-c::after {
-  background: rgb(var(--muted-foreground));
-  box-shadow: none;
-}
 /* The freelance proof: three chips on one two-column grid, standing on the
-   stage's bottom edge (their text does not scale with the stage, so they are
-   placed from the bottom and overlap the main screen's corner by whatever
-   is left). */
+   stage's bottom edge and overlapping the main screen's corner. Every length
+   in them is a multiple of --r, one "stage rem": 1rem where the stage is
+   small, growing with it from 1280 (see the wide layout below), so the chips
+   keep their share of the composition without the text ever getting small. */
 .hs-proof {
+  --r: 1rem;
   position: absolute;
   inset-inline-start: -3%;
   bottom: 0;
   z-index: 6;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-  width: 14.5rem;
+  gap: calc(var(--r) * 0.5);
+  width: calc(var(--r) * 14.5);
   text-align: start;
   pointer-events: none;
 }
 .hs-chip {
-  padding: 0.7rem 0.85rem 0.75rem;
-  border-radius: 0.9rem;
+  padding: calc(var(--r) * 0.7) calc(var(--r) * 0.85) calc(var(--r) * 0.75);
+  border-radius: calc(var(--r) * 0.9);
   background: rgb(var(--surface-raised) / 0.9);
   box-shadow:
     0 0 0 1px rgb(var(--foreground) / 0.1),
     inset calc(var(--hs-dir) * 1px) 1px 0 rgb(var(--hs-edge) / 0.1),
-    calc(var(--hs-dir) * 0.6rem) 1.1rem 1.9rem -0.9rem rgb(var(--hs-cast) / var(--hs-cast-a));
+    calc(var(--hs-dir) * var(--r) * 0.6) calc(var(--r) * 1.1) calc(var(--r) * 1.9) calc(var(--r) * -0.9) rgb(var(--hs-cast) / var(--hs-cast-a));
   animation: hsSettle 0.75s var(--ease-out) var(--hs-enter, 1.2s) backwards;
 }
 :root[data-theme='light'] .hs-chip {
@@ -2668,51 +2613,55 @@ html {
 .hs-chip-stat + .hs-chip-stat {
   --hs-enter: 1.58s;
 }
+.hs-chip-stat svg {
+  width: auto;
+  height: calc(var(--r) * 1.5);
+}
 .hs-chip-kicker {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  margin-bottom: 0.45rem;
+  gap: calc(var(--r) * 0.4);
+  margin-bottom: calc(var(--r) * 0.45);
   color: rgb(var(--primary));
-  font-size: 0.6875rem;
+  font-size: calc(var(--r) * 0.6875);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 [dir='rtl'] .hs-chip-kicker {
   letter-spacing: 0;
-  font-size: 0.75rem;
+  font-size: calc(var(--r) * 0.75);
 }
 .hs-chip-score {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.2rem;
+  gap: calc(var(--r) * 0.5);
+  margin-bottom: calc(var(--r) * 0.2);
   color: rgb(var(--foreground));
-  font-size: 1.05rem;
+  font-size: calc(var(--r) * 1.05);
   font-weight: 700;
   line-height: 1;
 }
 .hs-stars {
   display: flex;
-  gap: 0.18rem;
+  gap: calc(var(--r) * 0.18);
   color: rgb(var(--accent-vivid));
-  font-size: 0.85rem;
+  font-size: calc(var(--r) * 0.85);
 }
 .hs-chip-line {
   color: rgb(var(--foreground));
-  font-size: 0.8125rem;
+  font-size: calc(var(--r) * 0.8125);
   font-weight: 600;
   line-height: 1.35;
 }
 .hs-chip-note {
-  margin-top: 0.15rem;
+  margin-top: calc(var(--r) * 0.15);
   color: rgb(var(--muted-foreground));
-  font-size: 0.75rem;
+  font-size: calc(var(--r) * 0.75);
   line-height: 1.35;
 }
 .hs-chip-stat .hs-chip-note {
-  margin-top: 0.45rem;
+  margin-top: calc(var(--r) * 0.45);
 }
 
 /* Caption and controls. Its height never changes with the project, so the
@@ -2930,7 +2879,7 @@ html {
   animation: hsCaption 0.5s var(--ease-out) 0.2s backwards;
 }
 
-/* Phones: a compact stage. Three screens, two modules, no chips (the proof
+/* Phones: a compact stage. Three screens and no chips (the proof
    card under it carries them), lighter shadows. */
 @media (max-width: 47.99rem) {
   .hs {
@@ -2945,8 +2894,7 @@ html {
     transform: rotateX(5deg) rotateY(calc(var(--hs-dir) * -13deg));
   }
   .hs-far,
-  .hs-proof,
-  .hs-block-c {
+  .hs-proof {
     display: none;
   }
   .hs-back {
@@ -2963,17 +2911,6 @@ html {
     --x: 76.5%;
     --y: 22cqw;
     --w: 20.5cqw;
-  }
-  .hs-block {
-    --b: 4.6cqw;
-  }
-  .hs-block-a {
-    --x: 9%;
-    --y: 58.8cqw;
-  }
-  .hs-block-b {
-    --x: 14.75%;
-    --y: 58.8cqw;
   }
   .hs-url {
     font-size: 0;
@@ -2999,22 +2936,13 @@ html {
   .hs {
     aspect-ratio: 100 / 82;
   }
+  /* The screens take the rail's width on the end side as well (the page's
+     own padding there, less the usual gutter). */
+  .hs-frame {
+    width: calc(100% + max(0px, 592px - 50vw - 1.5rem));
+  }
   .hs-proof {
     display: none;
-  }
-  .hs-block-a,
-  .hs-block-b {
-    --y: 66cqw;
-  }
-  .hs-block-c {
-    --y: 72.25cqw;
-  }
-  .hs-block-a {
-    --x: 12%;
-  }
-  .hs-block-b,
-  .hs-block-c {
-    --x: 18.25%;
   }
   .hero-title.text-display-lg {
     font-size: 4.4vw;
@@ -3041,13 +2969,92 @@ html {
     font-size: min(6.6vw, 4rem);
   }
 }
-/* 1280 to 1355: the page's floating buttons (the FAQ launcher over
-   WhatsApp, 90px in from the end edge) reach into the column. The caption
-   stops short of them, so the controls are never under a button on a short
-   screen. */
+/* From 1280: the stage is the hero's other half. It leaves the grid cell
+   and is placed against the hero itself (.hero-shell is its positioned
+   ancestor), so it can be far larger than the column without making the
+   hero taller:
+   - width: half the viewport, but never more than 80% of its height (so
+     stage and caption always fit the screen) or 820px;
+   - start edge at 55% of the viewport, just clear of the headline. On a
+     16:9 screen that ends at the viewport's edge; on a taller one the back
+     screen runs past it and the hero clips it;
+   - vertically centred on the headline block.
+   The composition is re-set for the size: the main picture is capped (it
+   must stay smaller on screen than the headline, see the note on sizes
+   above) and the growth goes to the phone, the screens behind and the
+   depth between them. */
 @media (min-width: 80rem) {
+  .hs-root {
+    --hs-w: min(50vw, 80svh, 51.25rem);
+    position: absolute;
+    top: max(5.5rem, calc(50svh - 1.25rem - var(--hs-w) * 0.44));
+    inset-inline-start: calc(5vw + 37.5rem);
+    width: var(--hs-w);
+  }
+  .hs {
+    --depth-step: 6.25cqw;
+    /* The main picture: 64.5% of the stage, at most 464px wide. */
+    --hs-main: min(64.5cqw, 29rem);
+    aspect-ratio: 100 / 88;
+    perspective: 1600px;
+  }
+  .hs-pose {
+    transform: rotateX(6deg) rotateY(calc(var(--hs-dir) * -13deg));
+  }
+  /* Main and phone are one group, centred a little before the middle of the
+     stage; the phone covers the main screen's end by 9cqw. */
+  .hs-main {
+    --x: calc(38cqw - var(--hs-main) / 2);
+    --y: 23cqw;
+    --w: var(--hs-main);
+  }
+  .hs-phone {
+    --x: calc(29cqw + var(--hs-main) / 2);
+    --y: 33.5cqw;
+    --w: min(23cqw, 11rem);
+  }
+  .hs-back {
+    --x: 45cqw;
+    --y: 2cqw;
+    --w: min(58cqw, 26.25rem);
+    --hs-fog: 0.46;
+  }
+  .hs-far {
+    --x: 2cqw;
+    --y: 6cqw;
+    --w: 46cqw;
+    --hs-fog: 0.7;
+  }
+  .hs-proof {
+    --r: clamp(0.9rem, 2.5cqw, 1.2rem);
+    inset-inline-start: 13cqw;
+    bottom: 5cqw;
+  }
+  /* The caption sits close under the stage and stops short of the page's
+     floating buttons (the FAQ launcher over WhatsApp, 90px in from the end
+     edge), which share its height on most screens. */
   .hs-caption {
-    padding-inline-end: max(0px, 678px - 50vw);
+    width: min(100%, 45vw - 6.5rem, 40rem);
+    margin-top: 0.5rem;
+  }
+}
+/* The same screens when they are not tall enough for the hero's usual
+   padding: tighter above and below, so the hero still ends with the screen. */
+@media (min-width: 80rem) and (max-height: 53.99rem) {
+  .hero-shell.shell {
+    padding-top: 5.5rem;
+    padding-bottom: 5rem;
+  }
+}
+/* The scroll cue: only where the whole hero fits the screen with room for
+   it. On tablets, small laptops and short screens it was below the fold or
+   in the middle of the page. */
+.hero-cue {
+  display: none;
+}
+@media (min-width: 80rem) and (min-height: 54rem) {
+  .hero-cue {
+    display: flex;
   }
 }
 
@@ -3060,7 +3067,6 @@ html {
     opacity: 1;
   }
   .hs-slot,
-  .hs-block,
   .hs-chip,
   .hs-ground,
   .hs-caption,
@@ -3070,10 +3076,6 @@ html {
     animation: none;
   }
   .hs-out {
-    display: none;
-  }
-  .hs-block::before,
-  .hs-block::after {
     display: none;
   }
 }

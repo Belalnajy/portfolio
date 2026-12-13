@@ -6,9 +6,11 @@ import { hostOf } from '../../lib/device-frame';
  * flagship projects, one wide screen in the main frame, its phone capture in
  * front, and two more screens further back.
  *
- * The slugs mirror the first four of FEATURED_ORDER in Projects.jsx (the
- * rows right under the hero), so the stage and the list agree; change them
- * together. Names, links and hosts come from the registry
+ * The slugs are the first four of FEATURED_ORDER in Projects.jsx (the scenes
+ * right under the hero), in reverse: the list opens on Indstrz, so the stage
+ * opens on the fourth and reaches Indstrz last, and a visitor scrolling down
+ * from the hero does not meet the picture they have just seen. Change the
+ * two lists together. Names, links and hosts come from the registry
  * (src/lib/case-studies.js) and the wording from `projects.items.<slug>` in
  * the locale files, so nothing about a project is typed here except which of
  * its pictures goes where.
@@ -52,7 +54,7 @@ const SCREENS = {
   },
 };
 
-export const STAGE_SLUGS = ['indstrz', 'oxgym', 'medicta', 'bilqalam'];
+export const STAGE_SLUGS = ['bilqalam', 'medicta', 'oxgym', 'indstrz'];
 
 export const STAGE_PROJECTS = STAGE_SLUGS.map((slug) => ({
   slug,

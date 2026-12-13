@@ -33,7 +33,7 @@ const Hero = () => {
 
       {/* Phones: no full-height hero. It left a scroll cue floating in
           ~300px of empty ink under the proof panel. */}
-      <div className="shell relative z-10 flex-1 flex flex-col justify-center pt-[calc(var(--header-h,56px)+1.75rem)] pb-6 md:pt-28 md:pb-24">
+      <div className="hero-shell shell relative z-10 flex-1 flex flex-col justify-center pt-[calc(var(--header-h,56px)+1.75rem)] pb-6 md:pt-28 md:pb-24">
         {/* pb-24: the floating controls sit in the bottom corners (the FAQ
             launcher at the end from md, the theme toggle at the start from
             xl), and at 1024px the launcher covered the panel's corner. */}
@@ -162,9 +162,12 @@ const Hero = () => {
 
           {/* ============ The work stage ============ */}
           {/* The flagship projects as objects in space (hero/HeroStage.jsx).
-              From md it also carries the freelance proof, as chips at depth;
-              on phones it is a compact stage under the call to action, and
-              the proof stays the card below it. */}
+              Where it is large enough it also carries the freelance proof,
+              as chips at depth; on phones it is a compact stage under the
+              call to action, with the proof as the card below it. From 1280
+              the stage leaves this cell and is placed against the hero
+              itself (`.hs-root` in globals.css), so it can be larger than
+              the column without making the hero taller. */}
           <div className="lg:col-span-5 min-w-0">
             <HeroStage />
 
@@ -214,10 +217,12 @@ const Hero = () => {
         </div>
       </div>
 
-      {/* Scroll cue */}
+      {/* Scroll cue: only where the whole hero fits the screen (wide and tall
+          enough; .hero-cue in globals.css). Anywhere else it sat below the
+          fold or in the middle of the page. */}
       <a
         href="#projects"
-        className="max-md:hidden relative z-10 mx-auto mb-6 flex flex-col items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-2 text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--primary))] transition-colors animate-fadeInUp"
+        className="hero-cue relative z-10 mx-auto mb-6 flex-col items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-2 text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--primary))] transition-colors animate-fadeInUp"
         style={{ animationDelay: '0.5s' }}
         aria-label={t('hero.scroll')}>
         <span className="text-[11px] tracking-[0.3em] uppercase">{t('hero.scroll')}</span>
