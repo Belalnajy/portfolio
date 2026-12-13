@@ -1476,6 +1476,13 @@ const en = {
           screens: 'Screens',
           stack: 'Stack'
         }
+      },
+      // v3 "Depth", the project showcase (components/projects/*): the wall
+      // of the other projects' covers on the home page.
+      v3_projects: {
+        wall_label: 'More projects from the archive',
+        wall_pause: 'Pause the project wall',
+        wall_play: 'Play the project wall'
       }
     }
 };
