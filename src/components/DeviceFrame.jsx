@@ -78,9 +78,9 @@ const BrowserBar = ({ host }) => (
  * - `preload`: the page's LCP image only. Fetched with the document.
  * - `className`: the outer frame; `imageClassName`: the <img>.
  * - `style`: the outer frame (a view-transition name goes here).
- * - `alignBar`: in a grid of frames, a bare frame keeps an empty band where
- *   the bar would be, so its screen and the title under it line up with the
- *   browser-framed neighbours.
+ * - `alignBar`: in a grid of frames, a bare frame is as tall as its
+ *   browser-framed neighbours (bar included), so the tops of the frames and
+ *   the titles under them line up. The picture is shown whole inside it.
  * - `overlay`: drawn over the picture, inside the screen (the scenes put a
  *   FramePreview here).
  * - `hold`: keep the frame but do not fetch its picture yet (the screen is
@@ -120,8 +120,13 @@ const DeviceFrame = ({
 }) => {
   const meta = metaProp ?? coverMeta(src);
   const box = ratio === 'natural' ? meta.w / meta.h : ratio;
-  const fit = fitFor(meta, box);
   const phone = kind === 'phone';
+  // A composed cover among browser frames (`alignBar`): its screen is as tall
+  // as a browser frame's bar and screen together, so both kinds have the same
+  // outer box. The picture is shown whole in the middle of it, over its own
+  // blur placeholder, which fills the two thin bands in the picture's colours.
+  const tall = kind === 'bare' && alignBar && box === COVER_RATIO;
+  const fit = tall ? 'contain' : fitFor(meta, box);
   const depth = tilt ? 'tilt-surface' : float ? `depth-${Math.min(4, Math.max(1, Math.round(float)))}` : '';
 
   // A filled screen keeps its top (the header of the site); a picture shown
@@ -135,10 +140,21 @@ const DeviceFrame = ({
 
   const screen = (
     <div
-      className={`relative overflow-hidden ${box === COVER_RATIO ? 'aspect-[96/50]' : ''} ${
-        fit === 'contain' ? 'bg-[rgb(var(--muted))]/60' : ''
-      } ${phone ? 'df-phone-screen' : ''}`}
-      style={box === COVER_RATIO ? undefined : { aspectRatio: `${meta.w} / ${meta.h}` }}>
+      className={`relative overflow-hidden ${
+        tall
+          ? // The cover box plus the bar: 24px (28px from sm) and its 1px rule.
+            'h-0 pb-[calc(52.0833%+25px)] sm:pb-[calc(52.0833%+29px)]'
+          : box === COVER_RATIO
+            ? 'aspect-[96/50]'
+            : ''
+      } ${fit === 'contain' && !(tall && meta.blur) ? 'bg-[rgb(var(--muted))]/60' : ''} ${phone ? 'df-phone-screen' : ''}`}
+      style={
+        tall
+          ? meta.blur && { backgroundImage: `url("${meta.blur}")`, backgroundSize: 'cover', backgroundPosition: 'center' }
+          : box === COVER_RATIO
+            ? undefined
+            : { aspectRatio: `${meta.w} / ${meta.h}` }
+      }>
       {framed ? (
         <Image
           src={src}
@@ -197,15 +213,6 @@ const DeviceFrame = ({
         {screen}
       </div>
     );
-    if (kind === 'bare' && alignBar) {
-      frame = (
-        <div>
-          {/* The bar's height: 24px (28px from sm) plus its 1px rule. */}
-          <div aria-hidden="true" className="h-[25px] sm:h-[29px]" />
-          {frame}
-        </div>
-      );
-    }
   }
 
   return tilt ? <FrameTilt>{frame}</FrameTilt> : frame;

@@ -383,7 +383,7 @@ const Projects = ({ variant = 'full' }) => {
                     type="button"
                     aria-pressed={active}
                     onClick={() => chooseIndustry(id)}
-                    className={`filter-pill press relative shrink-0 snap-start inline-flex items-center gap-2 min-h-[44px] rounded-full text-sm font-medium border whitespace-nowrap transition-[color,border-color,background-color] duration-200 ${
+                    className={`press relative shrink-0 snap-start inline-flex items-center gap-2 min-h-[44px] rounded-full text-sm font-medium border whitespace-nowrap transition-[color,border-color,background-color] duration-200 ${
                       count === null ? 'px-5' : 'ps-4 pe-2.5'
                     } ${
                       active
@@ -396,7 +396,7 @@ const Projects = ({ variant = 'full' }) => {
                       <m.span
                         aria-hidden="true"
                         layoutId="activeFilter"
-                        className="filter-pill-on absolute -inset-px rounded-full"
+                        className="pj-filter-on absolute -inset-px rounded-full"
                         transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }}
                       />
                     )}
@@ -479,7 +479,7 @@ const Projects = ({ variant = 'full' }) => {
                       opacity: { duration: 0.16 },
                       scale: { duration: 0.16 },
                     }}
-                    className="pcard-cell">
+                    className="pj-card-cell">
                     <ProjectCard
                       project={project}
                       // Stagger within the freshly loaded page, not the whole list.
@@ -556,7 +556,7 @@ const Projects = ({ variant = 'full' }) => {
         <ArchiveWall projects={projectsData.filter((project) => !visibleProjects.includes(project))} isArabic={isArabic}>
           <a
             href={`${isArabic ? '/ar' : ''}/work`}
-            className="wall-link press group/all inline-flex items-center gap-4 min-h-[60px] ps-7 pe-2.5 py-2 rounded-full border border-[rgb(var(--accent))]/45 bg-[rgb(var(--surface))] text-base font-semibold text-[rgb(var(--foreground))] hover:border-[rgb(var(--accent))] transition-colors max-md:w-full max-md:justify-between max-md:min-h-14 max-md:ps-5 max-md:text-[15px] max-md:rounded-[var(--radius-card)] max-md:text-start">
+            className="pj-wall-link press group/all inline-flex items-center gap-4 min-h-[60px] ps-7 pe-2.5 py-2 rounded-full border border-[rgb(var(--accent))]/45 bg-[rgb(var(--surface))] text-base font-semibold text-[rgb(var(--foreground))] hover:border-[rgb(var(--accent))] transition-colors max-md:w-full max-md:justify-between max-md:min-h-14 max-md:ps-5 max-md:text-[15px] max-md:rounded-[var(--radius-card)] max-md:text-start">
             <span>{t('projects.view_all', { count: projectsData.length })}</span>
             <span aria-hidden="true" className="shrink-0 inline-flex items-center justify-center size-10 rounded-full bg-[rgb(var(--accent))] text-[rgb(var(--accent-contrast))] transition-transform duration-300 ease-[var(--ease-out)] group-hover/all:translate-x-1 rtl:group-hover/all:-translate-x-1">
               <svg viewBox="0 0 16 16" className="size-4 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

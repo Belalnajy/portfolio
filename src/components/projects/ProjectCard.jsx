@@ -31,11 +31,11 @@ const ProjectCard = ({ project, index = 0, onClick, headingAs: CardHeading = 'h3
   const tilt = useTilt({ gyro: false, ease: 0.14 });
 
   return (
-    <div ref={tilt} className="pcard group h-full" style={{ '--pcard-i': Math.min(index, 8) }}>
-      <div className="pcard-plane tilt-surface press focus-card relative flex flex-col h-full rounded-2xl glass-card bg-[rgb(var(--background))] cursor-pointer m-card-flush">
+    <div ref={tilt} className="pj-card group h-full" style={{ '--pj-card-i': Math.min(index, 8) }}>
+      <div className="pj-card-plane tilt-surface press focus-card relative flex flex-col h-full rounded-2xl glass-card bg-[rgb(var(--background))] cursor-pointer m-card-flush">
         {/* The screen fills the card's width: a thin margin, no letterbox.
             On phones it runs flush to the card's edges. */}
-        <div className="pcard-media p-3 pb-0 max-md:p-0">
+        <div className="pj-card-media p-3 pb-0 max-md:p-0">
           <DeviceFrame
             src={project.image}
             alt={project.title}
@@ -52,10 +52,10 @@ const ProjectCard = ({ project, index = 0, onClick, headingAs: CardHeading = 'h3
         </div>
 
         <div className="p-5 md:px-6 md:pt-5 md:pb-4 flex flex-col flex-grow text-start">
-          <p className="pcard-eyebrow mb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--accent))]">
+          <p className="pj-card-eyebrow mb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[rgb(var(--accent))]">
             {t(`projects.industries.${project.industry}`)}
           </p>
-          <CardHeading id={`card-title-${project.slug}`} className="mb-2 min-h-[2lh] font-display text-xl font-bold leading-snug text-[rgb(var(--foreground))] transition-colors group-hover:text-[rgb(var(--primary))]">
+          <CardHeading id={`card-title-${project.slug}`} className="mb-2 min-h-[2lh] font-display text-xl font-bold leading-snug text-balance text-[rgb(var(--foreground))] transition-colors group-hover:text-[rgb(var(--primary))]">
             {/* Two lines, kept even by a one-line title, so the descriptions
                 of a row start on the same line. */}
             <button
@@ -99,7 +99,7 @@ const ProjectCard = ({ project, index = 0, onClick, headingAs: CardHeading = 'h3
                   </span>
                 )}
               </div>
-              <span aria-hidden="true" className="pcard-open ms-auto shrink-0 inline-flex items-center justify-center size-8 rounded-full border border-[rgb(var(--border-subtle))] text-[rgb(var(--muted-foreground))]">
+              <span aria-hidden="true" className="pj-card-open ms-auto shrink-0 inline-flex items-center justify-center size-8 rounded-full border border-[rgb(var(--border-subtle))] text-[rgb(var(--muted-foreground))]">
                 <svg viewBox="0 0 16 16" className="size-3.5 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 11 11 5M6 5h5v5" />
                 </svg>

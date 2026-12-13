@@ -3246,89 +3246,90 @@ html {
 
 /* ---------------------------------------------------------------------------
    A featured project as a scene (components/projects/ProjectScene.jsx).
-   .scene carries the tilt values and the view timeline. From 768px the stage
+   .pj-scene carries the tilt values and the view timeline. From 768px the stage
    holds three layers on one plane: a second screen behind, the cover, the
    phone view in front. The plane's padding is the room the two satellites
    need, in fractions of the stage's width, so nothing overflows the column
-   and nothing shifts when they load. --scene-side is +1 when the phone sits
+   and nothing shifts when they load. --pj-scene-side is +1 when the phone sits
    on the right of the cover, -1 on the left.
    --------------------------------------------------------------------------- */
-.scene {
+.pj-scene {
   --tilt-x: 0;
   --tilt-y: 0;
   --tilt-max: 4deg;
-  --scene-side: 1;
+  --pj-scene-side: 1;
+  --pj-scene-yaw: 4deg;
   position: relative;
 }
-.scene[data-flip] {
-  --scene-side: -1;
+.pj-scene[data-flip] {
+  --pj-scene-side: -1;
 }
-[dir='rtl'] .scene {
-  --scene-side: -1;
+[dir='rtl'] .pj-scene {
+  --pj-scene-side: -1;
 }
-[dir='rtl'] .scene[data-flip] {
-  --scene-side: 1;
+[dir='rtl'] .pj-scene[data-flip] {
+  --pj-scene-side: 1;
 }
 /* An open reactions picker may reach past the row: keep it above the next. */
-.scene:focus-within {
+.pj-scene:focus-within {
   z-index: 2;
 }
-.scene-plane {
+.pj-scene-plane {
   display: block;
   position: relative;
 }
-.scene-phone,
-.scene-back {
+.pj-scene-phone,
+.pj-scene-back {
   position: absolute;
   pointer-events: none;
 }
 @media (min-width: 48rem) {
-  .scene-stage {
+  .pj-scene-stage {
     perspective: 1500px;
     perspective-origin: 50% 42%;
   }
-  .scene-settle {
+  .pj-scene-settle {
     transform-style: preserve-3d;
     transform-origin: 50% 100%;
   }
-  .scene-plane {
+  .pj-scene-plane {
     padding-block: 8.5% 5.5%;
     padding-inline: 10% 5%;
   }
-  .scene[data-flip] .scene-plane {
+  .pj-scene[data-flip] .pj-scene-plane {
     padding-inline: 5% 10%;
   }
-  .scene[data-solo] .scene-plane {
+  .pj-scene[data-solo] .pj-scene-plane {
     padding: 0;
   }
-  .scene-back {
+  .pj-scene-back {
     inset-block-start: 0;
     inset-inline-start: 0;
     width: 60%;
     opacity: 0.62;
     translate: calc(var(--tilt-x) * -9px) calc(var(--tilt-y) * -7px) -90px;
   }
-  .scene[data-flip] .scene-back {
+  .pj-scene[data-flip] .pj-scene-back {
     inset-inline: auto 0;
   }
-  .scene-phone {
+  .pj-scene-phone {
     inset-block-end: 0;
     inset-inline-end: 0;
     width: 17.5%;
     translate: calc(var(--tilt-x) * 12px) calc(var(--tilt-y) * 9px) 70px;
   }
-  .scene[data-flip] .scene-phone {
+  .pj-scene[data-flip] .pj-scene-phone {
     inset-inline: 0 auto;
   }
   /* The numeral stands behind the top of the copy, a size up from anything
      else on the row, and slides against it with the pointer. */
-  .scene-numeral {
+  .pj-scene-numeral {
     font-size: clamp(5.5rem, 8.4vw, 8.5rem);
     line-height: 0.8;
     margin-block-end: 0.3em;
     translate: calc(var(--tilt-x) * -10px) calc(var(--tilt-y) * -8px);
   }
-  .scene-text {
+  .pj-scene-text {
     translate: calc(var(--tilt-x) * 4px) calc(var(--tilt-y) * 3px);
   }
 }
@@ -3336,21 +3337,21 @@ html {
    its bottom end corner (clipped by the screen's own box) and turns a few
    degrees with the device. */
 @media (max-width: 47.99rem) {
-  .scene {
+  .pj-scene {
     perspective: 1100px;
   }
-  .scene-stage {
+  .pj-scene-stage {
     position: relative;
     overflow: hidden;
   }
-  .scene .scene-plane {
+  .pj-scene .pj-scene-plane {
     transform: none;
     will-change: auto;
   }
-  .scene-back {
+  .pj-scene-back {
     display: none;
   }
-  .scene-phone {
+  .pj-scene-phone {
     inset-block-end: -30%;
     inset-inline-end: 5%;
     width: 21%;
@@ -3363,15 +3364,15 @@ html {
    back and far at the bottom of the viewport, flat and near before the
    middle), its satellites close in from further out, and the numeral and the
    copy drift at their own rates for as long as the row is on screen. */
-@keyframes sceneSettle {
+@keyframes pjSceneSettle {
   from {
-    transform: translate3d(0, 8%, -240px) rotateX(22deg);
+    transform: translate3d(0, 8%, -240px) rotateX(22deg) rotateY(calc(var(--pj-scene-side) * var(--pj-scene-yaw)));
   }
   to {
-    transform: translate3d(0, 0, 0) rotateX(0deg);
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(calc(var(--pj-scene-side) * var(--pj-scene-yaw)));
   }
 }
-@keyframes sceneLight {
+@keyframes pjSceneLight {
   from {
     opacity: 0.45;
   }
@@ -3379,23 +3380,23 @@ html {
     opacity: 1;
   }
 }
-@keyframes scenePhoneIn {
+@keyframes pjScenePhoneIn {
   from {
-    transform: translate3d(calc(var(--scene-side) * 46px), 34px, 150px);
+    transform: translate3d(calc(var(--pj-scene-side) * 46px), 34px, 150px);
   }
   to {
     transform: translate3d(0, 0, 0);
   }
 }
-@keyframes sceneBackIn {
+@keyframes pjSceneBackIn {
   from {
-    transform: translate3d(calc(var(--scene-side) * -40px), -30px, -200px);
+    transform: translate3d(calc(var(--pj-scene-side) * -40px), -30px, -200px);
   }
   to {
     transform: translate3d(0, 0, 0);
   }
 }
-@keyframes sceneNumeralDrift {
+@keyframes pjSceneNumeralDrift {
   from {
     transform: translateY(-26px);
   }
@@ -3403,7 +3404,7 @@ html {
     transform: translateY(26px);
   }
 }
-@keyframes sceneCopyDrift {
+@keyframes pjSceneCopyDrift {
   from {
     transform: translateY(14px);
   }
@@ -3411,7 +3412,7 @@ html {
     transform: translateY(-14px);
   }
 }
-@keyframes sceneCardSettle {
+@keyframes pjSceneCardSettle {
   from {
     transform: translateY(30px) rotateX(9deg) scale(0.95);
   }
@@ -3419,91 +3420,100 @@ html {
     transform: translateY(0) rotateX(0deg) scale(1);
   }
 }
+/* At rest a stage is not square to the page: it is turned a few degrees
+   towards its copy, like the hero's stage (the inner edge further away), and
+   the scroll settle lands on that pose. Flat on phones, in print and under
+   reduced motion. */
+@media screen and (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+  .pj-scene-settle {
+    transform: rotateY(calc(var(--pj-scene-side) * var(--pj-scene-yaw)));
+  }
+}
 @media screen and (prefers-reduced-motion: no-preference) {
-  .scene[data-settle] {
-    view-timeline: --scene block;
+  .pj-scene[data-settle] {
+    view-timeline: --pj-scene block;
   }
   @media (min-width: 48rem) {
-    .scene[data-settle] :is(.scene-stage, .scene-settle, .scene-phone, .scene-back, .scene-numeral, .scene-text) {
+    .pj-scene[data-settle] :is(.pj-scene-stage, .pj-scene-settle, .pj-scene-phone, .pj-scene-back, .pj-scene-numeral, .pj-scene-text) {
       animation-duration: 1ms; /* a time-based fallback only; the timeline sets the pace */
       animation-fill-mode: both;
-      animation-timeline: --scene;
+      animation-timeline: --pj-scene;
     }
-    .scene[data-settle] :is(.scene-stage, .scene-settle, .scene-phone, .scene-back) {
+    .pj-scene[data-settle] :is(.pj-scene-stage, .pj-scene-settle, .pj-scene-phone, .pj-scene-back) {
       animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
       animation-range: entry 0% cover 42%;
     }
-    .scene[data-settle] :is(.scene-numeral, .scene-text) {
+    .pj-scene[data-settle] :is(.pj-scene-numeral, .pj-scene-text) {
       animation-timing-function: linear;
       animation-range: cover 0% cover 100%;
     }
-    .scene[data-settle] .scene-stage {
-      animation-name: sceneLight;
+    .pj-scene[data-settle] .pj-scene-stage {
+      animation-name: pjSceneLight;
     }
-    .scene[data-settle] .scene-settle {
-      animation-name: sceneSettle;
+    .pj-scene[data-settle] .pj-scene-settle {
+      animation-name: pjSceneSettle;
       will-change: transform;
     }
-    .scene[data-settle] .scene-phone {
-      animation-name: scenePhoneIn;
+    .pj-scene[data-settle] .pj-scene-phone {
+      animation-name: pjScenePhoneIn;
     }
-    .scene[data-settle] .scene-back {
-      animation-name: sceneBackIn;
+    .pj-scene[data-settle] .pj-scene-back {
+      animation-name: pjSceneBackIn;
     }
-    .scene[data-settle] .scene-numeral {
-      animation-name: sceneNumeralDrift;
+    .pj-scene[data-settle] .pj-scene-numeral {
+      animation-name: pjSceneNumeralDrift;
     }
-    .scene[data-settle] .scene-text {
-      animation-name: sceneCopyDrift;
+    .pj-scene[data-settle] .pj-scene-text {
+      animation-name: pjSceneCopyDrift;
     }
   }
   @media (max-width: 47.99rem) {
-    .scene[data-settle] .scene-grid {
+    .pj-scene[data-settle] .pj-scene-grid {
       transform-origin: 50% 100%;
-      animation: sceneCardSettle 1ms cubic-bezier(0.3, 0.5, 0.3, 1) both;
-      animation-timeline: --scene;
+      animation: pjSceneCardSettle 1ms cubic-bezier(0.3, 0.5, 0.3, 1) both;
+      animation-timeline: --pj-scene;
       animation-range: entry 0% cover 42%;
     }
   }
   /* No view timelines: the same keyframes, paused, scrubbed by the two values
      lib/use-view-progress.js writes (1 before it has measured: at rest). */
   @supports not (animation-timeline: view()) {
-    .scene[data-settle] :is(.scene-stage, .scene-settle, .scene-phone, .scene-back, .scene-numeral, .scene-text, .scene-grid) {
+    .pj-scene[data-settle] :is(.pj-scene-stage, .pj-scene-settle, .pj-scene-phone, .pj-scene-back, .pj-scene-numeral, .pj-scene-text, .pj-scene-grid) {
       animation-name: none;
     }
   }
-  .scene[data-scrub='js'] :is(.scene-stage, .scene-settle, .scene-phone, .scene-back, .scene-numeral, .scene-text, .scene-grid) {
+  .pj-scene[data-scrub='js'] :is(.pj-scene-stage, .pj-scene-settle, .pj-scene-phone, .pj-scene-back, .pj-scene-numeral, .pj-scene-text, .pj-scene-grid) {
     animation-timeline: auto;
     animation-duration: 1s;
     animation-play-state: paused;
     animation-delay: calc(var(--settle-p, 1) * -1s);
   }
-  .scene[data-scrub='js'] :is(.scene-numeral, .scene-text) {
+  .pj-scene[data-scrub='js'] :is(.pj-scene-numeral, .pj-scene-text) {
     animation-delay: calc(var(--view-p, 0.5) * -1s);
   }
   @media (min-width: 48rem) {
-    .scene[data-scrub='js'] .scene-stage {
-      animation-name: sceneLight;
+    .pj-scene[data-scrub='js'] .pj-scene-stage {
+      animation-name: pjSceneLight;
     }
-    .scene[data-scrub='js'] .scene-settle {
-      animation-name: sceneSettle;
+    .pj-scene[data-scrub='js'] .pj-scene-settle {
+      animation-name: pjSceneSettle;
     }
-    .scene[data-scrub='js'] .scene-phone {
-      animation-name: scenePhoneIn;
+    .pj-scene[data-scrub='js'] .pj-scene-phone {
+      animation-name: pjScenePhoneIn;
     }
-    .scene[data-scrub='js'] .scene-back {
-      animation-name: sceneBackIn;
+    .pj-scene[data-scrub='js'] .pj-scene-back {
+      animation-name: pjSceneBackIn;
     }
-    .scene[data-scrub='js'] .scene-numeral {
-      animation-name: sceneNumeralDrift;
+    .pj-scene[data-scrub='js'] .pj-scene-numeral {
+      animation-name: pjSceneNumeralDrift;
     }
-    .scene[data-scrub='js'] .scene-text {
-      animation-name: sceneCopyDrift;
+    .pj-scene[data-scrub='js'] .pj-scene-text {
+      animation-name: pjSceneCopyDrift;
     }
   }
   @media (max-width: 47.99rem) {
-    .scene[data-scrub='js'] .scene-grid {
-      animation-name: sceneCardSettle;
+    .pj-scene[data-scrub='js'] .pj-scene-grid {
+      animation-name: pjSceneCardSettle;
     }
   }
 }
@@ -3511,14 +3521,14 @@ html {
 /* ---------------------------------------------------------------------------
    The archive wall (components/projects/ArchiveWall.jsx): every other
    project's cover as a tile on one plane that lies back in perspective, edge
-   to edge. --wall-dir mirrors the plane's skew in Arabic; the rows themselves
+   to edge. --pj-wall-dir mirrors the plane's skew in Arabic; the rows themselves
    run left to right in both languages.
    --------------------------------------------------------------------------- */
 /* The block is skipped by the renderer until the scroll comes near it (it is
    the heaviest thing on the home page and sits well below the fold); the
    reserved height is the real one at each width, so nothing below it moves
    when it is drawn. */
-.wall-block {
+.pj-wall-block {
   position: relative;
   z-index: 10;
   margin-block-start: 5rem;
@@ -3527,42 +3537,37 @@ html {
   contain-intrinsic-size: auto calc(55vw + 147px);
 }
 @media (min-width: 48rem) {
-  .wall-block {
-    contain-intrinsic-size: auto calc(clamp(21rem, 37vw, 31rem) + 88px);
-  }
-}
-@media (min-width: 64rem) {
-  .wall-block {
+  .pj-wall-block {
     contain-intrinsic-size: auto calc(clamp(21rem, 37vw, 31rem) + 36px);
   }
 }
 @media (min-width: 48rem) and (prefers-reduced-motion: reduce) {
-  .wall-block {
+  .pj-wall-block {
     contain-intrinsic-size: auto 663px;
   }
 }
-.wall {
-  --wall-dir: 1;
+.pj-wall {
+  --pj-wall-dir: 1;
   position: relative;
 }
-[dir='rtl'] .wall {
-  --wall-dir: -1;
+[dir='rtl'] .pj-wall {
+  --pj-wall-dir: -1;
 }
-.wall-row {
+.pj-wall-row {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.wall-tile {
+.pj-wall-tile {
   position: relative;
   display: block;
   border-radius: 0.75rem;
 }
-.wall-tile:focus-visible {
+.pj-wall-tile:focus-visible {
   outline: 2px solid rgb(var(--accent));
   outline-offset: 3px;
 }
-.wall-shot {
+.pj-wall-shot {
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
@@ -3570,37 +3575,29 @@ html {
   border: 1px solid rgb(var(--border-subtle));
   background: rgb(var(--surface));
 }
-.wall-shot img {
+.pj-wall-shot img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top;
 }
-.wall-cta {
+.pj-wall-cta {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
   padding-inline: 1.5rem;
 }
-/* From 1024px the call to action sits in the true centre, the pause control
-   beside it; below that the control goes under it. */
-@media (min-width: 64rem) {
-  .wall-cta {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: 1rem;
-  }
-  .wall-cta > :first-child {
-    grid-column: 2;
-  }
-  .wall-cta > .wall-pause {
-    justify-self: start;
-  }
+/* The pause control: a quiet icon at the end edge of the page column, level
+   with the call to action, which keeps the true centre. */
+.pj-wall-pause {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: max(1.5rem, calc((100% - 72rem) / 2));
+  translate: 0 -50%;
 }
 @media (min-width: 48rem) {
-  .wall {
-    --wall-w: 116vw;
+  .pj-wall {
+    --pj-wall-w: 116vw;
     container-type: inline-size;
     height: clamp(21rem, 37vw, 31rem);
     overflow: hidden;
@@ -3615,54 +3612,54 @@ html {
     mask-composite: intersect;
   }
   @supports (width: 1cqw) {
-    .wall {
-      --wall-w: 116cqw;
+    .pj-wall {
+      --pj-wall-w: 116cqw;
     }
   }
-  .wall-plane {
+  .pj-wall-plane {
     position: absolute;
     inset-inline: -8%;
     inset-block-start: 50%;
     display: flex;
     flex-direction: column;
     gap: 1.125rem;
-    transform: translateY(-50%) rotateX(36deg) rotateZ(calc(var(--wall-dir) * -5deg));
+    transform: translateY(-50%) rotateX(36deg) rotateZ(calc(var(--pj-wall-dir) * -5deg));
     transform-style: preserve-3d;
   }
-  .wall-row {
+  .pj-wall-row {
     display: flex;
     gap: 1.125rem;
     width: max-content;
     transform-style: preserve-3d;
-    /* --wall-shift brings a focused tile into view (ArchiveWall.jsx). */
-    translate: var(--wall-shift, 0px) 0;
+    /* --pj-wall-shift brings a focused tile into view (ArchiveWall.jsx). */
+    translate: var(--pj-wall-shift, 0px) 0;
     transition: translate 0.5s var(--ease-out);
   }
-  .wall-item {
+  .pj-wall-item {
     flex: none;
     width: 16.5rem;
     transform-style: preserve-3d;
   }
-  .wall-tile {
+  .pj-wall-tile {
     box-shadow: 0 18px 30px -18px rgb(0 0 0 / 0.7);
     transition: translate 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
   }
-  :root[data-theme='light'] .wall-tile {
+  :root[data-theme='light'] .pj-wall-tile {
     box-shadow: 0 18px 30px -18px rgb(74 52 24 / 0.4);
   }
-  .wall-shot {
+  .pj-wall-shot {
     transition: border-color 0.25s ease;
   }
-  .wall-shot img {
+  .pj-wall-shot img {
     opacity: 0.72;
     transition: opacity 0.3s ease;
   }
-  :root[data-theme='light'] .wall-shot img {
+  :root[data-theme='light'] .pj-wall-shot img {
     opacity: 0.86;
   }
   /* The name rides on the bottom of its tile, over a scrim, once the tile is
      pointed at or focused. Always in the accessibility tree. */
-  .wall-name {
+  .pj-wall-name {
     position: absolute;
     inset-inline: 1px;
     inset-block-end: 1px;
@@ -3681,60 +3678,60 @@ html {
     opacity: 0;
     transition: opacity 0.25s ease;
   }
-  .wall-tile:focus-visible {
+  .pj-wall-tile:focus-visible {
     translate: 0 -4px 40px;
   }
-  .wall-tile:focus-visible .wall-shot {
+  .pj-wall-tile:focus-visible .pj-wall-shot {
     border-color: rgb(var(--accent));
   }
-  .wall-tile:focus-visible :is(.wall-name, img) {
+  .pj-wall-tile:focus-visible :is(.pj-wall-name, img) {
     opacity: 1;
   }
   @media (hover: hover) {
-    .wall-tile:hover {
+    .pj-wall-tile:hover {
       translate: 0 -4px 40px;
       box-shadow: 0 30px 40px -20px rgb(0 0 0 / 0.8);
     }
-    .wall-tile:hover .wall-shot {
+    .pj-wall-tile:hover .pj-wall-shot {
       border-color: rgb(var(--accent) / 0.7);
     }
-    .wall-tile:hover :is(.wall-name, img) {
+    .pj-wall-tile:hover :is(.pj-wall-name, img) {
       opacity: 1;
     }
   }
 }
-@keyframes wallDrift {
+@keyframes pjWallDrift {
   from {
     transform: translateX(0);
   }
   to {
-    transform: translateX(min(0px, calc(var(--wall-w) - 100%)));
+    transform: translateX(min(0px, calc(var(--pj-wall-w) - 100%)));
   }
 }
 /* The drift: there and back, each row at its own pace, the middle one the
    other way. Paused unless the wall is on screen in a visible tab
    (data-live), and under the pointer or keyboard focus. */
 @media screen and (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
-  .wall-row {
-    animation: wallDrift 110s ease-in-out -16s infinite alternate paused;
+  .pj-wall-row {
+    animation: pjWallDrift 110s ease-in-out -16s infinite alternate paused;
   }
-  .wall-row:nth-child(2) {
+  .pj-wall-row:nth-child(2) {
     animation-direction: alternate-reverse;
     animation-duration: 130s;
     animation-delay: -22s;
   }
-  .wall-row:nth-child(3) {
+  .pj-wall-row:nth-child(3) {
     animation-duration: 95s;
     animation-delay: -30s;
   }
-  .wall[data-live] .wall-row {
+  .pj-wall[data-live] .pj-wall-row {
     animation-play-state: running;
   }
-  .wall[data-live]:focus-within .wall-row {
+  .pj-wall[data-live]:focus-within .pj-wall-row {
     animation-play-state: paused;
   }
   @media (hover: hover) {
-    .wall[data-live]:hover .wall-row {
+    .pj-wall[data-live]:hover .pj-wall-row {
       animation-play-state: paused;
     }
   }
@@ -3742,30 +3739,30 @@ html {
 /* Reduced motion (and print): no drift, so the rows are offset by hand and
    the plane lies flat. */
 @media (min-width: 48rem) and (prefers-reduced-motion: reduce) {
-  .wall {
+  .pj-wall {
     perspective: none;
     height: auto;
   }
-  .wall-plane {
+  .pj-wall-plane {
     position: relative;
     inset-block-start: 0;
     transform: none;
     padding-block: 3rem;
   }
-  .wall-row:nth-child(2) {
+  .pj-wall-row:nth-child(2) {
     margin-inline-start: -8rem;
   }
-  .wall-pause {
+  .pj-wall-pause {
     display: none;
   }
 }
 /* Phones: one rail of two rows that scrolls with the finger and bleeds to the
    screen edges (the .m-rail convention). Each tile carries its name. */
 @media (max-width: 47.99rem) {
-  .wall-block {
+  .pj-wall-block {
     margin-block-start: 1.75rem;
   }
-  .wall-plane {
+  .pj-wall-plane {
     display: grid;
     grid-auto-flow: column;
     grid-template-rows: repeat(2, auto);
@@ -3777,27 +3774,27 @@ html {
     padding: 0.25rem var(--m-gutter) 0.5rem;
     scroll-padding-inline: var(--m-gutter);
   }
-  [dir='rtl'] .wall-plane {
+  [dir='rtl'] .pj-wall-plane {
     direction: rtl;
   }
-  .wall-plane::-webkit-scrollbar {
+  .pj-wall-plane::-webkit-scrollbar {
     display: none;
   }
-  .wall-row {
+  .pj-wall-row {
     display: contents;
   }
-  .wall-item {
+  .pj-wall-item {
     width: 44vw;
     max-width: 15rem;
     scroll-snap-align: start;
   }
-  .wall-tile {
+  .pj-wall-tile {
     border-radius: 0.875rem;
   }
-  .wall-shot {
+  .pj-wall-shot {
     box-shadow: var(--elev-1);
   }
-  .wall-name {
+  .pj-wall-name {
     display: block;
     padding: 0.4rem 0.15rem 0;
     font-size: 0.75rem;
@@ -3809,7 +3806,7 @@ html {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .wall-cta {
+  .pj-wall-cta {
     margin-block-start: 0.75rem;
     padding-inline: var(--m-gutter);
   }
@@ -3817,34 +3814,34 @@ html {
 /* A hint of perspective on the rail: each tile turns to face the middle of
    the screen as it crosses it. Only where the browser can tie that to the
    rail's own scroll position; elsewhere the tiles are simply flat. */
-@keyframes wallTurn {
+@keyframes pjWallTurn {
   from {
-    transform: perspective(600px) rotateY(calc(var(--wall-dir) * -16deg)) scale(0.94);
+    transform: perspective(600px) rotateY(calc(var(--pj-wall-dir) * -16deg)) scale(0.94);
   }
   30%,
   70% {
     transform: perspective(600px) rotateY(0deg) scale(1);
   }
   to {
-    transform: perspective(600px) rotateY(calc(var(--wall-dir) * 16deg)) scale(0.94);
+    transform: perspective(600px) rotateY(calc(var(--pj-wall-dir) * 16deg)) scale(0.94);
   }
 }
 @supports (animation-timeline: view()) {
   @media screen and (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
-    .wall-shot {
-      animation: wallTurn 1ms linear both;
+    .pj-wall-shot {
+      animation: pjWallTurn 1ms linear both;
       animation-timeline: view(inline);
     }
   }
 }
 @media (min-width: 48rem) {
-  .wall-cta {
+  .pj-wall-cta {
     margin-block-start: -1.5rem;
     position: relative;
   }
 }
 @media print {
-  .wall-pause {
+  .pj-wall-pause {
     display: none;
   }
 }
@@ -3856,82 +3853,82 @@ html {
    The cover ignores the pointer, so a press on it still reaches the title
    button stretched over the card behind it.
    --------------------------------------------------------------------------- */
-.pcard {
+.pj-card {
   --tilt-x: 0;
   --tilt-y: 0;
   --tilt-max: 3.5deg;
   position: relative;
 }
-.pcard-cell {
+.pj-card-cell {
   position: relative;
   height: 100%;
 }
 /* An open reactions picker, or the card in use, sits above its neighbours. */
-.pcard-cell:hover {
+.pj-card-cell:hover {
   z-index: 5;
 }
-.pcard-cell:focus-within {
+.pj-card-cell:focus-within {
   z-index: 6;
 }
-@keyframes pcardIn {
+@keyframes pjCardIn {
   from {
     opacity: 0;
     transform: translateY(18px) scale(0.985);
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .pcard {
-    animation: pcardIn 0.5s var(--ease-out) backwards;
-    animation-delay: calc(var(--pcard-i, 0) * 45ms);
+  .pj-card {
+    animation: pjCardIn 0.5s var(--ease-out) backwards;
+    animation-delay: calc(var(--pj-card-i, 0) * 45ms);
   }
 }
-.pcard-open {
+.pj-card-open {
   transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, translate 0.35s var(--ease-out);
 }
 @media (min-width: 48rem) {
-  .pcard {
+  .pj-card {
     perspective: 1100px;
   }
-  .pcard-plane {
+  .pj-card-plane {
     transition: border-color 0.3s ease, box-shadow 0.45s var(--ease-out);
   }
-  .pcard-media {
+  .pj-card-media {
     pointer-events: none;
     transform-style: preserve-3d;
   }
-  .pcard-media > * {
+  .pj-card-media > * {
     transition: translate 0.5s var(--ease-out);
   }
-  .pcard:has(:focus-visible) .pcard-media > * {
+  .pj-card:has(:focus-visible) .pj-card-media > * {
     translate: 0 -5px 30px;
   }
-  .pcard:has(:focus-visible) .pcard-open {
+  .pj-card:has(:focus-visible) .pj-card-open {
     color: rgb(var(--accent-contrast));
     background: rgb(var(--accent));
     border-color: transparent;
   }
   @media (hover: hover) and (pointer: fine) {
-    .pcard:hover .pcard-plane {
+    .pj-card:hover .pj-card-plane {
       border-color: rgb(var(--primary) / 0.35);
       box-shadow: 0 26px 50px -28px rgb(0 0 0 / 0.85);
     }
-    :root[data-theme='light'] .pcard:hover .pcard-plane {
+    :root[data-theme='light'] .pj-card:hover .pj-card-plane {
       box-shadow: 0 26px 50px -28px rgb(74 52 24 / 0.35);
     }
-    .pcard:hover .pcard-media > * {
+    .pj-card:hover .pj-card-media > * {
       translate: calc(var(--tilt-x) * 5px) calc(var(--tilt-y) * 4px - 5px) 30px;
     }
-    .pcard:hover .df {
+    .pj-card:hover .df {
       box-shadow:
         calc(var(--df-dir) * 14px) 34px 50px -26px rgb(0 0 0 / 0.85),
         calc(var(--df-dir) * 2px) 5px 12px -6px rgb(0 0 0 / 0.45);
     }
-    :root[data-theme='light'] .pcard:hover .df {
+    :root[data-theme='light'] .pj-card:hover .df {
       box-shadow:
         calc(var(--df-dir) * 14px) 34px 50px -26px rgb(74 52 24 / 0.5),
         calc(var(--df-dir) * 2px) 5px 12px -6px rgb(74 52 24 / 0.16);
     }
-    .pcard:hover .pcard-open {
+    .pj-card:hover .pj-card-open {
       color: rgb(var(--accent-contrast));
       background: rgb(var(--accent));
       border-color: transparent;
@@ -3941,21 +3938,21 @@ html {
 }
 @media (max-width: 47.99rem) {
   /* A flat card on phones: nothing turns, nothing needs its own layer. */
-  .pcard .pcard-plane {
+  .pj-card .pj-card-plane {
     transform: none;
     will-change: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pcard-media > *,
-  .pcard-open,
-  .wall-tile {
+  .pj-card-media > *,
+  .pj-card-open,
+  .pj-wall-tile {
     translate: none !important;
   }
 }
 
 /* The industry filter's active pill (Projects.jsx): copper, lit from above. */
-.filter-pill-on {
+.pj-filter-on {
   background: linear-gradient(to right, rgb(var(--accent)), rgb(var(--accent-hover)));
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.28),
@@ -3964,21 +3961,21 @@ html {
 
 /* The project sheet's cover (ProjectModal.jsx): a small stage under a wash of
    the copper light, the phone view standing in front of the cover's corner. */
-.sheet-hero {
+.pj-sheet-hero {
   background: radial-gradient(70% 90% at 50% 0%, rgb(var(--accent-vivid) / 0.1), rgb(var(--accent-vivid) / 0) 70%);
 }
-.sheet-stage {
+.pj-sheet-stage {
   --tilt-max: 2.5deg;
   perspective: 1600px;
 }
-.sheet-plane {
+.pj-sheet-plane {
   position: relative;
 }
-.sheet-stage[data-phone] .sheet-plane {
+.pj-sheet-stage[data-phone] .pj-sheet-plane {
   padding-inline-end: 6%;
   padding-block-end: 3.5%;
 }
-.sheet-phone {
+.pj-sheet-phone {
   position: absolute;
   inset-block-end: 0;
   inset-inline-end: 0;

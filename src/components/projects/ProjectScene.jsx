@@ -147,15 +147,15 @@ const ProjectScene = ({
     <Reveal as="article" y={32} duration={0.55} rise={rise} className="group">
       <div
         ref={setScene}
-        className="scene"
+        className="pj-scene"
         data-settle={settle ? '' : undefined}
         data-flip={flip ? '' : undefined}
         data-solo={!back && !phone ? '' : undefined}>
-        <div className="scene-grid grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center max-md:gap-0 m-card-flush">
+        <div className="pj-scene-grid grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center max-md:gap-0 m-card-flush">
           {/* The screens: the larger share of the row from 1280 up. */}
           <div className={`lg:col-span-7 xl:col-span-8 min-w-0 ${flip ? 'lg:order-2' : ''}`}>
-            <div className="scene-stage">
-              <div className="scene-settle">
+            <div className="pj-scene-stage">
+              <div className="pj-scene-settle">
                 {/* A pointer shortcut to the case study; kept out of the tab
                     order and the accessibility tree, since the "Case study"
                     link below is the same destination with a name. */}
@@ -164,9 +164,9 @@ const ProjectScene = ({
                   onClick={() => trackCaseStudy(project, 'row_screen')}
                   tabIndex={-1}
                   aria-hidden="true"
-                  className="scene-plane tilt-surface max-md:transition-opacity max-md:active:opacity-80">
+                  className="pj-scene-plane tilt-surface max-md:transition-opacity max-md:active:opacity-80">
                   {back && (
-                    <div className="scene-back">
+                    <div className="pj-scene-back">
                       <DeviceFrame
                         src={back}
                         alt=""
@@ -179,7 +179,7 @@ const ProjectScene = ({
                       />
                     </div>
                   )}
-                  <div className="scene-main">
+                  <div className="pj-scene-main">
                     <DeviceFrame
                       src={project.image}
                       alt={project.title}
@@ -199,7 +199,7 @@ const ProjectScene = ({
                     />
                   </div>
                   {phone && (
-                    <div className="scene-phone">
+                    <div className="pj-scene-phone">
                       <DeviceFrame src={phone} alt="" kind="phone" ratio="natural" meta={PHONE_SHOT} sizes={SCENE_SIZES.phone} hold={!near} />
                     </div>
                   )}
@@ -209,14 +209,14 @@ const ProjectScene = ({
           </div>
 
           {/* Copy */}
-          <div className={`scene-copy lg:col-span-5 xl:col-span-4 min-w-0 text-start max-md:p-5 ${flip ? 'lg:order-1' : ''}`}>
+          <div className={`pj-scene-copy lg:col-span-5 xl:col-span-4 min-w-0 text-start max-md:p-5 ${flip ? 'lg:order-1' : ''}`}>
             {/* The block follows the page direction (start side in Arabic
                 too); only the digits themselves are marked left-to-right. On
                 phones a small solid chip replaces the outline numeral. */}
-            <p aria-hidden="true" className="scene-numeral max-md:hidden font-display font-bold text-outline select-none">
+            <p aria-hidden="true" className="pj-scene-numeral max-md:hidden font-display font-bold text-outline select-none">
               <span dir="ltr">{String(index + 1).padStart(2, '0')}</span>
             </p>
-            <div className="scene-text relative">
+            <div className="pj-scene-text relative">
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 <IndexChip n={index + 1} className="md:hidden" />
                 {project.impact && (
@@ -229,7 +229,7 @@ const ProjectScene = ({
               </div>
               <RowHeading
                 id={`row-title-${project.slug}`}
-                className="font-display text-2xl md:text-3xl font-bold text-[rgb(var(--foreground))] mb-3 leading-tight max-md:text-[1.375rem] max-md:leading-[1.3] max-md:mb-2 rtl:leading-[1.45] max-md:rtl:leading-[1.6]">
+                className="font-display text-2xl md:text-3xl font-bold text-balance text-[rgb(var(--foreground))] mb-3 leading-tight max-md:text-[1.375rem] max-md:leading-[1.3] max-md:mb-2 rtl:leading-[1.45] max-md:rtl:leading-[1.6]">
                 {project.title}
               </RowHeading>
               <p className={`text-[rgb(var(--muted-foreground))] leading-relaxed mb-5 max-md:mb-4 ${clamp ? 'max-md:line-clamp-3' : ''}`}>
