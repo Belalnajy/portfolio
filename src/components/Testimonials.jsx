@@ -279,12 +279,33 @@ const Testimonials = ({ variant = 'section' }) => {
 
   // Bring a card to the middle. Only the row scrolls, never the page; the
   // slide's own box is measured (the card inside it is the one transformed).
-  // Where the last press is heading, until the scroll has had time to get
-  // there: a second press of "next" on the way goes one further, instead of
-  // asking for the same card again.
+  // Where the last press is heading, until the row has come to rest there:
+  // a second press of "next" on the way goes one further, instead of asking
+  // for the same card again. Cleared when the scroll actually ends, however
+  // long it took (the wrap from the last review back to the first crosses
+  // the whole row): on `scrollend`, or, where the browser has no such
+  // event, a moment after the last `scroll`.
   const heading = useRef(null);
   const headingTimer = useRef(0);
-  useEffect(() => () => clearTimeout(headingTimer.current), []);
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    const arrived = () => {
+      clearTimeout(headingTimer.current);
+      heading.current = null;
+    };
+    const settling = () => {
+      clearTimeout(headingTimer.current);
+      headingTimer.current = setTimeout(arrived, 160);
+    };
+    const event = 'onscrollend' in window ? 'scrollend' : 'scroll';
+    const listener = event === 'scrollend' ? arrived : settling;
+    track.addEventListener(event, listener, { passive: true });
+    return () => {
+      track.removeEventListener(event, listener);
+      clearTimeout(headingTimer.current);
+    };
+  }, []);
   const goTo = (index, { announce = true } = {}) => {
     const track = trackRef.current;
     const slide = track?.children[index];
@@ -292,11 +313,15 @@ const Testimonials = ({ variant = 'section' }) => {
     const delta = slide.offsetLeft + slide.offsetWidth / 2 - track.scrollLeft - track.clientWidth / 2;
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     track.scrollBy({ left: delta, behavior: smooth ? 'smooth' : 'auto' });
-    heading.current = index;
-    clearTimeout(headingTimer.current);
-    headingTimer.current = setTimeout(() => {
-      heading.current = null;
-    }, 700);
+    // Already there: nothing will scroll, so nothing would clear it.
+    if (Math.abs(delta) > 1) {
+      heading.current = index;
+      // A last resort, should the end of the scroll never be reported.
+      clearTimeout(headingTimer.current);
+      headingTimer.current = setTimeout(() => {
+        heading.current = null;
+      }, 5000);
+    }
     if (announce) {
       const item = testimonials[index];
       setAnnouncement(`${t('a11y.review_n', { n: index + 1, count })}. ${item.name}: ${item.text}`);

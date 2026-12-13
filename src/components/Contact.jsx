@@ -319,10 +319,17 @@ const Contact = () => {
                       <p className="ct-card-value text-start">{item.value}</p>
                     )}
                   </div>
-                  {item.highlight && (
+                  {item.highlight ? (
                     <span aria-hidden="true" className="ct-card-go">
                       {isArabic ? <FaArrowLeft /> : <FaArrowRight />}
                     </span>
+                  ) : (
+                    clickable && (
+                      // From lg, where the plates are rows (.ct-card-arrow).
+                      <span aria-hidden="true" className="ct-card-arrow">
+                        {isArabic ? <FaArrowLeft /> : <FaArrowRight />}
+                      </span>
+                    )
                   )}
                 </Reveal>
               );

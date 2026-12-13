@@ -1130,8 +1130,7 @@ const ar = {
         services: 'الخدمات',
         get_in_touch: 'تواصل معي',
         follow_me: 'تابعني على المنصات الرقمية',
-        back_to_top: 'العودة للأعلى',
-        connect: 'تواصل',
+        back_to_top: 'العودة للأعلى'
       },
       notifications: {
         cv_success: 'تم تحميل السيرة الذاتية بنجاح!',

@@ -85,7 +85,7 @@ const AlexandriaSky = () => {
     top: `${70 - Math.sin(Math.PI * sky.arc) * 50}%`,
   };
   return (
-    <div ref={root} className="sky">
+    <div ref={root} className="sky-window">
       <div className="sky-scene" data-phase={sky?.phase} aria-hidden="true">
         <span className="sky-stars" />
         {sky && <span className="sky-disc" data-body={sky.phase === 'night' ? 'moon' : 'sun'} style={disc} />}
