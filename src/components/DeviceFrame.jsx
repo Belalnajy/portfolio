@@ -1,7 +1,6 @@
 import Image, { getImageProps } from 'next/image';
 import { coverMeta } from '../lib/cover-meta';
 import { COVER_RATIO, fitFor } from '../lib/device-frame';
-import FrameTilt from './projects/FrameTilt';
 
 /**
  * One frame for every project picture, so the whole archive reads as one set:
@@ -87,17 +86,11 @@ const BrowserBar = ({ host }) => (
  *   empty until the caller clears it). For a decorative picture that the
  *   browser's own lazy-loading would fetch too early. Only for a picture
  *   with no blur placeholder and no `preload`; ignored otherwise.
- *
- * Depth (all optional, all at rest without script and under reduced motion;
- * see "Depth" in globals.css and lib/use-tilt.js):
- * - `tilt`: the frame becomes its own small stage and turns towards the
- *   pointer over it, or with the phone's tilt. For a frame that stands alone.
- * - `float`: 1 to 4. Inside someone else's stage (a `.tilt-surface` whose
- *   ancestor carries the tilt values), lifts the frame that many steps off
- *   the surface, so it slides against its neighbours as the stage turns.
- *   Ignored with `tilt`.
- * - `glare`: a band of light across the screen that follows the same tilt
- *   values (the stage's, or the frame's own with `tilt`); invisible at rest.
+ * - `glare`: a band of light across the screen that follows the tilt values
+ *   of the stage the frame stands in (--tilt-x / --tilt-y, lib/use-tilt.js);
+ *   invisible at rest, without script and under reduced motion. A frame has
+ *   no tilt of its own: the scenes, the cards and the sheet each turn the
+ *   surface it stands on.
  */
 const DeviceFrame = ({
   src,
@@ -113,8 +106,6 @@ const DeviceFrame = ({
   style,
   alignBar = false,
   overlay = null,
-  tilt = false,
-  float = 0,
   glare = false,
   hold = false,
 }) => {
@@ -127,7 +118,6 @@ const DeviceFrame = ({
   // blur placeholder, which fills the two thin bands in the picture's colours.
   const tall = kind === 'bare' && alignBar && box === COVER_RATIO;
   const fit = tall ? 'contain' : fitFor(meta, box);
-  const depth = tilt ? 'tilt-surface' : float ? `depth-${Math.min(4, Math.max(1, Math.round(float)))}` : '';
 
   // A filled screen keeps its top (the header of the site); a picture shown
   // whole sits in the middle of the box.
@@ -200,7 +190,7 @@ const DeviceFrame = ({
     frame = (
       // The outer box is only the size (and the container the body's
       // proportions are measured against); the body is the phone.
-      <div style={style} className={`df-phone ${depth} ${className}`}>
+      <div style={style} className={`df-phone ${className}`}>
         <div className="df-phone-body">{screen}</div>
       </div>
     );
@@ -208,14 +198,14 @@ const DeviceFrame = ({
     frame = (
       <div
         style={style}
-        className={`df overflow-hidden rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface))] ${depth} ${className}`}>
+        className={`df overflow-hidden rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface))] ${className}`}>
         {kind === 'browser' && <BrowserBar host={host} />}
         {screen}
       </div>
     );
   }
 
-  return tilt ? <FrameTilt>{frame}</FrameTilt> : frame;
+  return frame;
 };
 
 export default DeviceFrame;

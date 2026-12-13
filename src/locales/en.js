@@ -1490,7 +1490,8 @@ const en = {
       v3_projects: {
         wall_label: 'More projects from the archive',
         wall_pause: 'Pause the project wall',
-        wall_play: 'Play the project wall'
+        wall_play: 'Play the project wall',
+        wall_skip: 'Skip the project wall'
       },
       v3_casestudy: {
         chapters: 'In this case study',

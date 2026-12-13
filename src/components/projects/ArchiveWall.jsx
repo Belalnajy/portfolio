@@ -49,9 +49,10 @@ const tilePicture = (src) => {
  * Covers are lazy and small (TILE_WIDTH); none is preloaded.
  *
  * Props: `projects` (the entries to show), `isArabic`, `children` (the call
- * to action under the wall).
+ * to action under the wall), `skipTo` (the id of that call to action: the
+ * skip link before the tiles moves focus to it).
  */
-const ArchiveWall = ({ projects, isArabic, children }) => {
+const ArchiveWall = ({ projects, isArabic, skipTo, children }) => {
   const { t } = useTranslation();
   const wallRef = useRef(null);
   // Content that keeps moving on its own needs a way to stop it
@@ -103,6 +104,20 @@ const ArchiveWall = ({ projects, isArabic, children }) => {
 
   return (
     <div className="pj-wall-block">
+      {/* First stop in the block: past the 37 tiles to the call to action.
+          Hidden until focused, like the page's own skip link. The address is
+          the fallback; with script, focus itself is moved, in every browser. */}
+      <a
+        href={`#${skipTo}`}
+        className="pj-wall-skip"
+        onClick={(event) => {
+          const target = document.getElementById(skipTo);
+          if (!target) return;
+          event.preventDefault();
+          target.focus();
+        }}>
+        {t('v3_projects.wall_skip')}
+      </a>
       <div
         ref={wallRef}
         role="group"

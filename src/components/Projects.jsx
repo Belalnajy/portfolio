@@ -553,8 +553,12 @@ const Projects = ({ variant = 'full' }) => {
       {/* Home: the rest of the archive as a wall of covers, edge to edge,
           and the one way into the full archive page under it. */}
       {isHome && (
-        <ArchiveWall projects={projectsData.filter((project) => !visibleProjects.includes(project))} isArabic={isArabic}>
+        <ArchiveWall
+          projects={projectsData.filter((project) => !visibleProjects.includes(project))}
+          isArabic={isArabic}
+          skipTo="projects-archive-link">
           <a
+            id="projects-archive-link"
             href={`${isArabic ? '/ar' : ''}/work`}
             className="pj-wall-link press group/all inline-flex items-center gap-4 min-h-[60px] ps-7 pe-2.5 py-2 rounded-full border border-[rgb(var(--accent))]/45 bg-[rgb(var(--surface))] text-base font-semibold text-[rgb(var(--foreground))] hover:border-[rgb(var(--accent))] transition-colors max-md:w-full max-md:justify-between max-md:min-h-14 max-md:ps-5 max-md:text-[15px] max-md:rounded-[var(--radius-card)] max-md:text-start">
             <span>{t('projects.view_all', { count: projectsData.length })}</span>

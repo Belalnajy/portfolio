@@ -3231,10 +3231,6 @@ html {
       (max(var(--tilt-x, 0), var(--tilt-x, 0) * -1) + max(var(--tilt-y, 0), var(--tilt-y, 0) * -1)) * 0.9
     );
   }
-  /* `tilt`: the frame's own stage. */
-  .df-stage {
-    --tilt-max: 5deg;
-  }
 }
 @media (forced-colors: active) {
   .df::after,
@@ -3553,6 +3549,29 @@ html {
 [dir='rtl'] .pj-wall {
   --pj-wall-dir: -1;
 }
+/* The way past the wall for keyboard users (37 links): the first stop in
+   the block, drawn only while it has focus, in the look of the page's own
+   skip link. It sits outside .pj-wall, so the wall's fade does not mask it. */
+.pj-wall-skip {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-start: max(1.5rem, calc((100% - 72rem) / 2));
+  z-index: 5;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  background: rgb(var(--accent));
+  color: rgb(var(--accent-contrast));
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+}
+.pj-wall-skip:focus,
+.pj-wall-skip:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  outline: 2px solid rgb(var(--text));
+  outline-offset: 2px;
+}
 .pj-wall-row {
   margin: 0;
   padding: 0;
@@ -3864,8 +3883,10 @@ html {
   height: 100%;
 }
 /* An open reactions picker, or the card in use, sits above its neighbours. */
-.pj-card-cell:hover {
-  z-index: 5;
+@media (hover: hover) {
+  .pj-card-cell:hover {
+    z-index: 5;
+  }
 }
 .pj-card-cell:focus-within {
   z-index: 6;

@@ -144,7 +144,10 @@ const ProjectScene = ({
   return (
     // The first row of /work is the page's largest paint: it rises in from the
     // first frame instead of waiting, transparent, for the scroll observer.
-    <Reveal as="article" y={32} duration={0.55} rise={rise} className="group">
+    // The pre-paint script (RootDocument) stamps `data-rendered` on the later
+    // rows before React hydrates them: an attribute React did not render, and
+    // is told here not to report.
+    <Reveal as="article" y={32} duration={0.55} rise={rise} className="group" suppressHydrationWarning>
       <div
         ref={setScene}
         className="pj-scene"
