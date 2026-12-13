@@ -13,7 +13,8 @@ import { useSectionNumber } from './SectionMarker';
  *   the page's own heading (/work, /services). On phones an h2 takes the h2
  *   token (28px) and an h1 the page-h1 token (32px); from md the sizes are
  *   as they always were.
- * - `eyebrow`: a short copper label above the title (.m-eyebrow).
+ * - `eyebrow`: a short copper label above the title (.sec-eyebrow), after
+ *   the section's number where there is one.
  * - `rise`: for a heading in the first viewport (see Reveal): it moves
  *   without fading, so the largest text is painted before JavaScript runs.
  * - `className`: width and alignment of the block, e.g. `max-w-6xl mx-auto`
@@ -25,29 +26,43 @@ const SectionHeading = ({ as: Tag = 'h2', eyebrow, title, subtitle, rise = false
   // assembles when the heading is revealed. Decorative: the order of the
   // headings already says it.
   const number = useSectionNumber();
+  // The entrance (`.sec-head` in globals.css): the number assembles, a copper
+  // rule draws out from it, the title rises from behind a mask and the
+  // subtitle follows. It plays when the heading comes on screen (`near`), all
+  // of it in CSS hanging off the Reveal's `data-visible`; the Reveal itself
+  // only switches it on (no fade or travel of its own). A `rise` heading is
+  // the page's first paint, so it keeps the plain rise and nothing is masked.
   return (
-  <Reveal y={20} duration={0.5} rise={rise} className={`mb-7 md:mb-14 text-start ${className}`}>
-    {number ? (
-      <div className="flex items-center gap-3 mb-2.5 md:mb-3">
-        <BlockNumber value={number} height={14} className="md:h-5 md:w-auto" assemble={rise ? 'mount' : 'visible'} />
-        {eyebrow && <p className="m-eyebrow">{eyebrow}</p>}
+    <Reveal
+      y={rise ? 20 : 0}
+      duration={rise ? 0.5 : 0.01}
+      rise={rise}
+      near={!rise}
+      className={`sec-head mb-7 md:mb-14 text-start ${className}`}>
+      {(number || eyebrow) && (
+        <div className="sec-kicker flex items-center gap-3 mb-2.5 md:mb-4">
+          {number && (
+            <BlockNumber value={number} height={14} className="md:h-[18px] md:w-auto" assemble={rise ? 'mount' : 'visible'} />
+          )}
+          {number && eyebrow && <span aria-hidden="true" className="sec-rule" />}
+          {eyebrow && <p className="sec-eyebrow">{eyebrow}</p>}
+        </div>
+      )}
+      <div className="sec-mask mb-3 md:mb-4">
+        <Tag
+          className={`sec-title font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-tight text-[rgb(var(--foreground))] ${
+            Tag === 'h1' ? 'type-h1' : 'type-h2'
+          }`}>
+          {title}
+        </Tag>
       </div>
-    ) : (
-      eyebrow && <p className="m-eyebrow mb-2.5 md:mb-3">{eyebrow}</p>
-    )}
-    <Tag
-      className={`font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-tight text-[rgb(var(--foreground))] mb-3 md:mb-4 ${
-        Tag === 'h1' ? 'type-h1' : 'type-h2'
-      }`}>
-      {title}
-    </Tag>
-    {subtitle && (
-      <p className="type-body text-[rgb(var(--muted-foreground))] text-base sm:text-lg leading-relaxed max-w-2xl">
-        {subtitle}
-      </p>
-    )}
-    {children}
-  </Reveal>
+      {subtitle && (
+        <p className="sec-sub type-body text-[rgb(var(--muted-foreground))] text-base sm:text-lg leading-relaxed max-w-2xl">
+          {subtitle}
+        </p>
+      )}
+      {children && <div className="sec-extra">{children}</div>}
+    </Reveal>
   );
 };
 
