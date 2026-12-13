@@ -1,230 +1,26 @@
 "use client";
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { m } from 'framer-motion';
-import { track } from '@vercel/analytics';
-import Reveal from './Reveal';
-import { revealDelay } from '../lib/motion';
-import {
-  SiDjango,
-  SiPostgresql,
-  SiJquery,
-  SiTailwindcss,
-  SiOdoo,
-  SiNextdotjs,
-  SiNestjs,
-  SiTypescript,
-  SiMongodb,
-  SiPrisma,
-  SiSocketdotio,
-  SiNodedotjs,
-  SiExpress,
-  SiFlask,
-  SiCloudinary,
-  SiTurborepo,
-  SiOpenai,
-  SiVite,
-  SiFastapi,
-  SiOpenlayers,
-  SiCelery,
-  SiRedis,
-  SiFramer,
-  SiLaravel,
-  SiPhp,
-  SiDocker,
-  SiFirebase,
-  SiVercel,
-  SiRedux,
-  SiReactquery,
-  SiNx,
-  SiRadixui,
-  SiApple,
-  SiAppstore,
-  SiPwa,
-  SiCodemagic,
-  SiLeaflet,
-  SiPuppeteer,
-  SiTypeorm,
-  SiKnexdotjs,
-  SiGooglegemini,
-} from 'react-icons/si';
-import {
-  FaGithub,
-  FaExternalLinkAlt,
-  FaHtml5,
-  FaCss3Alt,
-  FaJs,
-  FaReact,
-  FaPython,
-  FaBootstrap,
-  FaDatabase,
-  FaFilm,
-  FaQrcode,
-  FaEnvelope,
-  FaChartLine,
-  FaRobot,
-  FaCar,
-  FaGraduationCap,
-  FaHospital,
-  FaFileExcel,
-  FaCertificate,
-  FaAndroid,
-  FaGooglePlay,
-  FaMobileAlt,
-  FaQuran,
-  FaBug,
-  FaPlug,
-  FaUpload,
-  FaCreditCard,
-  FaLanguage,
-  FaSearch,
-  FaBell,
-  FaCogs,
-  FaSlidersH,
-  FaCubes,
-  FaApple,
-  FaArrowRight,
-  FaArrowLeft,
-} from 'react-icons/fa';
+import { m, AnimatePresence } from 'framer-motion';
+import { FaSearch } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
+import Reveal from './Reveal';
+import { CASE_STUDIES, CASE_STUDY_SLUGS, INDUSTRIES } from '../lib/case-studies';
+import { asArray } from '../lib/as-array';
+import SectionHeading from './SectionHeading';
+import ProjectScene from './projects/ProjectScene';
+import ProjectCard from './projects/ProjectCard';
+import ArchiveWall from './projects/ArchiveWall';
+import { galleryParts } from './projects/shared';
 
 // Only needed once a card is opened, so it stays out of the first load.
 const ProjectModal = dynamic(() => import('./ProjectModal'), { ssr: false });
-// Loads nothing and shows nothing until a row is being looked at.
-const FramePreview = dynamic(() => import('./FramePreview'), { ssr: false });
-import { brandColor } from '../lib/brand-colors';
-import { CASE_STUDIES, CASE_STUDY_SLUGS, INDUSTRIES } from '../lib/case-studies';
-import DeviceFrame, { frameKind, hostOf } from './DeviceFrame';
-import { asArray } from '../lib/as-array';
-import ProjectKindLabel from './ProjectKindLabel';
-import SectionHeading from './SectionHeading';
-import ProjectReactions from './engage/ProjectReactions';
 
-// Every technology in the registry has a mark here: a brand icon where one
-// exists, otherwise a plain glyph for what it is (an upload, a payment, a
-// language). Anything missing renders as a neutral text chip (see
-// getTechIcon), never as a generic </> icon that says nothing.
-export const TECH_ICONS = {
-  'HTML': FaHtml5,
-  'CSS': FaCss3Alt,
-  'JavaScript': FaJs,
-  'React': FaReact,
-  'Python': FaPython,
-  'Django': SiDjango,
-  'PostgreSQL': SiPostgresql,
-  'jQuery': SiJquery,
-  'Tailwind': SiTailwindcss,
-  'Bootstrap': FaBootstrap,
-  'TMDB API': FaFilm,
-  'Odoo': SiOdoo,
-  'Next.js': SiNextdotjs,
-  'NestJS': SiNestjs,
-  'TypeScript': SiTypescript,
-  'MongoDB': SiMongodb,
-  'Prisma': SiPrisma,
-  'Socket.io': SiSocketdotio,
-  'Node.js': SiNodedotjs,
-  'Express.js': SiExpress,
-  'TypeORM': SiTypeorm,
-  'Nx Monorepo': SiNx,
-  'Leaflet': SiLeaflet,
-  'AI': FaRobot,
-  'Flask': SiFlask,
-  // SQLAlchemy has a mark, but at icon size it is an unreadable smudge; it
-  // shows as a text chip instead.
-  'Cloudinary': SiCloudinary,
-  'Turborepo': SiTurborepo,
-  'Puppeteer': SiPuppeteer,
-  'QRCode': FaQrcode,
-  'Recharts': FaChartLine,
-  'Knex.js': SiKnexdotjs,
-  'OpenAI': SiOpenai,
-  'Vite': SiVite,
-  'Radix UI': SiRadixui,
-  'Nodemailer': FaEnvelope,
-  'FastAPI': SiFastapi,
-  'Gemini': SiGooglegemini,
-  'Celery': SiCelery,
-  'Redis': SiRedis,
-  'Framer Motion': SiFramer,
-  'MyFatoorah': FaCreditCard,
-  'NELC': FaGraduationCap,
-  'SCFHS': FaHospital,
-  'Multer': FaUpload,
-  'Excel Processing': FaFileExcel,
-  'React Native': FaReact,
-  'Android': FaAndroid,
-  'Google Play': FaGooglePlay,
-  'REST API': FaPlug,
-  'Bug Fixing': FaBug,
-  'UI/UX Redesign': FaMobileAlt,
-  'Tajweed': FaQuran,
-  'Laravel': SiLaravel,
-  'PHP': SiPhp,
-  'Docker': SiDocker,
-  'Firebase': SiFirebase,
-  'Vercel': SiVercel,
-  'Vercel Serverless': SiVercel,
-  'Redux': SiRedux,
-  'React Query': SiReactquery,
-  'iOS': SiApple,
-  'App Store': SiAppstore,
-  'App Store Connect API': SiAppstore,
-  'PWA': SiPwa,
-  'Codemagic': SiCodemagic,
-  'Service Worker': FaCogs,
-  'Web Push': FaBell,
-  'SEO': FaSearch,
-  'RTL': FaLanguage,
-  'i18next': FaLanguage,
-  'CMS': FaCubes,
-  'Customization': FaSlidersH,
-};
-
-/** Rough perceived lightness (0–1) of a #RRGGBB colour. */
-const lightness = (hex) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-
-/**
- * Renders a technology mark in its own brand colour, sourced from
- * src/lib/brand-colors.js. Anything without a known brand colour falls back to
- * --brand-neutral, which follows the palette. A technology with no mark at
- * all returns null: where the name is written beside the mark that is
- * enough, and icon-only rows use TechMark, which shows a text chip instead.
- */
-export const getTechIcon = (tech) => {
-  const Icon = TECH_ICONS[tech];
-  if (!Icon) return null;
-  const color = brandColor(tech);
-  if (!color) return <Icon className="text-[rgb(var(--brand-neutral))]" />;
-  const l = lightness(color);
-  // Black marks (Next.js, Express, Vercel) are monochrome brands: drawn in
-  // the text colour, as those brands show themselves on dark backgrounds.
-  if (l < 0.12) return <Icon className="text-[rgb(var(--foreground))]" />;
-  // Dark but coloured (Django, Nx, OpenAI, Prisma): the brand hue, lifted
-  // towards white in the dark theme only (.brand-lift in globals.css).
-  if (l < 0.25) return <Icon className="brand-lift" style={{ '--brand': color }} />;
-  return <Icon style={{ color }} />;
-};
-
-/**
- * One technology in an icon-only row: the mark, named for assistive tech and
- * on hover, or a small neutral chip with the name when there is no mark.
- */
-const TechMark = ({ tech, className = '' }) => {
-  const icon = getTechIcon(tech);
-  return icon ? (
-    <span title={tech} role="img" aria-label={tech} className={className}>
-      {icon}
-    </span>
-  ) : (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-md border border-[rgb(var(--border))] bg-[rgb(var(--muted))]/30 text-[11px] font-medium leading-5 text-[rgb(var(--muted-foreground))]" dir="ltr">
-      {tech}
-    </span>
-  );
-};
+// The pieces of the showcase live in ./projects; these names are re-exported
+// for the modules that have always imported them from here (About, CaseStudy,
+// PlatformSuite).
+export { TECH_ICONS, getTechIcon } from './projects/tech';
+export { secondaryLink, trackCaseStudy, trackSecondary, IndexChip } from './projects/shared';
 
 /**
  * One Django LMS engine deployed under several brands — each client gets its own
@@ -313,253 +109,6 @@ const featuredRank = (slug) => {
 
 const byFeaturedOrder = (a, b) => featuredRank(a.slug) - featuredRank(b.slug);
 
-/**
- * The one secondary link a project gets beside "Case study": the live site,
- * or the App Store for the mobile app, or the source only when nothing is
- * live. Anything else (the second store, the source of a live project) is on
- * the case-study page, so no row, card or sheet offers more than two actions.
- */
-export const secondaryLink = (project) => {
-  if (project.appStore) return { href: project.appStore, type: 'app_store', label: 'projects.modal.app_store', Icon: FaApple };
-  if (project.live) return { href: project.live, type: 'live', label: 'projects.modal.live_link', Icon: FaExternalLinkAlt };
-  if (project.github) return { href: project.github, type: 'github', label: 'projects.modal.source_code', Icon: FaGithub };
-  return null;
-};
-
-/** Analytics for the two project actions; `placement` says which surface. */
-export const trackCaseStudy = (project, placement) =>
-  track('case_study_open', { project: project.slug, placement });
-export const trackSecondary = (project, link, placement) =>
-  track('project_link', { project: project.slug, type: link.type, placement });
-
-/**
- * Below 768px every row and card is one .m-card-flush (globals.css: the
- * shared card surface, media flush to its edge; a no-op from 768 up, so the
- * desktop layout keeps its own classes).
- */
-/** The flush screen at the top of a mobile card: no frame edge of its own. */
-const M_FLUSH_FRAME = 'max-md:rounded-none max-md:border-0 max-md:border-b max-md:shadow-none';
-
-/** The solid index chip that replaces the outline numerals on phones. */
-export const IndexChip = ({ n, className = '' }) => (
-  <span
-    dir="ltr"
-    aria-hidden="true"
-    className={`inline-flex items-center justify-center h-6 min-w-8 px-2 rounded-full text-xs font-bold tabular-nums bg-[rgb(var(--accent))]/12 text-[rgb(var(--accent))] ring-1 ring-inset ring-[rgb(var(--accent))]/25 ${className}`}>
-    {String(n).padStart(2, '0')}
-  </span>
-);
-
-/** The secondary action's short label for the two-up row on phones. */
-const SHORT_LABEL = { live: 'mPages.live_short', app_store: 'mPages.app_store_short', github: 'mPages.source_short' };
-
-const ProjectCard = ({ project, index, onClick, headingAs: CardHeading = 'h3' }) => (
-  // The whole card opens the details, through one real button: the title.
-  // Its ::after stretches over the card, so a click anywhere still works,
-  // while keyboard and screen-reader users get a named, focusable control
-  // (the card used to be a clickable <div> nobody could reach by keyboard).
-  <Reveal y={20} delay={revealDelay(index)} long
-    className={`press focus-card group relative glass-card rounded-2xl overflow-hidden shadow-lg transition-all duration-300 cursor-pointer border border-transparent hover:border-[rgb(var(--primary))]/30 motion-safe:hover:-translate-y-1 flex flex-col h-full bg-[rgb(var(--background))] m-card-flush`}>
-    {/* The screen fills the card's width: a thin margin, no letterbox.
-        On phones it runs flush to the card's edges. */}
-    <div className="p-3 pb-0 max-md:p-0">
-      <DeviceFrame
-        src={project.image}
-        alt={project.title}
-        kind={frameKind(project.image, project.mockups)}
-        host={hostOf(project.live)}
-        // A third of the 1152px column from 1280, half of the container
-        // from 768, all of it below; less the gutters (the screen is flush
-        // to the card on phones).
-        sizes="(min-width: 1280px) 344px, (min-width: 768px) 452px, calc(100vw - 40px)"
-        className={M_FLUSH_FRAME}
-        imageClassName="transition-transform duration-500 motion-safe:group-hover:scale-[1.02]"
-        alignBar
-      />
-    </div>
-
-    {/* Content */}
-    <div className="p-5 md:p-6 flex flex-col flex-grow text-start">
-      {/* One concrete outcome, so the card says what the project did and
-          not only what it was built with. */}
-      {project.impact && (
-        <span className="self-start mb-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[rgb(var(--muted))]/40 text-[rgb(var(--muted-foreground))] border border-[rgb(var(--border))]">
-          {project.impact}
-        </span>
-      )}
-      <div className="flex justify-between items-start mb-2">
-        <CardHeading id={`card-title-${project.slug}`} className="text-xl font-bold text-[rgb(var(--foreground))] group-hover:text-[rgb(var(--primary))] transition-colors line-clamp-1">
-          <button
-            type="button"
-            onClick={() => onClick(project)}
-            className="text-start rounded-md after:absolute after:inset-0 after:z-30 after:content-[''] after:rounded-2xl focus-visible:outline-none">
-            {project.title}
-          </button>
-        </CardHeading>
-      </div>
-
-      {/* Training, event and learning work is labelled, not passed off as client work. */}
-      <ProjectKindLabel kind={project.kind} className="self-start mb-3" />
-
-      {/* No flex-grow here: a clamped paragraph taller than its two lines
-          shows the third line under the ellipsis. The icons' mt-auto
-          keeps the rows aligned instead. */}
-      <p className="text-[rgb(var(--muted-foreground))] text-sm mb-6 line-clamp-2 leading-relaxed">
-        {project.description}
-      </p>
-
-      {/* Minimal Tech Icons only (No redundant text pills) */}
-      <div className="flex flex-wrap items-center gap-3 mt-auto relative z-10 pointer-events-none">
-        {project.tags.slice(0, 6).map((tech) => (
-          <TechMark
-            key={tech}
-            tech={tech}
-            className="text-lg opacity-70 group-hover:opacity-100 transition-opacity"
-          />
-        ))}
-        {project.tags.length > 6 && (
-          <span className="text-xs text-[rgb(var(--muted-foreground))] flex items-center font-medium">
-            +{project.tags.length - 6}
-          </span>
-        )}
-      </div>
-      {/* Reactions in their own quiet row, above the card's stretched title
-          link (z-40). The card clips its overflow, so the picker opens up. */}
-      <ProjectReactions slug={project.slug} title={project.title} describedBy={`card-title-${project.slug}`} className="mt-3" />
-    </div>
-  </Reveal>
-);
-
-// The width of a featured row's screen, for next/image: the cover and the
-// preview screens over it ask for the same files.
-const ROW_SIZES = '(min-width: 1280px) 755px, (min-width: 1024px) 560px, (min-width: 768px) 720px, calc(100vw - 40px)';
-
-/**
- * Editorial row for the curated default view: oversized index, screenshot,
- * one-line impact and two routes out: the case study, and the live product
- * (see secondaryLink). The archive and any filtered view keep the denser
- * card grid.
- */
-const FeaturedRow = ({ project, index, isArabic, headingAs: RowHeading = 'h3', eager = false, rise = false, clamp = false, waitForScroll = false }) => {
-  const { t } = useTranslation();
-  const flip = index % 2 === 1;
-  const caseStudyHref = `${isArabic ? '/ar' : ''}${project.caseStudy}`;
-  const secondary = secondaryLink(project);
-  const placement = 'row';
-
-  return (
-    // The first row of /work is the page's largest paint: it rises in from the
-    // first frame instead of waiting, transparent, for the scroll observer.
-    // Below 768px the row is one card: the screen flush at the top, then the
-    // copy and an equal-width pair of actions.
-    <Reveal as="article" y={32} duration={0.55} rise={rise}
-      className={`group grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center max-md:gap-0 m-card-flush`}>
-      {/* Screenshot: the larger share of the row from 1280 up. */}
-      <div className={`lg:col-span-7 xl:col-span-8 ${flip ? 'lg:order-2' : ''}`}>
-        {/* A pointer shortcut to the case study; kept out of the tab order
-            and the accessibility tree, since the "Case study" link below is
-            the same destination with a name. */}
-        <a
-          href={caseStudyHref}
-          onClick={() => trackCaseStudy(project, 'row_screen')}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="block max-md:transition-opacity max-md:active:opacity-80">
-          <DeviceFrame
-            src={project.image}
-            alt={project.title}
-            kind={frameKind(project.image, project.mockups)}
-            host={hostOf(project.live)}
-            // 8 of 12 columns of the 1152px column from 1280, 7 of 12 from
-            // 1024, then the full container width; on phones the screen is
-            // flush to the card, so the viewport less the 20px gutters.
-            sizes={ROW_SIZES}
-            // The first row is the LCP element: fetched with the document
-            // instead of waiting for lazy-load to discover it.
-            preload={eager}
-            style={{ viewTransitionName: `cover-${project.slug}` }}
-            className={`transition-colors duration-300 group-hover:border-[rgb(var(--primary))]/40 ${M_FLUSH_FRAME}`}
-            imageClassName="transition-transform duration-500 motion-safe:group-hover:scale-[1.015]"
-            // The project's other screens, walked through while the row is
-            // being looked at (FramePreview). Phone-framed covers keep still.
-            overlay={
-              frameKind(project.image, project.mockups) !== 'phone' && (
-                <FramePreview screens={project.screens} sizes={ROW_SIZES} />
-              )
-            }
-          />
-        </a>
-      </div>
-
-      {/* Copy */}
-      <div className={`lg:col-span-5 xl:col-span-4 text-start max-md:p-5 ${flip ? 'lg:order-1' : ''}`}>
-        {/* The block follows the page direction (start side in Arabic too);
-            only the digits themselves are marked left-to-right. On phones a
-            small solid chip replaces the outline numeral. */}
-        <p className="max-md:hidden font-display text-5xl md:text-6xl font-bold text-outline leading-none mb-4 select-none">
-          <span dir="ltr">{String(index + 1).padStart(2, '0')}</span>
-        </p>
-        <div className="flex flex-wrap items-center gap-2 mb-3">
-          <IndexChip n={index + 1} className="md:hidden" />
-          {project.impact && (
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[rgb(var(--muted))]/40 text-[rgb(var(--muted-foreground))] border border-[rgb(var(--border))]">
-              {project.impact}
-            </span>
-          )}
-          {/* Featured rows are client work today; the label keeps it honest if that changes. */}
-          <ProjectKindLabel kind={project.kind} />
-        </div>
-        <RowHeading id={`row-title-${project.slug}`} className="font-display text-2xl md:text-3xl font-bold text-[rgb(var(--foreground))] mb-3 leading-tight max-md:text-[1.375rem] max-md:leading-[1.3] max-md:mb-2 max-md:rtl:leading-[1.6]">
-          {project.title}
-        </RowHeading>
-        <p className={`text-[rgb(var(--muted-foreground))] leading-relaxed mb-5 max-md:mb-4 ${clamp ? 'max-md:line-clamp-3' : ''}`}>
-          {project.description}
-        </p>
-        <div className="flex flex-wrap items-center gap-3 mb-6 text-lg max-md:mb-5">
-          {project.tags.slice(0, 6).map((tech) => (
-            <TechMark key={tech} tech={tech} />
-          ))}
-        </div>
-        {/* Reactions: a quiet row of their own, not a third route out. */}
-        <ProjectReactions
-          slug={project.slug}
-          title={project.title}
-          describedBy={`row-title-${project.slug}`}
-          waitForScroll={waitForScroll}
-          className="-mt-3 mb-4 max-md:-mt-2"
-        />
-        {/* Two routes out. On phones they are an equal-width pair, the case
-            study filled as the primary. */}
-        <div className={`flex flex-wrap gap-3 max-md:grid ${secondary ? 'max-md:grid-cols-2' : 'max-md:grid-cols-1'}`}>
-          <a
-            href={caseStudyHref}
-            onClick={() => trackCaseStudy(project, placement)}
-            className="press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl font-semibold text-sm bg-[rgb(var(--primary))]/10 text-[rgb(var(--primary))] border border-[rgb(var(--primary))]/30 hover:bg-[rgb(var(--primary))]/20 transition-colors max-md:justify-center max-md:min-h-12 max-md:px-3 max-md:rounded-[var(--radius-btn,0.875rem)] max-md:bg-[rgb(var(--accent))] max-md:text-[rgb(var(--accent-contrast))] max-md:border-transparent">
-            <span className="md:hidden">{t('mPages.case_study_short')}</span>
-            <span className="max-md:hidden">{t('projects.modal.case_study')}</span>
-            {/* Every row has these controls: the project name makes each
-                one distinct in a links list. */}
-            <span className="sr-only">: {project.title}</span>
-          </a>
-          {secondary && (
-            <a
-              href={secondary.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackSecondary(project, secondary, placement)}
-              className="press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl font-semibold text-sm border border-[rgb(var(--border-control))] text-[rgb(var(--foreground))] hover:border-[rgb(var(--primary))] hover:text-[rgb(var(--primary))] transition-colors max-md:justify-center max-md:min-h-12 max-md:px-3 max-md:rounded-[var(--radius-btn,0.875rem)]">
-              <secondary.Icon aria-hidden="true" className="text-xs shrink-0" />
-              <span className="md:hidden">{t(SHORT_LABEL[secondary.type])}</span>
-              <span className="max-md:hidden">{t(secondary.label)}</span>
-              <span className="sr-only">: {project.title}</span>
-            </a>
-          )}
-        </div>
-      </div>
-    </Reveal>
-  );
-};
-
 // Grid pages render in steps of this size; a sentinel near the bottom of the
 // grid loads the next step, so 30+ cards never mount (or decode images) at once.
 const GRID_PAGE_SIZE = 12;
@@ -568,15 +117,18 @@ const scrollBehavior = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
 /**
- * variant="home": the four flagship editorial rows plus a link into /work —
- * no filters, search or archive. variant="full" (default) is the complete
- * archive experience used on /work.
+ * variant="home": the four flagship scenes, then the wall of every other
+ * project's cover and one call to action into /work; no filters, search or
+ * grid. variant="full" (default) is the complete archive experience used on
+ * /work: the featured scenes, or the filtered grid of cards and its sheet.
+ *
+ * The pieces are in ./projects: ProjectScene (a featured row), ArchiveWall
+ * (the breadth, home only) and ProjectCard (the grid).
  */
 const Projects = ({ variant = 'full' }) => {
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === 'ar';
   const isHome = variant === 'home';
-  const Arrow = isArabic ? FaArrowLeft : FaArrowRight;
   const Heading = isHome ? 'h2' : 'h1';
   const itemHeading = isHome ? 'h3' : 'h2';
   const [industry, setIndustry] = useState('all');
@@ -690,9 +242,9 @@ const Projects = ({ variant = 'full' }) => {
           features: asArray(t(`projects.items.${slug}.features`, { returnObjects: true })),
           image,
           mockups: mockups ?? [],
-          // The wide captures only: the row's frame is a browser window, and
-          // a phone capture in it would be a sliver.
-          screens: (gallery ?? []).filter((src) => !src.endsWith('-m.webp')),
+          // What a scene composes with: `screens` (the wide captures the
+          // cover walks through), `back` and `phone`.
+          ...galleryParts(gallery),
           tags: stack,
           // null, not a '#' placeholder, when there is nothing to link to.
           live: liveUrl ?? null,
@@ -831,24 +383,33 @@ const Projects = ({ variant = 'full' }) => {
                     type="button"
                     aria-pressed={active}
                     onClick={() => chooseIndustry(id)}
-                    className={`press relative shrink-0 snap-start inline-flex items-center gap-2 px-4 min-h-[44px] rounded-full text-sm font-medium border transition-colors whitespace-nowrap ${
+                    className={`filter-pill press relative shrink-0 snap-start inline-flex items-center gap-2 min-h-[44px] rounded-full text-sm font-medium border whitespace-nowrap transition-[color,border-color,background-color] duration-200 ${
+                      count === null ? 'px-5' : 'ps-4 pe-2.5'
+                    } ${
                       active
                         ? 'border-transparent text-[rgb(var(--accent-contrast))]'
-                        : 'border-[rgb(var(--border))] bg-[rgb(var(--muted))]/20 text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:border-[rgb(var(--border-control))] max-md:bg-[rgb(var(--surface))] max-md:border-[rgb(var(--border-subtle))] max-md:text-[rgb(var(--foreground))]'
+                        : 'border-[rgb(var(--border))] text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--foreground))] hover:border-[rgb(var(--border-control))] hover:bg-[rgb(var(--muted))]/30 max-md:bg-[rgb(var(--surface))] max-md:border-[rgb(var(--border-subtle))] max-md:text-[rgb(var(--foreground))]'
                     }`}>
+                    {/* The copper pill is one element shared by the buttons:
+                        it slides from the old choice to the new one. */}
                     {active && (
                       <m.span
                         aria-hidden="true"
                         layoutId="activeFilter"
-                        className="absolute inset-0 bg-[rgb(var(--primary))] shadow-md rounded-full"
-                        transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                        className="filter-pill-on absolute -inset-px rounded-full"
+                        transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }}
                       />
                     )}
                     <span className="relative">{t(`projects.industries.${id}`)}</span>
                     {/* The count is a visual hint; the status line below
                         announces the result once a button is chosen. */}
                     {count !== null && (
-                      <span aria-hidden="true" dir="ltr" className={`relative text-xs tabular-nums ${active ? 'opacity-80' : 'opacity-60'}`}>
+                      <span
+                        aria-hidden="true"
+                        dir="ltr"
+                        className={`relative inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full text-[11px] font-semibold tabular-nums transition-colors duration-200 ${
+                          active ? 'bg-[rgb(var(--accent-contrast))]/10' : 'bg-[rgb(var(--muted))]/60 max-md:bg-[rgb(var(--background))]'
+                        }`}>
                         {count}
                       </span>
                     )}
@@ -870,10 +431,10 @@ const Projects = ({ variant = 'full' }) => {
         )}
 
         {isHome || (isDefaultView && !showArchive) ? (
-          /* Curated view: editorial rows, one flagship per row. */
-          <div id="project-results" className="space-y-20 lg:space-y-28 max-w-6xl mx-auto max-md:space-y-4">
+          /* Curated view: one scene per flagship. */
+          <div id="project-results" className="space-y-24 lg:space-y-32 max-w-6xl mx-auto max-md:space-y-4">
             {visibleProjects.map((project, index) => (
-              <FeaturedRow
+              <ProjectScene
                 key={project.slug}
                 project={project}
                 index={index}
@@ -899,18 +460,36 @@ const Projects = ({ variant = 'full' }) => {
           <>
           {/* The same 1152px column as the heading, filters and rows, so
               the grid no longer starts left of everything above it. */}
-          <div id="project-results" ref={resultsRef} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-md:gap-3 max-w-6xl mx-auto">
+          <div id="project-results" ref={resultsRef} className="relative grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-md:gap-3 max-w-6xl mx-auto">
             {gridProjects.length > 0 ? (
-              gridProjects.map((project, index) => (
-                <ProjectCard
-                  key={project.slug}
-                  project={project}
-                  // Stagger within the freshly loaded page, not the whole list.
-                  index={index % GRID_PAGE_SIZE}
-                  onClick={setSelectedProject}
-                  headingAs={itemHeading}
-                />
-              ))
+              // A new filter or search re-sorts the grid in place: the cards
+              // that stay glide to their new cell (a transform, so nothing
+              // reflows twice), the ones that go fade where they stood, and
+              // the new ones rise in with the card's own CSS entrance. The
+              // grid only exists after a click, so none of this is in the
+              // server HTML, and with reduced motion the cards simply swap.
+              <AnimatePresence mode="popLayout" initial={false}>
+                {gridProjects.map((project, index) => (
+                  <m.div
+                    key={project.slug}
+                    layout="position"
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{
+                      layout: { type: 'spring', stiffness: 360, damping: 38, mass: 0.9 },
+                      opacity: { duration: 0.16 },
+                      scale: { duration: 0.16 },
+                    }}
+                    className="pcard-cell">
+                    <ProjectCard
+                      project={project}
+                      // Stagger within the freshly loaded page, not the whole list.
+                      index={index % GRID_PAGE_SIZE}
+                      onClick={setSelectedProject}
+                      headingAs={itemHeading}
+                    />
+                  </m.div>
+                ))}
+              </AnimatePresence>
             ) : (
               <m.div
                 initial={{ opacity: 0 }}
@@ -944,18 +523,6 @@ const Projects = ({ variant = 'full' }) => {
           </>
         )}
 
-        {/* Home: one link into the full archive page */}
-        {isHome && (
-          <div className="mt-16 max-md:mt-6 flex justify-center">
-            <a
-              href={`${isArabic ? '/ar' : ''}/work`}
-              className="press inline-flex items-center gap-2 min-h-[44px] px-8 py-3.5 rounded-full border border-[rgb(var(--border-control))] hover:border-[rgb(var(--primary))] hover:text-[rgb(var(--primary))] transition-colors text-sm font-semibold text-[rgb(var(--foreground))] max-md:w-full max-md:justify-center max-md:min-h-12 max-md:rounded-[var(--radius-btn,0.875rem)] max-md:bg-[rgb(var(--surface))] max-md:border-[rgb(var(--border-subtle))]">
-              {t('projects.view_all', { count: projectsData.length })}
-              <Arrow aria-hidden="true" className="md:hidden text-xs text-[rgb(var(--accent))]" />
-            </a>
-          </div>
-        )}
-
         {/* Archive toggle — only meaningful in the curated default view */}
         {!isHome && isDefaultView && (
           <div className="mt-12 max-md:mt-8 flex flex-col items-center gap-3 text-center">
@@ -974,7 +541,7 @@ const Projects = ({ variant = 'full' }) => {
                 focusResultsRef.current = showArchive ? false : event.detail === 0 ? 'keyboard' : 'pointer';
                 setShowArchive((prev) => !prev);
               }}
-              className="press max-md:w-full max-md:min-h-12 min-h-[44px] px-8 py-3 rounded-full border border-[rgb(var(--border))] bg-[rgb(var(--muted))]/30 hover:border-[rgb(var(--primary))] hover:text-[rgb(var(--primary))] transition-colors text-sm font-semibold text-[rgb(var(--foreground))]">
+              className="press max-md:w-full min-h-[52px] px-8 py-3 rounded-full border border-[rgb(var(--accent))]/45 bg-[rgb(var(--surface))] hover:border-[rgb(var(--accent))] transition-colors text-[15px] font-semibold text-[rgb(var(--foreground))] max-md:rounded-[var(--radius-card)]">
               {showArchive
                 ? t('projects.show_featured')
                 : t('projects.show_all', { count: projectsData.length })}
@@ -982,6 +549,23 @@ const Projects = ({ variant = 'full' }) => {
           </div>
         )}
       </div>
+
+      {/* Home: the rest of the archive as a wall of covers, edge to edge,
+          and the one way into the full archive page under it. */}
+      {isHome && (
+        <ArchiveWall projects={projectsData.filter((project) => !visibleProjects.includes(project))} isArabic={isArabic}>
+          <a
+            href={`${isArabic ? '/ar' : ''}/work`}
+            className="wall-link press group/all inline-flex items-center gap-4 min-h-[60px] ps-7 pe-2.5 py-2 rounded-full border border-[rgb(var(--accent))]/45 bg-[rgb(var(--surface))] text-base font-semibold text-[rgb(var(--foreground))] hover:border-[rgb(var(--accent))] transition-colors max-md:w-full max-md:justify-between max-md:min-h-14 max-md:ps-5 max-md:text-[15px] max-md:rounded-[var(--radius-card)] max-md:text-start">
+            <span>{t('projects.view_all', { count: projectsData.length })}</span>
+            <span aria-hidden="true" className="shrink-0 inline-flex items-center justify-center size-10 rounded-full bg-[rgb(var(--accent))] text-[rgb(var(--accent-contrast))] transition-transform duration-300 ease-[var(--ease-out)] group-hover/all:translate-x-1 rtl:group-hover/all:-translate-x-1">
+              <svg viewBox="0 0 16 16" className="size-4 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 8h10M9 4l4 4-4 4" />
+              </svg>
+            </span>
+          </a>
+        </ArchiveWall>
+      )}
 
       {/* Only the archive cards open the sheet; the home rows link straight
           to the case study, so the home page never loads it. */}

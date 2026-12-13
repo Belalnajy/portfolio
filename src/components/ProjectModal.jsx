@@ -8,11 +8,13 @@ import {
   FaLayerGroup,
   FaBookOpen,
 } from 'react-icons/fa';
-import { getTechIcon, secondaryLink, trackCaseStudy, trackSecondary } from './Projects';
+import { getTechIcon } from './projects/tech';
+import { PHONE_SHOT, secondaryLink, trackCaseStudy, trackSecondary } from './projects/shared';
 import { useTranslation } from 'react-i18next';
 import DeviceFrame, { frameKind, hostOf } from './DeviceFrame';
 import { useFocusTrap } from '../lib/useFocusTrap';
 import { useEscapeLayer } from '../lib/useEscapeLayer';
+import { useTilt } from '../lib/use-tilt';
 import ProjectKindLabel from './ProjectKindLabel';
 import ProjectReactions from './engage/ProjectReactions';
 
@@ -31,6 +33,42 @@ const useIsMobile = () => {
   }, []);
 
   return isMobile;
+};
+
+/**
+ * The sheet's cover: the same frame as the card that opened it, on a small
+ * stage of its own. It turns a few degrees towards the pointer, and where the
+ * project has a phone capture, that stands in front of the cover's bottom end
+ * corner (decoration: the cover already carries the name). Its own component
+ * so the tilt attaches when the sheet opens, not when the page loads.
+ */
+const SheetCover = ({ project }) => {
+  const stage = useTilt({ gyro: false });
+  const kind = frameKind(project.image, project.mockups);
+  const phone = kind === 'phone' ? null : project.phone;
+  return (
+    <div className="sheet-hero px-3 pt-3 sm:px-10 sm:pt-8">
+      <div ref={stage} className="stage-3d sheet-stage" data-phone={phone ? '' : undefined}>
+        <div className="tilt-surface sheet-plane">
+          <DeviceFrame
+            src={project.image}
+            alt={project.title}
+            kind={kind}
+            host={hostOf(project.live)}
+            glare
+            // The sheet is 896px wide from 640 up, less its margins and the
+            // room the phone takes.
+            sizes="(min-width: 896px) 760px, (min-width: 640px) 80vw, calc(100vw - 48px)"
+          />
+          {phone && (
+            <div aria-hidden="true" className="sheet-phone">
+              <DeviceFrame src={phone} alt="" kind="phone" ratio="natural" meta={PHONE_SHOT} sizes="(min-width: 640px) 124px, 17vw" />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 };
 
 const ProjectModal = ({ project, isOpen, onClose }) => {
@@ -194,17 +232,7 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
               {/* Scrollable body. Focusable so it can be scrolled with the
                   arrow keys when it holds no link to tab to. */}
               <div tabIndex={0} className="flex-1 overflow-y-auto overscroll-contain focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[rgb(var(--accent))]">
-                {/* Cover, in the same frame as the card that opened the sheet. */}
-                <div className="px-3 pt-3 sm:px-5 sm:pt-5">
-                  <DeviceFrame
-                    src={project.image}
-                    alt={project.title}
-                    kind={frameKind(project.image, project.mockups)}
-                    host={hostOf(project.live)}
-                    // The sheet is 896px wide from 640 up, less its margin.
-                    sizes="(min-width: 640px) 856px, calc(100vw - 24px)"
-                  />
-                </div>
+                <SheetCover project={project} />
 
                 <div className="p-5 sm:p-8 md:p-10">
                   <div className="flex flex-col md:flex-row gap-8">
@@ -312,11 +340,12 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                   the live product (or the store, or the source when nothing
                   is live). The rest is on the case-study page. The case
                   study is the filled primary, as on the rows. */}
-              <div className={`shrink-0 grid ${secondary ? 'grid-cols-2' : 'grid-cols-1'} sm:flex sm:flex-row gap-3 px-4 sm:px-8 pt-3 sm:pt-4 border-t border-[rgb(var(--border))]/40 bg-[rgb(var(--background))]/95 backdrop-blur-md sm:backdrop-blur-xl pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))]`}>
+              <div className={`shrink-0 grid ${secondary ? 'grid-cols-2' : 'grid-cols-1'} sm:flex sm:justify-end gap-3 px-4 sm:px-8 pt-3 sm:pt-4 border-t border-[rgb(var(--border))]/40 bg-[rgb(var(--background))]/95 backdrop-blur-md sm:backdrop-blur-xl pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))]`}>
                 <a
                   href={i18n.language === 'ar' ? `/ar${project.caseStudy}` : project.caseStudy}
                   onClick={() => trackCaseStudy(project, 'sheet')}
-                  className="press flex items-center justify-center gap-2 flex-1 min-h-[48px] px-3 sm:px-4 bg-gradient-to-r from-[rgb(var(--accent))] to-[rgb(var(--accent-hover))] hover:from-[rgb(var(--accent-hover))] hover:to-[rgb(var(--accent))] text-[rgb(var(--accent-contrast))] rounded-xl font-semibold transition-all shadow-lg active:scale-[0.98]"
+                  data-metal=""
+                  className="press relative overflow-hidden flex items-center justify-center gap-2.5 min-h-[48px] px-3 sm:px-6 sm:min-w-[14rem] bg-gradient-to-r from-[rgb(var(--accent))] to-[rgb(var(--accent-hover))] text-[rgb(var(--accent-contrast))] rounded-xl font-semibold shadow-[0_10px_24px_-12px_rgb(var(--accent)/0.8)] transition-[filter] hover:brightness-110 active:scale-[0.98]"
                 >
                   <FaBookOpen aria-hidden="true" className="shrink-0" />
                   <span className="sm:hidden">{t('mPages.case_study_short')}</span>
@@ -328,9 +357,9 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackSecondary(project, secondary, 'sheet')}
-                    className="press flex items-center justify-center gap-2 flex-1 min-h-[48px] px-3 sm:px-4 border border-[rgb(var(--border-control))] text-[rgb(var(--foreground))] hover:border-[rgb(var(--primary))] hover:text-[rgb(var(--primary))] rounded-xl font-semibold transition-all active:scale-[0.98]"
+                    className="press flex items-center justify-center gap-2.5 min-h-[48px] px-3 sm:px-6 sm:min-w-[11rem] border border-[rgb(var(--border-control))] text-[rgb(var(--foreground))] hover:border-[rgb(var(--primary))] hover:text-[rgb(var(--primary))] rounded-xl font-semibold transition-colors active:scale-[0.98]"
                   >
-                    <secondary.Icon aria-hidden="true" className="shrink-0" />
+                    <secondary.Icon aria-hidden="true" className="shrink-0 text-sm" />
                     <span className="sm:hidden">{t(shortLabel)}</span>
                     <span className="max-sm:hidden">{t(secondary.label)}</span>
                   </a>
