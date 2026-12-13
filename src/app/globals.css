@@ -2403,7 +2403,7 @@ html {
   height: 20%;
   background: radial-gradient(50% 50% at 50% 50%, rgb(var(--hs-cast) / calc(var(--hs-cast-a) * 0.8)), transparent 72%);
   transform: translateY(calc(var(--leave, 0) * 6cqw));
-  animation: hsFade 1.2s ease-out 0.7s backwards;
+  animation: hsFade 1.2s ease-out 0.95s backwards;
 }
 
 .hs-layer {
@@ -2427,7 +2427,7 @@ html {
   --w: 40cqw;
   --zi: 1;
   --hs-fog: 0.74;
-  --hs-enter: 0.3s;
+  --hs-enter: 0.55s;
   --hs-stagger: 0s;
 }
 .hs-back {
@@ -2436,7 +2436,7 @@ html {
   --w: 54cqw;
   --zi: 2;
   --hs-fog: 0.5;
-  --hs-enter: 0.42s;
+  --hs-enter: 0.66s;
   --hs-stagger: 0.05s;
 }
 .hs-main {
@@ -2444,7 +2444,7 @@ html {
   --y: 16cqw;
   --w: 78cqw;
   --zi: 4;
-  --hs-enter: 0.55s;
+  --hs-enter: 0.78s;
   --hs-stagger: 0.1s;
 }
 .hs-phone {
@@ -2452,7 +2452,7 @@ html {
   --y: 37cqw;
   --w: 21cqw;
   --zi: 7;
-  --hs-enter: 0.8s;
+  --hs-enter: 1.02s;
   --hs-stagger: 0.18s;
 }
 .hs-phone .hs-slot {
@@ -2602,19 +2602,19 @@ html {
   --x: 50.5%;
   --y: 68cqw;
   --zi: 5;
-  --hs-enter: 1.05s;
+  --hs-enter: 1.3s;
 }
 .hs-block-b {
   --x: 56.75%;
   --y: 68cqw;
   --zi: 8;
-  --hs-enter: 1.13s;
+  --hs-enter: 1.38s;
 }
 .hs-block-c {
   --x: 56.75%;
   --y: 74.25cqw;
   --zi: 8;
-  --hs-enter: 1.21s;
+  --hs-enter: 1.46s;
   background: rgb(var(--foreground));
   box-shadow: calc(var(--hs-dir) * var(--b) * 0.28) calc(var(--b) * 0.5) calc(var(--b) * 0.7) calc(var(--b) * -0.2) rgb(var(--hs-cast) / var(--hs-cast-a));
 }
@@ -2623,16 +2623,19 @@ html {
   background: rgb(var(--muted-foreground));
   box-shadow: none;
 }
-/* The freelance proof: three chips on one two-column grid. */
+/* The freelance proof: three chips on one two-column grid, standing on the
+   stage's bottom edge (their text does not scale with the stage, so they are
+   placed from the bottom and overlap the main screen's corner by whatever
+   is left). */
 .hs-proof {
   position: absolute;
   inset-inline-start: -3%;
-  top: 55.5cqw;
+  bottom: 0;
   z-index: 6;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
-  width: clamp(12.25rem, 42cqw, 14.5rem);
+  width: 14.5rem;
   text-align: start;
   pointer-events: none;
 }
@@ -2651,13 +2654,13 @@ html {
 }
 .hs-chip-rating {
   grid-column: 1 / -1;
-  --hs-enter: 1.15s;
+  --hs-enter: 1.4s;
 }
 .hs-chip-stat {
-  --hs-enter: 1.25s;
+  --hs-enter: 1.5s;
 }
 .hs-chip-stat + .hs-chip-stat {
-  --hs-enter: 1.33s;
+  --hs-enter: 1.58s;
 }
 .hs-chip-kicker {
   display: flex;
@@ -2717,7 +2720,7 @@ html {
   column-gap: 1rem;
   margin-top: 1.75rem;
   text-align: start;
-  animation: hsFade 0.7s ease-out 0.9s backwards;
+  animation: hsFade 0.7s ease-out 1.15s backwards;
 }
 /* A bank of fog under the words, so no line of the floor runs through them. */
 .hs-caption::before {
@@ -2885,6 +2888,20 @@ html {
     transform: translate3d(0, var(--hs-out-y), var(--hs-out-z));
   }
 }
+/* The first project's pictures wait a beat before they exist for the
+   browser: a lazy image that is not rendered is not requested, so nothing of
+   the stage is on the network while the headline paints. The frames show
+   the picture's tone meanwhile, and are still arriving from depth anyway.
+   Where `display` cannot be animated the rule does nothing and the pictures
+   simply load as any lazy image does. */
+.hs-wait img {
+  animation: hsWait 0s linear 0.45s backwards;
+}
+@keyframes hsWait {
+  from {
+    display: none;
+  }
+}
 @keyframes hsStep {
   from {
     transform: scaleX(0);
@@ -2995,6 +3012,28 @@ html {
   }
   .hero-title.text-display-lg {
     font-size: 4.4vw;
+  }
+  /* The caption gets the column's full width, with the controls on the
+     bars' row, as on phones. */
+  .hs-caption {
+    grid-template-areas: 'steps controls' 'text text';
+    align-items: center;
+    margin-top: 1rem;
+  }
+  .hs-steps {
+    margin-bottom: 0;
+  }
+  .hs-caption-text {
+    margin-top: 0.35rem;
+  }
+}
+/* 1280 to 1355: the page's floating buttons (the FAQ launcher over
+   WhatsApp, 90px in from the end edge) reach into the column. The caption
+   stops short of them, so the controls are never under a button on a short
+   screen. */
+@media (min-width: 80rem) {
+  .hs-caption {
+    padding-inline-end: max(0px, 678px - 50vw);
   }
 }
 

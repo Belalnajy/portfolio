@@ -33,8 +33,10 @@ import { STAGE_PROJECTS } from './stage-data';
  *   a plain swap. It never moves focus, and it listens to no touch or wheel
  *   event: a swipe over it scrolls the page as anywhere else.
  * - The server markup is the first project, at rest. The entrance is CSS, so
- *   it needs no script, and the pictures are lazy, low priority and smaller
- *   on screen than the headline, which stays the page's largest paint.
+ *   it needs no script. The pictures are lazy, low priority, requested a
+ *   beat after the first paint (`.hs-wait`) and smaller on screen than the
+ *   headline, which stays the page's largest paint; the walk itself only
+ *   starts once the page has loaded.
  *
  * Everything in the 3D plane is decoration (aria-hidden) except the proof
  * chips, which are real text inside an <aside>. Below 768px the chips are
@@ -101,7 +103,7 @@ const Face = ({ screen, slot, host, state, eager }) => {
           <span className="hs-dots" />
         </span>
       )}
-      <span className="hs-screen">
+      <span className={eager ? 'hs-screen' : 'hs-screen hs-wait'}>
         {/* Plain <img> with next/image's srcset: the stage needs no blur
             placeholder (the frame is painted in the picture's own tone) and
             must never be preloaded ahead of the headline. */}
