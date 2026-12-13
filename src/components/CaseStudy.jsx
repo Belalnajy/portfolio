@@ -17,7 +17,7 @@ import {
   FaChevronLeft,
   FaChevronRight,
 } from 'react-icons/fa';
-import { getTechIcon } from './Projects';
+import { getTechIcon } from './projects/tech';
 import IconDefaults from './IconDefaults';
 import LanguageToggle from './LanguageToggle';
 import ProjectKindLabel from './ProjectKindLabel';
@@ -36,14 +36,6 @@ import { CASE_STUDIES } from '../lib/case-studies';
 import Engagement from './engage/LazyEngagement';
 import { caseTarget } from '../lib/engage/shared';
 import { createI18nInstance, DEFAULT_LANGUAGE } from '../i18n';
-
-/**
- * The shared mobile card surface (.m-card in globals.css, phones only),
- * written out where a block needs its own padding: a max-md: utility cannot
- * override .m-card's, which is declared after Tailwind's utilities.
- */
-const M_CARD =
-  'max-md:bg-[rgb(var(--surface))] max-md:border max-md:border-[rgb(var(--border-subtle))] max-md:rounded-[var(--radius-card)] max-md:shadow-[var(--elev-1)]';
 
 /**
  * Long-form write-up for a single project. The per-project copy comes in via

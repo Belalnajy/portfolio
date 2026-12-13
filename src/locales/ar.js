@@ -1471,9 +1471,7 @@ const ar = {
           skills: 'المهارات',
           certifications: 'الشهادات',
           experience: 'الخبرة',
-          suite: 'منظومة المنتجات',
-          screens: 'الشاشات',
-          stack: 'التقنيات'
+          suite: 'منظومة المنتجات'
         }
       },
       v3_hero: {
@@ -1498,7 +1496,8 @@ const ar = {
           prev: 'الشاشة اللي قبلها',
           next: 'الشاشة اللي بعدها',
           open: '{{name}}: كبّر الصورة',
-          dialog: 'شاشات {{name}}'
+          dialog: 'شاشات {{name}}',
+          track: 'الشاشات'
         }
       },
       // v3 "sections" stream: the few labels its components add.

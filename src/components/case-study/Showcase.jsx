@@ -125,11 +125,15 @@ const Deck = ({ shots, host, active, setActive, onOpen, deckRef: ref }) => {
     return () => observer.disconnect();
   }, [ref]);
 
-  const posOf = (i) => {
+  // Where a screen stands relative to the one in front: 0, ±1, ±2, and ±3
+  // for anything further. `hide`: it has no place on stage (the far one of
+  // four, or past the second neighbour). The CSS only hides it when script
+  // is running; without script it keeps its place, so every screen shows.
+  const placeOf = (i) => {
     const rel = (((i - active) % count) + count) % count;
-    const pos = rel <= count / 2 ? rel : rel - count;
-    if (Math.abs(pos) > 2 || (Math.abs(pos) === 2 && count < 5)) return 'hidden';
-    return pos;
+    const offset = rel <= count / 2 ? rel : rel - count;
+    const far = Math.abs(offset) > 2;
+    return { pos: far ? Math.sign(offset) * 3 : offset, hide: far || (Math.abs(offset) === 2 && count < 5) };
   };
   const step = (by) => setActive((((active + by) % count) + count) % count);
   const Prev = rtl ? FaChevronRight : FaChevronLeft;
@@ -141,7 +145,7 @@ const Deck = ({ shots, host, active, setActive, onOpen, deckRef: ref }) => {
     <div className="max-md:hidden">
       <div ref={ref} className="cs-deck" data-live={live ? '' : undefined}>
         {shots.map((shot, i) => {
-          const pos = posOf(i);
+          const { pos, hide } = placeOf(i);
           const front = pos === 0;
           // Only the screen in front is offered to the keyboard and to
           // assistive technology; the two buttons under the deck bring the
@@ -149,7 +153,7 @@ const Deck = ({ shots, host, active, setActive, onOpen, deckRef: ref }) => {
           // one is in front. The neighbours stay clickable for a pointer.
           const aside = !front && !reduce;
           return (
-            <div key={shot.src} className="cs-deck-slot" data-pos={pos}>
+            <div key={shot.src} className="cs-deck-slot" data-pos={pos} data-hide={hide ? '' : undefined}>
               <ShotLink
                 shot={shot}
                 onActivate={() => (front || reduce ? onOpen(i) : setActive(i))}

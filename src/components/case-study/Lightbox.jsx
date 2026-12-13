@@ -120,7 +120,16 @@ const Lightbox = ({ shots, start = 0, label, onClose }) => {
       </div>
 
       <div className="relative flex-1 min-h-0">
-        <div ref={trackRef} className="cs-lightbox-track h-full">
+        {/* A scrolling region must be reachable by keyboard: it takes focus
+            (inside the trap, after Close) and has a name. The arrow keys
+            are handled on the dialog, so they step one screen at a time
+            here as everywhere else in it. */}
+        <div
+          ref={trackRef}
+          role="group"
+          aria-label={t('v3_casestudy.gallery.track')}
+          tabIndex={0}
+          className="cs-lightbox-track h-full focus-visible:[outline-offset:-3px]">
           {shots.map((shot, i) => (
             <figure
               key={shot.src}
