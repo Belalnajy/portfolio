@@ -69,9 +69,14 @@ export const useTilt = ({ ease = 0.12, gyro = true, scope = 'self' } = {}) => {
     const onLeave = () => aim(0, 0);
     // gamma: left/right, -90..90. beta: front/back, with ~45° as the angle a
     // phone is usually held at. A third of the range is a full tilt.
+    // Sensor noise below a fortieth of the range is ignored, so a phone lying
+    // still does not keep a frame loop alive.
     const onOrientation = (event) => {
       if (event.gamma === null || event.beta === null) return;
-      aim(event.gamma / 30, (event.beta - 45) / 30);
+      const x = Math.max(-1, Math.min(1, event.gamma / 30));
+      const y = Math.max(-1, Math.min(1, (event.beta - 45) / 30));
+      if (Math.abs(x - target.x) < 0.025 && Math.abs(y - target.y) < 0.025) return;
+      aim(x, y);
     };
 
     const pointerTarget = scope === 'window' ? window : element;
@@ -79,7 +84,9 @@ export const useTilt = ({ ease = 0.12, gyro = true, scope = 'self' } = {}) => {
       if (fine) {
         pointerTarget.addEventListener('pointermove', onPointer, { passive: true });
         if (scope !== 'window') element.addEventListener('pointerleave', onLeave, { passive: true });
-      } else if (gyro && 'DeviceOrientationEvent' in window && typeof window.DeviceOrientationEvent.requestPermission !== 'function') {
+      } else if (gyro && 'DeviceOrientationEvent' in window) {
+        // Never asks for permission: where the browser wants a prompt first
+        // (iOS), no events arrive and the stage simply rests.
         window.addEventListener('deviceorientation', onOrientation, { passive: true });
       }
     };
