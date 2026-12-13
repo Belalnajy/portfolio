@@ -27,6 +27,7 @@ const NextProject = ({ nav, home }) => {
   const Back = rtl ? FaArrowRight : FaArrowLeft;
   const Forward = rtl ? FaArrowLeft : FaArrowRight;
   const next = CASE_STUDIES[nav.next.slug];
+  const nextHost = next ? hostOf(next.appStoreUrl ? null : next.liveUrl) : '';
   const tag = nav.next.tag || (next?.industry ? t(`projects.industries.${next.industry}`) : '');
 
   return (
@@ -56,12 +57,12 @@ const NextProject = ({ nav, home }) => {
               </p>
             </div>
             {next && (
-              <div className="cs-next-cover max-md:order-1">
+              <div className={`cs-next-cover max-md:order-1 ${nextHost ? '' : 'cs-nohost'}`}>
                 <DeviceFrame
                   src={next.image}
                   alt=""
                   kind={frameKind(next.image, next.mockups)}
-                  host={hostOf(next.appStoreUrl ? null : next.liveUrl)}
+                  host={nextHost}
                   // Six elevenths of the 1104px card less its padding.
                   sizes="(min-width: 1152px) 530px, (min-width: 768px) 48vw, calc(100vw - 82px)"
                   style={{ viewTransitionName: `cover-${nav.next.slug}` }}

@@ -16,7 +16,12 @@ import { useFocusTrap } from '../../lib/useFocusTrap';
  * layer stack, Tab stays inside, and focus goes back to the screen that
  * opened it (useFocusTrap). A click on the dark area around a screen closes.
  *
- * - `shots`: [{ src, alt, w, h, blur, phone }].
+ * Each screen's box has its final shape and size before the large picture
+ * arrives, painted with the copy the page already loaded (`thumb`, else the
+ * blur placeholder); the large one fades in over it, so opening is never an
+ * empty scrim.
+ *
+ * - `shots`: [{ src, alt, w, h, blur, phone, thumb }].
  * - `start`: the index to open on. `onClose(index)`: the index it closed on.
  * - `label`: the dialog's accessible name.
  */
@@ -121,19 +126,29 @@ const Lightbox = ({ shots, start = 0, label, onClose }) => {
               key={shot.src}
               onClick={(event) => event.target === event.currentTarget && close()}
               className="h-full flex items-center justify-center px-4 sm:px-20 pb-6">
-              <Image
-                src={shot.src}
-                alt={shot.alt}
-                width={shot.w}
-                height={shot.h}
-                // A phone capture is limited by the screen's height, a
-                // desktop one by its width.
-                sizes={shot.phone ? '(min-width: 768px) 420px, 92vw' : '(min-width: 1640px) 1440px, 92vw'}
-                placeholder={shot.blur ? 'blur' : 'empty'}
-                blurDataURL={shot.blur}
-                loading={Math.abs(i - start) <= 1 ? 'eager' : 'lazy'}
-                className={`cs-lightbox-img shadow-2xl ${shot.phone ? 'rounded-[1.5rem]' : 'rounded-lg sm:rounded-xl'}`}
-              />
+              <div
+                className={`cs-lightbox-frame shadow-2xl ${shot.phone ? 'rounded-[1.5rem]' : 'rounded-lg sm:rounded-xl'}`}
+                style={{
+                  aspectRatio: `${shot.w} / ${shot.h}`,
+                  // The slide's width, the picture's own, or what the
+                  // screen's height allows: whichever is smallest.
+                  width: `min(100%, ${shot.w}px, calc((100dvh - 9.5rem) * ${(shot.w / shot.h).toFixed(4)}))`,
+                  backgroundImage: shot.thumb || shot.blur ? `url("${shot.thumb || shot.blur}")` : undefined,
+                }}>
+                <Image
+                  src={shot.src}
+                  alt={shot.alt}
+                  width={shot.w}
+                  height={shot.h}
+                  // A phone capture is limited by the screen's height, a
+                  // desktop one by its width.
+                  sizes={shot.phone ? '(min-width: 768px) 420px, 92vw' : '(min-width: 1640px) 1440px, 92vw'}
+                  loading={Math.abs(i - start) <= 1 ? 'eager' : 'lazy'}
+                  onLoad={(event) => event.currentTarget.setAttribute('data-loaded', '')}
+                  onError={(event) => event.currentTarget.setAttribute('data-loaded', '')}
+                  className="cs-lightbox-img"
+                />
+              </div>
             </figure>
           ))}
         </div>

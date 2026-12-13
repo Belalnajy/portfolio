@@ -18,7 +18,7 @@ const Lightbox = dynamic(() => import('./Lightbox'), { ssr: false });
  * The link takes focus on a click, so the lightbox can hand focus back to
  * it in browsers that do not focus a link on click.
  */
-const ShotLink = ({ shot, onActivate, className = '', children, ...rest }) => (
+export const ShotLink = ({ shot, onActivate, className = '', children, ...rest }) => (
   <a
     href={shot.src}
     target="_blank"
@@ -27,7 +27,7 @@ const ShotLink = ({ shot, onActivate, className = '', children, ...rest }) => (
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       event.preventDefault();
       event.currentTarget.focus({ preventScroll: true });
-      onActivate();
+      onActivate(event.currentTarget);
     }}
     className={className}
     {...rest}>
@@ -50,13 +50,44 @@ const Frame = ({ shot, host, sizes, className = '' }) => (
 );
 
 /** "See it large", in the corner of the screen that would open. */
-const Zoom = () => (
+export const Zoom = () => (
   <span
     aria-hidden="true"
     className="cs-deck-zoom inline-flex items-center justify-center size-10 rounded-full bg-[rgb(var(--scrim))]/80 text-[rgb(var(--on-scrim))] border border-[rgb(var(--on-scrim))]/25">
     <FaExpand className="text-sm" />
   </span>
 );
+
+/**
+ * The file the page has already loaded for a screen, if any: the picture
+ * inside `element` that is complete. The lightbox paints it under the large
+ * one while that loads.
+ */
+export const loadedSrc = (element) => {
+  for (const img of element?.querySelectorAll('img') ?? []) {
+    if (img.complete && img.naturalWidth > 0 && img.currentSrc) return img.currentSrc;
+  }
+  return undefined;
+};
+
+/**
+ * The lightbox, in a portal on <body> (a transformed ancestor would trap a
+ * fixed layer). `open` is null, or { index, thumbs }: the screen to start on
+ * and, per screen, the file already on the page.
+ */
+export const LightboxPortal = ({ shots, open, name, onClose }) => {
+  const { t } = useTranslation();
+  if (!open) return null;
+  return createPortal(
+    <Lightbox
+      shots={shots.map((shot, i) => ({ ...shot, phone: shot.kind === 'phone', thumb: open.thumbs?.[i] }))}
+      start={open.index}
+      label={t('v3_casestudy.gallery.dialog', { name })}
+      onClose={onClose}
+    />,
+    document.body,
+  );
+};
 
 /**
  * From 768px, three or more screens: a coverflow. The active screen stands
@@ -123,6 +154,7 @@ const Deck = ({ shots, host, active, setActive, onOpen, deckRef: ref }) => {
                 shot={shot}
                 onActivate={() => (front || reduce ? onOpen(i) : setActive(i))}
                 className="cs-deck-card group"
+                data-shot={i}
                 data-kind={shot.kind}
                 aria-label={t('v3_casestudy.gallery.open', { name: shot.alt })}
                 aria-hidden={aside ? 'true' : undefined}
@@ -171,7 +203,7 @@ const Solo = ({ shots, host, onOpen }) => {
   return (
     <div ref={ref} className="cs-solo-stage stage-3d max-md:hidden">
       <div className={`cs-solo-surface mx-auto ${pair ? 'grid grid-cols-2 gap-8 items-start' : 'max-w-4xl'} ${second && !pair ? 'pe-[9%] pb-[6%]' : ''}`}>
-        <ShotLink shot={main} onActivate={() => onOpen(0)} aria-label={label(main)} className="cs-solo group relative block rounded-xl">
+        <ShotLink shot={main} onActivate={() => onOpen(0)} data-shot={0} aria-label={label(main)} className="cs-solo group relative block rounded-xl">
           <Frame shot={main} host={host} sizes={pair ? '(min-width: 1152px) 536px, 46vw' : '(min-width: 944px) 896px, 90vw'} />
           <Zoom />
         </ShotLink>
@@ -179,6 +211,7 @@ const Solo = ({ shots, host, onOpen }) => {
           <ShotLink
             shot={second}
             onActivate={() => onOpen(1)}
+            data-shot={1}
             aria-label={label(second)}
             className={`cs-solo group block ${pair ? 'relative rounded-xl' : 'cs-solo-front absolute end-0 bottom-0 w-[22%] rounded-[1.75rem]'}`}>
             <Frame shot={second} host={host} sizes={pair ? '(min-width: 1152px) 536px, 46vw' : '(min-width: 944px) 200px, 20vw'} />
@@ -227,7 +260,7 @@ const PhoneLayout = ({ shots, host, onOpen }) => {
       {phone && (
         <div className="relative mx-auto w-[64vw] max-w-[270px]">
           <span aria-hidden="true" className="absolute -inset-x-[28%] inset-y-[8%] pointer-events-none bg-[radial-gradient(50%_50%_at_50%_50%,rgb(var(--accent-vivid)/0.2),transparent_70%)]" />
-          <ShotLink shot={phone.shot} onActivate={() => onOpen(phone.i)} aria-label={label(phone.shot)} className="press relative block rounded-[1.75rem]">
+          <ShotLink shot={phone.shot} onActivate={() => onOpen(phone.i)} data-shot={phone.i} aria-label={label(phone.shot)} className="press relative block rounded-[1.75rem]">
             <Frame shot={phone.shot} host={host} sizes="(max-width: 420px) 64vw, 270px" />
           </ShotLink>
         </div>
@@ -240,6 +273,7 @@ const PhoneLayout = ({ shots, host, onOpen }) => {
                 key={shot.src}
                 shot={shot}
                 onActivate={() => onOpen(i)}
+                data-shot={i}
                 aria-label={label(shot)}
                 className={`press block rounded-xl ${single ? 'w-full' : 'w-[85vw]'}`}>
                 {/* A slide is 85vw; a lone screen spans the column. */}
@@ -274,45 +308,51 @@ const PhoneLayout = ({ shots, host, onOpen }) => {
  * The project's screens as a showcase.
  *
  * `shots`: [{ src, alt, kind, w, h, blur }] in page order (desktop screens,
- * then the phone capture). A study with no gallery of its own passes its
- * cover, which is then shown as one frame. `name` labels the lightbox.
+ * then the phone capture). `name` labels the lightbox. `host` goes in the
+ * browser frames' address pill; without one the pill is not drawn.
  */
 const Showcase = ({ shots, host, name }) => {
-  const { t } = useTranslation();
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(null);
+  const rootRef = useRef(null);
   const deckRef = useRef(null);
   const count = shots.length;
+  // Opening notes, per screen, the file the page already shows for it (in
+  // whichever layout is on screen), for the lightbox to start from.
+  const thumbOf = (i) => {
+    for (const element of rootRef.current?.querySelectorAll(`[data-shot="${i}"]`) ?? []) {
+      const src = loadedSrc(element);
+      if (src) return src;
+    }
+    return undefined;
+  };
+  const openAt = (index) => setOpen({ index, thumbs: shots.map((_, i) => thumbOf(i)) });
 
   return (
-    <>
-      <PhoneLayout shots={shots} host={host} onOpen={setOpen} />
+    <div ref={rootRef} className={host ? undefined : 'cs-nohost'}>
+      <PhoneLayout shots={shots} host={host} onOpen={openAt} />
       {count >= 3 ? (
-        <Deck shots={shots} host={host} active={active} setActive={setActive} onOpen={setOpen} deckRef={deckRef} />
+        <Deck shots={shots} host={host} active={active} setActive={setActive} onOpen={openAt} deckRef={deckRef} />
       ) : (
-        <Solo shots={shots} host={host} onOpen={setOpen} />
+        <Solo shots={shots} host={host} onOpen={openAt} />
       )}
-      {open !== null &&
-        createPortal(
-          <Lightbox
-            shots={shots.map((shot) => ({ ...shot, phone: shot.kind === 'phone' }))}
-            start={open}
-            label={t('v3_casestudy.gallery.dialog', { name })}
-            onClose={(index) => {
-              setOpen(null);
-              // The deck comes back showing the screen the visitor stopped
-              // on, and focus goes to it: the card that opened the lightbox
-              // is a neighbour now, out of the keyboard's reach.
-              if (count < 3 || !Number.isInteger(index) || index === active) return;
-              setActive(index);
-              requestAnimationFrame(() =>
-                deckRef.current?.querySelector('[data-pos="0"] a')?.focus({ preventScroll: true }),
-              );
-            }}
-          />,
-          document.body,
-        )}
-    </>
+      <LightboxPortal
+        shots={shots}
+        open={open}
+        name={name}
+        onClose={(index) => {
+          setOpen(null);
+          // The deck comes back showing the screen the visitor stopped on,
+          // and focus goes to it: the card that opened the lightbox is a
+          // neighbour now, out of the keyboard's reach.
+          if (count < 3 || !Number.isInteger(index) || index === active) return;
+          setActive(index);
+          requestAnimationFrame(() =>
+            deckRef.current?.querySelector('[data-pos="0"] a')?.focus({ preventScroll: true }),
+          );
+        }}
+      />
+    </div>
   );
 };
 

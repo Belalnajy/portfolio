@@ -24,13 +24,14 @@ import ProjectKindLabel from './ProjectKindLabel';
 import { frameKind, hostOf } from './DeviceFrame';
 import HeroStage from './case-study/HeroStage';
 import { Chapter, ChapterHeader, ChapterRail } from './case-study/Chapters';
-import Showcase from './case-study/Showcase';
+import Showcase, { LightboxPortal, loadedSrc } from './case-study/Showcase';
 import NextProject from './case-study/NextProject';
 import { useReducedMotion } from './case-study/use-reduced-motion';
 import { coverMeta } from '../lib/cover-meta';
 import { galleryMeta } from '../lib/gallery-meta';
 import { asArray } from '../lib/as-array';
 import { useTheme } from '../lib/useTheme';
+import { useTilt } from '../lib/use-tilt';
 import { CASE_STUDIES } from '../lib/case-studies';
 import Engagement from './engage/LazyEngagement';
 import { caseTarget } from '../lib/engage/shared';
@@ -113,6 +114,7 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
   // The sticky bar on phones repeats the closing card's two actions, so it
   // steps away once that card is on screen, and stays away below it.
   const ctaRef = useRef(null);
+  const ctaStage = useTilt({ ease: 0.09 });
   const storyRef = useRef(null);
   const [ctaReached, setCtaReached] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -143,8 +145,12 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
 
   // The screens. The opening stage borrows two of them: the first desktop
   // screen stands behind the cover, the phone capture in front of it. The
-  // showcase lists them all, desktop screens first; a study without a
-  // gallery shows its cover there, as one frame.
+  // showcase lists them all, desktop screens first.
+  // A study without a gallery has its cover and nothing else: the opening
+  // shows it once, smaller and in its own shape, and the cover itself opens
+  // the lightbox; there is no showcase to repeat it in.
+  const thin = !(gallery?.length > 0);
+  const [coverOpen, setCoverOpen] = useState(null);
   const name = CASE_STUDIES[slug]?.name || copy.title;
   const wideShots = (gallery ?? []).filter((src) => !isPhoneShot(src));
   const phoneShot = (gallery ?? []).find(isPhoneShot);
@@ -164,11 +170,11 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
       : [{ src: image, alt: copy.title, kind: frameKind(image, mockups), ...coverMeta(image) }];
 
   const chapters = CHAPTERS.filter(({ key }) => copy[key]);
-  // The showcase is the last numbered chapter.
-  const total = chapters.length + 1;
+  // The showcase, where there is one, is the last numbered chapter.
+  const total = chapters.length + (thin ? 0 : 1);
   const railItems = [
     ...chapters.map(({ key }) => ({ id: key, label: t(`case_studies.sections.${key}`) })),
-    { id: 'screens', label: t('case_studies.screens_title') },
+    ...(thin ? [] : [{ id: 'screens', label: t('case_studies.screens_title') }]),
   ];
 
   const factLabel =
@@ -290,9 +296,17 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
 
         {/* The stage. Its padding is the room the layers standing off the
             cover need (a screen behind its top, the phone past its bottom),
-            fixed in CSS, so nothing moves when an image arrives. */}
+            fixed in CSS, so nothing moves when an image arrives. Between 768
+            and 1280 it is inset, so those layers stay inside the viewport. A
+            lone cover stands on a smaller stage: 720px, where one screenshot
+            stays sharp. */}
         <div className="container mx-auto px-5 sm:px-6 relative z-10">
-          <div className={`mx-auto max-w-[65rem] md:max-xl:px-[5%] pb-[10%] max-md:pt-10 max-md:pb-[16%] ${wideShots[0] ? 'pt-28' : 'pt-20'}`}>
+          <div
+            className={`mx-auto max-md:pt-10 ${
+              thin
+                ? 'max-w-[45rem] pt-20 pb-[7%] max-md:pb-[12%]'
+                : `max-w-[65rem] md:max-xl:px-[5%] pb-[10%] max-md:pb-[16%] ${wideShots[0] ? 'pt-28' : 'pt-20'}`
+            }`}>
             <HeroStage
               slug={slug}
               image={image}
@@ -301,9 +315,27 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
               host={host}
               back={wideShots[0]}
               phone={phoneShot}
+              natural={thin}
+              sizes={
+                thin
+                  ? // The 720px stage, then the viewport less the page gutters.
+                    '(min-width: 768px) 720px, calc(100vw - 40px)'
+                  : // The 1040px stage; below 1280 it is inset by 5% a side,
+                    // and on a phone it spans the viewport less the gutters.
+                    '(min-width: 1280px) 1040px, (min-width: 768px) 86vw, calc(100vw - 40px)'
+              }
+              zoom={
+                thin
+                  ? {
+                      label: t('v3_casestudy.gallery.open', { name: copy.title }),
+                      onOpen: (link) => setCoverOpen({ index: 0, thumbs: [loadedSrc(link)] }),
+                    }
+                  : undefined
+              }
             />
           </div>
         </div>
+        {thin && <LightboxPortal shots={shots} open={coverOpen} name={name} onClose={() => setCoverOpen(null)} />}
       </section>
 
       {/* Facts band: role, scope and audience across, then the stack and the
@@ -395,7 +427,9 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
 
       {/* Screens from the live product, as the last chapter: a deck from 768
           up, a snap rail on a phone, and a lightbox to see one large
-          (Showcase.jsx). A band of its own, lit from the middle. */}
+          (Showcase.jsx). A band of its own, lit from the middle. A study with
+          no gallery has none: its one picture is in the opening. */}
+      {!thin && (
       <section
         id="screens"
         aria-labelledby="screens-title"
@@ -410,6 +444,7 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
           </div>
         </div>
       </section>
+      )}
 
       {/* Reactions and comments, before the closing call to action. The
           project lists link here (#comments); scroll-mt clears the sticky
@@ -418,31 +453,39 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
         <Engagement target={caseTarget(slug)} />
       </div>
 
-      {/* Closing CTA */}
-      <section ref={ctaRef} className="container mx-auto px-5 sm:px-6 max-w-4xl pb-20 max-md:pb-10">
-        <Reveal y={24} duration={0.5}
-          className={`glass-card rounded-2xl border border-[rgb(var(--border))]/50 p-6 sm:p-10 text-center m-card`}
-        >
-          <h2 className="text-2xl sm:text-3xl font-bold mb-3 max-md:font-display max-md:text-[1.5rem] max-md:leading-[1.2] max-md:rtl:leading-[1.5]">
-            {t('case_studies.cta_title')}
-          </h2>
-          <p className="text-[rgb(var(--muted-foreground))] mb-7 leading-relaxed max-md:mb-6">
-            {t('case_studies.cta_subtitle')}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <a
-              href={contactHref}
-              className="press inline-flex items-center justify-center min-h-[48px] px-6 rounded-xl font-semibold bg-gradient-to-r from-[rgb(var(--accent))] to-[rgb(var(--accent-hover))] hover:from-[rgb(var(--accent-hover))] hover:to-[rgb(var(--accent))] text-[rgb(var(--accent-contrast))] shadow-lg transition-all active:scale-[0.98]"
-            >
-              {t('case_studies.cta_button')}
-            </a>
-            <a
-              href={`${home}/work`}
-              className="press inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-xl font-semibold glass-card border border-[rgb(var(--border))] hover:bg-[rgb(var(--muted))]/40 transition-colors"
-            >
-              <Back className="text-xs" />
-              {t('case_studies.back')}
-            </a>
+      {/* Closing call to action: the home page's copper-edged slab (CtaBand's
+          styles, reused), with this page's own copy and its two actions. It
+          turns a little towards the pointer; the band of light crosses it
+          once when it comes on screen. The phone's sticky bar steps away
+          when this section is reached (ctaRef). */}
+      <section ref={ctaRef} className="container mx-auto px-5 sm:px-6 max-w-6xl pb-20 max-md:pb-10">
+        <Reveal near y={24} duration={0.6}>
+          <div ref={ctaStage} className="cs-cta cta-stage stage-3d">
+            <div className="cta-slab tilt-surface text-start">
+              <span aria-hidden="true" className="cta-sweep" />
+              <span aria-hidden="true" className="cta-blocks">
+                <i />
+                <i />
+                <i />
+              </span>
+              <div className="cta-copy slide-1">
+                <h2 className="font-display text-2xl lg:text-[1.75rem] font-bold text-[rgb(var(--foreground))] leading-snug rtl:leading-[1.6] max-md:text-[1.375rem]">
+                  {t('case_studies.cta_title')}
+                </h2>
+                <p className="text-sm md:text-base text-[rgb(var(--muted-foreground))] mt-1.5 max-md:mt-2 leading-relaxed max-w-xl">
+                  {t('case_studies.cta_subtitle')}
+                </p>
+              </div>
+              <div className="cta-actions slide-2">
+                <a href={contactHref} className="cta-primary press">
+                  {t('case_studies.cta_button')}
+                </a>
+                <a href={`${home}/work`} className="cta-secondary press">
+                  <Back aria-hidden="true" className="text-xs shrink-0" />
+                  {t('case_studies.back')}
+                </a>
+              </div>
+            </div>
           </div>
         </Reveal>
       </section>
