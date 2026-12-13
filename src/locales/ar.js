@@ -1475,6 +1475,16 @@ const ar = {
           screens: 'الشاشات',
           stack: 'التقنيات'
         }
+      },
+      v3_casestudy: {
+        chapters: 'في الصفحة دي',
+        links: 'الروابط',
+        gallery: {
+          prev: 'الشاشة اللي قبلها',
+          next: 'الشاشة اللي بعدها',
+          open: '{{name}}: كبّر الصورة',
+          dialog: 'شاشات {{name}}'
+        }
       }
     }
 };

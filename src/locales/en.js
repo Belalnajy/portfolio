@@ -1476,6 +1476,16 @@ const en = {
           screens: 'Screens',
           stack: 'Stack'
         }
+      },
+      v3_casestudy: {
+        chapters: 'In this case study',
+        links: 'Links',
+        gallery: {
+          prev: 'Previous screen',
+          next: 'Next screen',
+          open: '{{name}}: view large',
+          dialog: '{{name}}: screens'
+        }
       }
     }
 };
