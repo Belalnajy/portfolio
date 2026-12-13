@@ -79,22 +79,22 @@ export const CASE_STUDIES = {
   },
   opptmakers: {
     name: 'Opportunities Makers',
-    image: '/covers/opptmakers.webp',
+    image: '/covers/opptmakers-b.webp',
     // Private internal system: described, never linked (owner, 2026-12-09).
     stack: ['Next.js', 'NestJS', 'PostgreSQL', 'React', 'Tailwind', 'Docker'],
     industry: 'systems',
-    mockups: ['/covers/opptmakers.webp'],
+    mockups: ['/covers/opptmakers-b.webp'],
     featured: true,
     updated: '2026-11-11',
     gallery: ['/gallery/opptmakers-d1.webp', '/gallery/opptmakers-d2.webp', '/gallery/opptmakers-d3.webp', '/gallery/opptmakers-d4.webp', '/gallery/opptmakers-m.webp'],
   },
   'opptmakers-platforms': {
     name: 'Opportunities Makers Platforms',
-    image: '/covers/opptmakers-platforms.webp',
+    image: '/covers/opptmakers-platforms-b.webp',
     // Private internal system: described, never linked (owner, 2026-12-09).
     stack: ['Next.js', 'NestJS', 'PostgreSQL', 'React', 'Tailwind', 'Docker'],
     industry: 'systems',
-    mockups: ['/covers/opptmakers-platforms.webp'],
+    mockups: ['/covers/opptmakers-platforms-b.webp'],
     featured: true,
     updated: '2026-11-11',
     gallery: ['/gallery/opptmakers-platforms-d1.webp', '/gallery/opptmakers-platforms-d2.webp', '/gallery/opptmakers-platforms-d3.webp', '/gallery/opptmakers-platforms-d4.webp', '/gallery/opptmakers-platforms-m.webp'],
