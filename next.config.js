@@ -125,9 +125,13 @@ const nextConfig = {
     // shared less finely between routes: going from the home page to /work
     // downloads about 64 KB instead of 26 KB, to a case study the same
     // either way. At 100 KB it was 14 scripts and half the gain.
-    turbopackChunking: {
-      minChunkSize: 250000,
-    },
+    // Production builds only: under `next dev` the merged chunks changed on
+    // every compile, and the page reloaded in a loop ("HMR hash mismatch").
+    ...(isProduction && {
+      turbopackChunking: {
+        minChunkSize: 250000,
+      },
+    }),
   },
   // The case-study share cards read their cover from public/ with sharp at
   // build time, and the path is only known per slug, so the file tracer
