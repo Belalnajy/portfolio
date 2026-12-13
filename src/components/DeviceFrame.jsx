@@ -1,7 +1,6 @@
 import Image, { getImageProps } from 'next/image';
 import { coverMeta } from '../lib/cover-meta';
 import { COVER_RATIO, fitFor } from '../lib/device-frame';
-import FrameTilt from './projects/FrameTilt';
 
 /**
  * One frame for every project picture, so the whole archive reads as one set:
@@ -78,26 +77,20 @@ const BrowserBar = ({ host }) => (
  * - `preload`: the page's LCP image only. Fetched with the document.
  * - `className`: the outer frame; `imageClassName`: the <img>.
  * - `style`: the outer frame (a view-transition name goes here).
- * - `alignBar`: in a grid of frames, a bare frame keeps an empty band where
- *   the bar would be, so its screen and the title under it line up with the
- *   browser-framed neighbours.
+ * - `alignBar`: in a grid of frames, a bare frame is as tall as its
+ *   browser-framed neighbours (bar included), so the tops of the frames and
+ *   the titles under them line up. The picture is shown whole inside it.
  * - `overlay`: drawn over the picture, inside the screen (the scenes put a
  *   FramePreview here).
  * - `hold`: keep the frame but do not fetch its picture yet (the screen is
  *   empty until the caller clears it). For a decorative picture that the
  *   browser's own lazy-loading would fetch too early. Only for a picture
  *   with no blur placeholder and no `preload`; ignored otherwise.
- *
- * Depth (all optional, all at rest without script and under reduced motion;
- * see "Depth" in globals.css and lib/use-tilt.js):
- * - `tilt`: the frame becomes its own small stage and turns towards the
- *   pointer over it, or with the phone's tilt. For a frame that stands alone.
- * - `float`: 1 to 4. Inside someone else's stage (a `.tilt-surface` whose
- *   ancestor carries the tilt values), lifts the frame that many steps off
- *   the surface, so it slides against its neighbours as the stage turns.
- *   Ignored with `tilt`.
- * - `glare`: a band of light across the screen that follows the same tilt
- *   values (the stage's, or the frame's own with `tilt`); invisible at rest.
+ * - `glare`: a band of light across the screen that follows the tilt values
+ *   of the stage the frame stands in (--tilt-x / --tilt-y, lib/use-tilt.js);
+ *   invisible at rest, without script and under reduced motion. A frame has
+ *   no tilt of its own: the scenes, the cards and the sheet each turn the
+ *   surface it stands on.
  */
 const DeviceFrame = ({
   src,
@@ -113,16 +106,18 @@ const DeviceFrame = ({
   style,
   alignBar = false,
   overlay = null,
-  tilt = false,
-  float = 0,
   glare = false,
   hold = false,
 }) => {
   const meta = metaProp ?? coverMeta(src);
   const box = ratio === 'natural' ? meta.w / meta.h : ratio;
-  const fit = fitFor(meta, box);
   const phone = kind === 'phone';
-  const depth = tilt ? 'tilt-surface' : float ? `depth-${Math.min(4, Math.max(1, Math.round(float)))}` : '';
+  // A composed cover among browser frames (`alignBar`): its screen is as tall
+  // as a browser frame's bar and screen together, so both kinds have the same
+  // outer box. The picture is shown whole in the middle of it, over its own
+  // blur placeholder, which fills the two thin bands in the picture's colours.
+  const tall = kind === 'bare' && alignBar && box === COVER_RATIO;
+  const fit = tall ? 'contain' : fitFor(meta, box);
 
   // A filled screen keeps its top (the header of the site); a picture shown
   // whole sits in the middle of the box.
@@ -135,10 +130,21 @@ const DeviceFrame = ({
 
   const screen = (
     <div
-      className={`relative overflow-hidden ${box === COVER_RATIO ? 'aspect-[96/50]' : ''} ${
-        fit === 'contain' ? 'bg-[rgb(var(--muted))]/60' : ''
-      } ${phone ? 'df-phone-screen' : ''}`}
-      style={box === COVER_RATIO ? undefined : { aspectRatio: `${meta.w} / ${meta.h}` }}>
+      className={`relative overflow-hidden ${
+        tall
+          ? // The cover box plus the bar: 24px (28px from sm) and its 1px rule.
+            'h-0 pb-[calc(52.0833%+25px)] sm:pb-[calc(52.0833%+29px)]'
+          : box === COVER_RATIO
+            ? 'aspect-[96/50]'
+            : ''
+      } ${fit === 'contain' && !(tall && meta.blur) ? 'bg-[rgb(var(--muted))]/60' : ''} ${phone ? 'df-phone-screen' : ''}`}
+      style={
+        tall
+          ? meta.blur && { backgroundImage: `url("${meta.blur}")`, backgroundSize: 'cover', backgroundPosition: 'center' }
+          : box === COVER_RATIO
+            ? undefined
+            : { aspectRatio: `${meta.w} / ${meta.h}` }
+      }>
       {framed ? (
         <Image
           src={src}
@@ -184,7 +190,7 @@ const DeviceFrame = ({
     frame = (
       // The outer box is only the size (and the container the body's
       // proportions are measured against); the body is the phone.
-      <div style={style} className={`df-phone ${depth} ${className}`}>
+      <div style={style} className={`df-phone ${className}`}>
         <div className="df-phone-body">{screen}</div>
       </div>
     );
@@ -192,23 +198,14 @@ const DeviceFrame = ({
     frame = (
       <div
         style={style}
-        className={`df overflow-hidden rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface))] ${depth} ${className}`}>
+        className={`df overflow-hidden rounded-xl border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface))] ${className}`}>
         {kind === 'browser' && <BrowserBar host={host} />}
         {screen}
       </div>
     );
-    if (kind === 'bare' && alignBar) {
-      frame = (
-        <div>
-          {/* The bar's height: 24px (28px from sm) plus its 1px rule. */}
-          <div aria-hidden="true" className="h-[25px] sm:h-[29px]" />
-          {frame}
-        </div>
-      );
-    }
   }
 
-  return tilt ? <FrameTilt>{frame}</FrameTilt> : frame;
+  return frame;
 };
 
 export default DeviceFrame;

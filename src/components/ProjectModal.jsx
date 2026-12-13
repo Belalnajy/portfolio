@@ -45,11 +45,14 @@ const useIsMobile = () => {
 const SheetCover = ({ project }) => {
   const stage = useTilt({ gyro: false });
   const kind = frameKind(project.image, project.mockups);
-  const phone = kind === 'phone' ? null : project.phone;
+  // A browser-framed cover gets the phone view in front of it. A composed
+  // cover (the registry's `mockups`) already shows its own devices, and a
+  // phone-framed one is the phone view.
+  const phone = kind === 'browser' ? project.phone : null;
   return (
-    <div className="sheet-hero px-3 pt-3 sm:px-10 sm:pt-8">
-      <div ref={stage} className="stage-3d sheet-stage" data-phone={phone ? '' : undefined}>
-        <div className="tilt-surface sheet-plane">
+    <div className="pj-sheet-hero px-3 pt-3 sm:px-10 sm:pt-8">
+      <div ref={stage} className="stage-3d pj-sheet-stage" data-phone={phone ? '' : undefined}>
+        <div className="tilt-surface pj-sheet-plane">
           <DeviceFrame
             src={project.image}
             alt={project.title}
@@ -61,7 +64,7 @@ const SheetCover = ({ project }) => {
             sizes="(min-width: 896px) 760px, (min-width: 640px) 80vw, calc(100vw - 48px)"
           />
           {phone && (
-            <div aria-hidden="true" className="sheet-phone">
+            <div aria-hidden="true" className="pj-sheet-phone">
               <DeviceFrame src={phone} alt="" kind="phone" ratio="natural" meta={PHONE_SHOT} sizes="(min-width: 640px) 124px, 17vw" />
             </div>
           )}
@@ -239,7 +242,7 @@ const ProjectModal = ({ project, isOpen, onClose }) => {
                     {/* Main details */}
                     <div className="flex-1 space-y-6 min-w-0">
                       <div>
-                        <h3 id={`sheet-title-${project.slug}`} className="text-2xl sm:text-3xl md:text-4xl font-bold text-[rgb(var(--foreground))] mb-3 text-start leading-tight">
+                        <h3 id={`sheet-title-${project.slug}`} className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-[rgb(var(--foreground))] mb-3 text-start leading-tight text-balance rtl:leading-[1.4]">
                           {project.title}
                         </h3>
                         <ProjectKindLabel kind={project.kind} className="mb-3 sm:mb-4" />

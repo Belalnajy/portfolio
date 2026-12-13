@@ -1489,7 +1489,8 @@ const ar = {
       v3_projects: {
         wall_label: 'باقي المشاريع في الأرشيف',
         wall_pause: 'إيقاف حركة المشاريع',
-        wall_play: 'تشغيل حركة المشاريع'
+        wall_play: 'تشغيل حركة المشاريع',
+        wall_skip: 'تخطّى حائط المشاريع'
       },
       v3_casestudy: {
         chapters: 'في الصفحة دي',
