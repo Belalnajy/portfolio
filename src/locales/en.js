@@ -1476,6 +1476,14 @@ const en = {
           screens: 'Screens',
           stack: 'Stack'
         }
+      },
+      v3_hero: {
+        stage_label: 'Featured projects showcase',
+        prev: 'Previous project',
+        next: 'Next project',
+        pause: 'Pause the showcase',
+        play: 'Play the showcase',
+        position: 'Project {{n}} of {{count}}'
       }
     }
 };

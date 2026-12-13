@@ -5,6 +5,8 @@ import { useTranslation, Trans } from 'react-i18next';
 import { useCtaVariant } from '../lib/use-cta-variant';
 import { FACTS } from '../lib/facts';
 import BlockNumber from './BlockNumber';
+import HeroBackdrop from './hero/HeroBackdrop';
+import HeroStage from './hero/HeroStage';
 
 /**
  * Type-first hero with a freelance proof panel. The H1 is the offer, not the
@@ -24,16 +26,10 @@ const Hero = () => {
     <section
       id="home"
       className="md:min-h-[100svh] flex flex-col relative overflow-hidden bg-[rgb(var(--background))]">
-      {/* Backdrop: quiet dot grid + one copper glow. No canvas, no JS. */}
-      <div className="absolute inset-0 dot-grid [mask-image:radial-gradient(ellipse_70%_60%_at_50%_40%,black,transparent)]" aria-hidden="true" />
-      <div className="max-md:hidden absolute -top-40 start-1/4 w-[36rem] h-[36rem] bg-[rgb(var(--accent))]/8 rounded-full blur-[140px] pointer-events-none" aria-hidden="true" />
-      {/* Phones: the same warm light as a plain gradient. A 140px blur over a
-          36rem box is one of the most expensive things a phone can be asked
-          to paint, and it sat behind the LCP text. */}
-      <div
-        className="md:hidden absolute inset-x-0 top-0 h-[40rem] pointer-events-none bg-[radial-gradient(70%_55%_at_15%_12%,rgb(var(--accent)/0.14),transparent_72%)] rtl:bg-[radial-gradient(70%_55%_at_85%_12%,rgb(var(--accent)/0.14),transparent_72%)]"
-        aria-hidden="true"
-      />
+      {/* Backdrop: the copper light from the top start corner. The floor
+          and its horizon belong to the stage (hero/HeroBackdrop.jsx).
+          Gradients and a few SVG strokes: no canvas, no blur, no JS. */}
+      <HeroBackdrop />
 
       {/* Phones: no full-height hero. It left a scroll cue floating in
           ~300px of empty ink under the proof panel. */}
@@ -41,9 +37,9 @@ const Hero = () => {
         {/* pb-24: the floating controls sit in the bottom corners (the FAQ
             launcher at the end from md, the theme toggle at the start from
             xl), and at 1024px the launcher covered the panel's corner. */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 max-md:gap-7 lg:gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 max-md:gap-6 lg:gap-8 items-center">
           {/* ============ Type column ============ */}
-          <div className="lg:col-span-8 text-start">
+          <div className="lg:col-span-7 text-start">
             {/* Status row. On phones only "open to freelance" stays a pill;
                 Now and the city drop to one quiet line under it (three
                 stacked pills took ~150px before the heading). */}
@@ -76,7 +72,7 @@ const Hero = () => {
 
             {/* The offer is the page's heading. On phones .type-display (the
                 mobile display size) takes over from text-display-lg. */}
-            <h1 className="font-display text-display-lg type-display font-bold text-[rgb(var(--foreground))] mb-6 max-md:mb-5 max-w-3xl">
+            <h1 className="hero-title font-display text-display-lg type-display font-bold text-[rgb(var(--foreground))] mb-6 max-md:mb-5 max-w-3xl">
               {/* The sentence acts itself out, once, in CSS (.hero-zero and
                   .hero-stuck in globals.css): "from zero" starts as an empty
                   outline and fills in; "got stuck" starts knocked out of line
@@ -90,7 +86,7 @@ const Hero = () => {
             {/* Role line. The proof (projects, clients) is the stat card in
                 the panel beside it, so it is not repeated here. */}
             <p
-              className="animate-riseIn text-sm sm:text-base font-semibold tracking-[0.25em] uppercase text-[rgb(var(--primary))] mb-8 max-md:text-xs max-md:tracking-[0.14em] max-md:mb-7 max-md:text-balance"
+              className="animate-riseIn text-sm sm:text-base font-semibold tracking-[0.25em] lg:max-xl:tracking-[0.16em] uppercase text-[rgb(var(--primary))] mb-8 max-md:text-xs max-md:tracking-[0.14em] max-md:mb-7 max-md:text-balance"
               style={{ animationDelay: '0.18s' }}>
               {t('hero.role_line')}
             </p>
@@ -113,7 +109,7 @@ const Hero = () => {
                 href="#contact"
                 onClick={() => trackCtaClick('hero_main')}
                 data-metal=""
-                className="press relative overflow-hidden bg-gradient-to-r from-[rgb(var(--accent))] to-[rgb(var(--accent-hover))] hover:from-[rgb(var(--accent-hover))] hover:to-[rgb(var(--accent))] text-[rgb(var(--accent-contrast))] px-8 py-2 min-h-[52px] rounded-xl max-md:rounded-[var(--radius-btn,0.875rem)] font-semibold leading-snug shadow-lg max-md:shadow-[0_10px_28px_-12px_rgb(var(--accent)/0.7)] transition-all inline-flex items-center justify-center me-3 max-md:me-0 max-md:w-full max-md:text-[17px]">
+                className="press relative overflow-hidden bg-gradient-to-r from-[rgb(var(--accent))] to-[rgb(var(--accent-hover))] hover:from-[rgb(var(--accent-hover))] hover:to-[rgb(var(--accent))] text-[rgb(var(--accent-contrast))] px-8 py-2 min-h-[52px] rounded-xl max-md:rounded-[var(--radius-btn,0.875rem)] font-semibold leading-snug shadow-lg max-md:shadow-[0_10px_28px_-12px_rgb(var(--accent)/0.7)] transition-all inline-flex items-center justify-center me-3 max-md:me-0 lg:max-xl:me-0 max-md:w-full max-md:text-[17px]">
                 {/* Both wordings share one grid cell, the inactive one
                     invisible, so the button is as wide as the longer wording
                     in either language. The server renders A and the stored
@@ -135,7 +131,7 @@ const Hero = () => {
 
               {/* The profiles stay together: they never wrap apart. */}
               <span className="inline-flex items-center gap-1 whitespace-nowrap max-md:order-2 max-md:ms-auto">
-                <span className="hidden sm:block w-px h-6 me-2 bg-[rgb(var(--border))]" aria-hidden="true" />
+                <span className="hidden sm:block lg:max-xl:hidden w-px h-6 me-2 bg-[rgb(var(--border))]" aria-hidden="true" />
                 <a
                   href="https://github.com/Belalnajy"
                   target="_blank"
@@ -164,95 +160,57 @@ const Hero = () => {
             </div>
           </div>
 
-          {/* ============ Freelance proof, phones ============ */}
-          {/* One compact card instead of the tall panel: the rating and the
-              two counts side by side, so the proof is still in the first
-              screen without pushing the projects a screen further down. */}
-          <aside
-            className="md:hidden animate-fadeInUp"
-            style={{ animationDelay: '0.2s' }}
-            aria-label={t('hero.freelance_title')}>
-            <div className="rounded-[var(--radius-card,1.25rem)] border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface))]/80 shadow-[var(--elev-1)] px-4 pt-3.5 pb-4 text-start">
-              <div className="flex items-center justify-between gap-3 mb-3">
-                <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] rtl:tracking-normal text-[rgb(var(--primary))]">
-                  <FaCheckCircle aria-hidden="true" />
-                  {t('hero.freelance_title')}
-                </p>
-                <span className="flex items-center gap-0.5" aria-hidden="true">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <FaStar key={i} className="text-[rgb(var(--accent-vivid))] text-[11px]" />
+          {/* ============ The work stage ============ */}
+          {/* The flagship projects as objects in space (hero/HeroStage.jsx).
+              From md it also carries the freelance proof, as chips at depth;
+              on phones it is a compact stage under the call to action, and
+              the proof stays the card below it. */}
+          <div className="lg:col-span-5 min-w-0">
+            <HeroStage />
+
+            {/* ============ Freelance proof, compact ============ */}
+            {/* Where the stage is too small to carry the proof as chips
+                (phones, and the narrow column from 1024 to 1279): one compact
+                card under it, the rating and the two counts side by side. */}
+            <aside
+              className="md:max-lg:hidden xl:hidden mt-6 animate-fadeInUp"
+              style={{ animationDelay: '0.2s' }}
+              aria-label={t('hero.freelance_title')}>
+              <div className="rounded-[var(--radius-card,1.25rem)] border border-[rgb(var(--border-subtle))] bg-[rgb(var(--surface))]/80 shadow-[var(--elev-1)] px-4 pt-3.5 pb-4 text-start">
+                <div className="flex items-center justify-between gap-3 mb-3">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] rtl:tracking-normal text-[rgb(var(--primary))]">
+                    <FaCheckCircle aria-hidden="true" />
+                    {t('hero.freelance_title')}
+                  </p>
+                  <span className="flex items-center gap-0.5" aria-hidden="true">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <FaStar key={i} className="text-[rgb(var(--accent-vivid))] text-[11px]" />
+                    ))}
+                  </span>
+                </div>
+                {/* divide-x is logical in Tailwind 4, so the rules sit
+                    between the columns in Arabic too. */}
+                <div className="grid grid-cols-3 divide-x divide-[rgb(var(--border-subtle))]">
+                  {[
+                    { value: '5.0', label: t('hero.freelance_platforms') },
+                    { value: FACTS.projects, plus: true, label: t('stats.projects') },
+                    { value: FACTS.clients, plus: true, label: t('stats.clients') },
+                  ].map(({ value, plus, label }) => (
+                    <div key={label} className="px-3 first:ps-0 last:pe-0">
+                      {/* The figure is built from the brand mark's blocks; the
+                          same figure stays in the page as text for readers
+                          and search engines. */}
+                      <p className="w-fit" dir="ltr">
+                        <span className="sr-only">{value}{plus && '+'}</span>
+                        <BlockNumber value={`${value}${plus ? '+' : ''}`} height={21} assemble="mount" />
+                      </p>
+                      <p className="text-xs text-[rgb(var(--muted-foreground))] mt-1.5 leading-snug">{label}</p>
+                    </div>
                   ))}
-                </span>
-              </div>
-              {/* divide-x is logical in Tailwind 4, so the rules sit
-                  between the columns in Arabic too. */}
-              <div className="grid grid-cols-3 divide-x divide-[rgb(var(--border-subtle))]">
-                {[
-                  { value: '5.0', label: t('hero.freelance_platforms') },
-                  { value: FACTS.projects, plus: true, label: t('stats.projects') },
-                  { value: FACTS.clients, plus: true, label: t('stats.clients') },
-                ].map(({ value, plus, label }) => (
-                  <div key={label} className="px-3 first:ps-0 last:pe-0">
-                    {/* The figure is built from the brand mark's blocks; the
-                        same figure stays in the page as text for readers
-                        and search engines. */}
-                    <p className="w-fit" dir="ltr">
-                      <span className="sr-only">{value}{plus && '+'}</span>
-                      <BlockNumber value={`${value}${plus ? '+' : ''}`} height={21} assemble="mount" />
-                    </p>
-                    <p className="text-xs text-[rgb(var(--muted-foreground))] mt-1.5 leading-snug">{label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </aside>
-
-          {/* ============ Freelance proof panel ============ */}
-          <aside
-            className="max-md:hidden lg:col-span-4 animate-fadeInUp"
-            style={{ animationDelay: '0.2s' }}
-            aria-label={t('hero.freelance_title')}>
-            <div className="relative glass-card rounded-2xl border border-[rgb(var(--border))] p-6 sm:p-7 text-start overflow-hidden">
-              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[rgb(var(--primary))] mb-4 flex items-center gap-2">
-                <FaCheckCircle />
-                {t('hero.freelance_title')}
-              </p>
-
-              {/* Stars + the claim the testimonials section backs up */}
-              <div className="flex items-center gap-1.5 mb-2" aria-hidden="true">
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <FaStar key={i} className="text-[rgb(var(--accent))] text-lg" />
-                ))}
-                <span className="font-display font-bold text-[rgb(var(--foreground))] text-lg ms-2" dir="ltr">
-                  5.0
-                </span>
-              </div>
-              <p className="font-semibold text-[rgb(var(--foreground))] mb-1">
-                {t('hero.freelance_rating')}
-              </p>
-              <p className="text-sm text-[rgb(var(--muted-foreground))] mb-5">
-                {t('hero.freelance_platforms')}
-              </p>
-
-              {/* Mini stats */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-[rgb(var(--muted))]/30 border border-[rgb(var(--border))]/60 p-3">
-                  <p className="w-fit py-1" dir="ltr">
-                    <span className="sr-only">{FACTS.projects}+</span>
-                    <BlockNumber value={`${FACTS.projects}+`} height={24} assemble="mount" />
-                  </p>
-                  <p className="text-xs text-[rgb(var(--muted-foreground))] mt-0.5">{t('stats.projects')}</p>
-                </div>
-                <div className="rounded-xl bg-[rgb(var(--muted))]/30 border border-[rgb(var(--border))]/60 p-3">
-                  <p className="w-fit py-1" dir="ltr">
-                    <span className="sr-only">{FACTS.clients}+</span>
-                    <BlockNumber value={`${FACTS.clients}+`} height={24} assemble="mount" />
-                  </p>
-                  <p className="text-xs text-[rgb(var(--muted-foreground))] mt-0.5">{t('stats.clients')}</p>
                 </div>
               </div>
-            </div>
-          </aside>
+            </aside>
+          </div>
         </div>
       </div>
 
@@ -263,7 +221,7 @@ const Hero = () => {
         style={{ animationDelay: '0.5s' }}
         aria-label={t('hero.scroll')}>
         <span className="text-[11px] tracking-[0.3em] uppercase">{t('hero.scroll')}</span>
-        <FaArrowDown className="text-xs animate-bounce" />
+        <FaArrowDown className="text-xs" />
       </a>
     </section>
   );
