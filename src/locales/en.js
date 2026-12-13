@@ -1476,6 +1476,11 @@ const en = {
           screens: 'Screens',
           stack: 'Stack'
         }
+      },
+      // v3 "sections" stream: the few labels its components add.
+      v3_sections: {
+        review_more: 'Read the full review',
+        review_less: 'Show less'
       }
     }
 };

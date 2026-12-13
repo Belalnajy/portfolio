@@ -1475,6 +1475,11 @@ const ar = {
           screens: 'الشاشات',
           stack: 'التقنيات'
         }
+      },
+      // v3 "sections" stream: the few labels its components add.
+      v3_sections: {
+        review_more: 'اقرأ التقييم كامل',
+        review_less: 'عرض أقل'
       }
     }
 };

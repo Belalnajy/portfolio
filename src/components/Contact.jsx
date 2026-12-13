@@ -1,8 +1,7 @@
 "use client";
 import { useState, useRef, useMemo, useEffect } from 'react';
-import { m } from 'framer-motion';
 import Reveal from './Reveal';
-import { revealDelay, REVEAL_DURATION } from '../lib/motion';
+import { revealDelay } from '../lib/motion';
 import {
   FaEnvelope,
   FaPhone,
@@ -10,6 +9,9 @@ import {
   FaLinkedin,
   FaWhatsapp,
   FaRegClock,
+  FaArrowRight,
+  FaArrowLeft,
+  FaPaperPlane,
 } from 'react-icons/fa';
 import SectionHeading from './SectionHeading';
 import { useTranslation } from 'react-i18next';
@@ -40,6 +42,10 @@ const Contact = () => {
   // When the form became usable, for the minimum-fill-time check.
   const mountedAt = useRef(0);
   const [loading, setLoading] = useState(false);
+  // What the last submit came to, shown in the form itself as well as in the
+  // toast (which is what a screen reader hears): 'success', 'error' or
+  // 'unavailable'. Cleared as soon as the visitor types again.
+  const [status, setStatus] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -47,6 +53,7 @@ const Contact = () => {
   });
 
   const handleChange = (e) => {
+    setStatus(null);
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
@@ -59,6 +66,7 @@ const Contact = () => {
     if (!EMAILJS_CONFIGURED) {
       console.error('Contact form: the NEXT_PUBLIC_EMAILJS_* variables were not set when this build was made.');
       showNotification?.(t('contact.notifications.unavailable'), 'error');
+      setStatus('unavailable');
       return;
     }
 
@@ -67,10 +75,12 @@ const Contact = () => {
     if (honeypotRef.current?.value) {
       showNotification?.(t('contact.notifications.success'), 'success');
       setFormData({ name: '', email: '', message: '' });
+      setStatus('success');
       return;
     }
 
     setLoading(true);
+    setStatus(null);
 
     try {
       // Submitted faster than a person plausibly fills three fields: hold the
@@ -92,6 +102,7 @@ const Contact = () => {
       );
 
       showNotification?.(t('contact.notifications.success'), 'success');
+      setStatus('success');
 
       setFormData({
         name: '',
@@ -101,6 +112,7 @@ const Contact = () => {
     } catch (error) {
       console.error('Error sending email:', error);
       showNotification?.(t('contact.notifications.error'), 'error');
+      setStatus('error');
     } finally {
       setLoading(false);
     }
@@ -156,7 +168,7 @@ const Contact = () => {
   );
 
   return (
-    <section id="contact" className="m-section relative text-start">
+    <section id="contact" className="m-section sec-plane relative text-start" data-plane="floor">
       <div className="shell relative z-10">
         <SectionHeading
           className="max-w-6xl mx-auto"
@@ -173,7 +185,7 @@ const Contact = () => {
           </p>
         </SectionHeading>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 max-md:gap-7 max-w-6xl mx-auto">
+        <div className="ct-grid max-w-6xl mx-auto">
           {/* Phones: the ways in as a 2x2 grid of tiles (WhatsApp, email,
               phone, LinkedIn), each tile the link itself, and the city as
               one line under them. Five 115px rows used to come first. */}
@@ -247,78 +259,65 @@ const Contact = () => {
             </p>
           </Reveal>
 
-          {/* Contact Information */}
-          <Reveal x={isArabic ? 20 : -20} duration={0.5}
-            className="space-y-6 max-md:hidden">
-            {contactInfo.map((item, index) => (
-              <Reveal
-                as={m.div}
-                x={isArabic ? 20 : -20}
-                delay={revealDelay(index)}
-                key={index}
-                // Still read by Framer for the hover animation below.
-                transition={{ duration: REVEAL_DURATION, delay: revealDelay(index) }}
-                whileHover={{ y: -5, scale: 1.02 }}
-                // The link or button inside stretches over the card (its
-                // ::after), so the whole card is the tap target it looks
-                // like; the location card has nothing to open and is not
-                // dressed as clickable.
-                className={`focus-card relative flex items-start gap-6 glass-card glass-hover p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-[rgb(var(--border))]/50 ${
-                  item.href || item.reveal ? 'cursor-pointer' : ''
-                }`}>
-                <div
-                  className={`p-4 rounded-xl border flex-shrink-0 group-hover:scale-110 transition-transform duration-300 ${
-                    item.highlight
-                      ? 'bg-[#25D366]/15 border-[#25D366]/40'
-                      : 'bg-[rgb(var(--primary))]/10 border-[rgb(var(--border))]'
-                  }`}>
-                  <div className={`text-3xl ${item.highlight ? 'text-[#25D366]' : 'text-[rgb(var(--primary))]'}`}>{item.icon}</div>
-                </div>
-                <div>
-                  <h3 className="text-xl font-semibold text-[rgb(var(--foreground))] mb-2 text-start">
-                    {item.title}
-                  </h3>
-                  {item.reveal && !revealedPhone ? (
-                    <button
-                      type="button"
-                      onClick={() => setRevealedPhone(true)}
-                      className="text-[rgb(var(--primary))] hover:underline transition-colors text-start block min-h-[44px] after:absolute after:inset-0 after:content-[''] after:rounded-xl">
-                      {t('contact.info.show_phone')}
-                    </button>
-                  ) : item.href ? (
-                    <a
-                      href={item.href}
-                      target={
-                        item.href.startsWith('http') ? '_blank' : undefined
-                      }
-                      rel={
-                        item.href.startsWith('http')
-                          ? 'noopener noreferrer'
-                          : undefined
-                      }
-                      // Addresses and handles are Latin and left-to-right in
-                      // either language; dir="ltr" keeps "@" and "." in place.
-                      dir={item.reveal || item.highlight ? undefined : 'ltr'}
-                      className="text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--primary))] transition-colors text-start block after:absolute after:inset-0 after:content-[''] after:rounded-xl">
-                      {item.value}
-                    </a>
-                  ) : (
-                    <p className="text-[rgb(var(--muted-foreground))] text-start">
-                      {item.value}
-                    </p>
+          {/* The ways in, from md: WhatsApp first and largest (it is the
+              fastest), the others as a grid of plates under it. Each plate
+              lifts towards the pointer on hover (`.ct-card`). The link or
+              button inside stretches over its plate (::after), so the whole
+              plate is the target it looks like; the location has nothing to
+              open and is not dressed as clickable. */}
+          <div className="ct-ways max-md:hidden">
+            {contactInfo.map((item, index) => {
+              const clickable = item.href || item.reveal;
+              return (
+                <Reveal
+                  x={isArabic ? 20 : -20}
+                  delay={revealDelay(index)}
+                  key={item.title}
+                  className={`ct-card focus-card ${item.highlight ? 'ct-card-primary' : ''} ${clickable ? 'ct-card-link' : ''}`}>
+                  <span aria-hidden="true" className="ct-card-icon">
+                    {item.icon}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="ct-card-title">{item.title}</h3>
+                    {item.reveal && !revealedPhone ? (
+                      <button
+                        type="button"
+                        onClick={() => setRevealedPhone(true)}
+                        className="ct-card-value text-[rgb(var(--primary))]! font-semibold text-start block after:absolute after:inset-0 after:content-[''] after:rounded-[inherit]">
+                        {t('contact.info.show_phone')}
+                      </button>
+                    ) : item.href ? (
+                      <a
+                        href={item.href}
+                        target={item.href.startsWith('http') ? '_blank' : undefined}
+                        rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                        // Addresses and handles are Latin and left-to-right in
+                        // either language; dir="ltr" keeps "@" and "." in place.
+                        dir={item.reveal || item.highlight ? undefined : 'ltr'}
+                        className="ct-card-value text-start block after:absolute after:inset-0 after:content-[''] after:rounded-[inherit]">
+                        {item.value}
+                      </a>
+                    ) : (
+                      <p className="ct-card-value text-start">{item.value}</p>
+                    )}
+                  </div>
+                  {item.highlight && (
+                    <span aria-hidden="true" className="ct-card-go">
+                      {isArabic ? <FaArrowLeft /> : <FaArrowRight />}
+                    </span>
                   )}
-                </div>
-              </Reveal>
-            ))}
-          </Reveal>
+                </Reveal>
+              );
+            })}
+          </div>
 
           {/* Contact Form */}
           <Reveal x={isArabic ? -20 : 20} duration={0.5}
-            className="glass-card m-card max-md:shadow-[var(--elev-2)]! p-8 rounded-xl">
-            <h3 className="md:hidden type-h3 font-display font-bold text-[rgb(var(--foreground))] mb-4">
+            className="ct-form glass-card m-card max-md:shadow-[var(--elev-2)]!">
+            <h3 className="type-h3 font-display font-bold text-xl text-[rgb(var(--foreground))] mb-5 max-md:mb-4">
               {t('mHome.form_title')}
             </h3>
-            <form onSubmit={handleSubmit} className="space-y-6 max-md:space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5 max-md:space-y-4" aria-busy={loading}>
               {/* Honeypot. Off-screen rather than display:none (some bots skip
                   those), out of the tab order and hidden from assistive tech. */}
               <div aria-hidden="true" className="absolute -start-[9999px] w-px h-px overflow-hidden">
@@ -331,58 +330,51 @@ const Contact = () => {
                   defaultValue=""
                 />
               </div>
-              <div>
-                <label
-                  htmlFor="name"
-                  className="block text-[rgb(var(--foreground))] font-medium mb-2 max-md:mb-1.5 max-md:text-sm text-start">
-                  {t('contact.form.name')}
-                  {/* Required, shown; the field's own `required` says it to
-                      assistive tech, so the mark itself is hidden from it. */}
-                  <span aria-hidden="true" className="text-[rgb(var(--destructive))] ms-1">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                  autoComplete="name"
-                  maxLength={MAX_LENGTH.name}
-                  className="w-full glass-card border border-[rgb(var(--border-control))]! rounded-lg px-4 py-3 max-md:min-h-12 max-md:text-base max-md:rounded-[0.875rem] max-md:shadow-none! text-[rgb(var(--foreground))] focus:border-[rgb(var(--primary))] transition-colors text-start"
-                  placeholder={t('contact.form.placeholders.name')}
-                />
+              {/* Name and email side by side from xl; one under the other below. */}
+              <div className="ct-pair space-y-5 max-md:space-y-4 xl:space-y-0">
+                <div className="ct-field">
+                  <label htmlFor="name" className="ct-label">
+                    {t('contact.form.name')}
+                    {/* Required, shown; the field's own `required` says it to
+                        assistive tech, so the mark itself is hidden from it. */}
+                    <span aria-hidden="true" className="text-[rgb(var(--destructive))] ms-1">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    autoComplete="name"
+                    maxLength={MAX_LENGTH.name}
+                    className="ct-input text-start"
+                    placeholder={t('contact.form.placeholders.name')}
+                  />
+                </div>
+                <div className="ct-field">
+                  <label htmlFor="email" className="ct-label">
+                    {t('contact.form.email')}
+                    <span aria-hidden="true" className="text-[rgb(var(--destructive))] ms-1">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    autoComplete="email"
+                    dir="ltr"
+                    maxLength={MAX_LENGTH.email}
+                    className="ct-input text-start"
+                    placeholder={t('contact.form.placeholders.email')}
+                  />
+                </div>
               </div>
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block text-[rgb(var(--foreground))] font-medium mb-2 max-md:mb-1.5 max-md:text-sm text-start">
-                  {t('contact.form.email')}
-                  {/* Required, shown; the field's own `required` says it to
-                      assistive tech, so the mark itself is hidden from it. */}
-                  <span aria-hidden="true" className="text-[rgb(var(--destructive))] ms-1">*</span>
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  autoComplete="email"
-                  dir="ltr"
-                  maxLength={MAX_LENGTH.email}
-                  className="w-full glass-card border border-[rgb(var(--border-control))]! rounded-lg px-4 py-3 max-md:min-h-12 max-md:text-base max-md:rounded-[0.875rem] max-md:shadow-none! text-[rgb(var(--foreground))] focus:border-[rgb(var(--primary))] transition-colors text-start"
-                  placeholder={t('contact.form.placeholders.email')}
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="message"
-                  className="block text-[rgb(var(--foreground))] font-medium mb-2 max-md:mb-1.5 max-md:text-sm text-start">
+              <div className="ct-field">
+                <label htmlFor="message" className="ct-label">
                   {t('contact.form.message')}
-                  {/* Required, shown; the field's own `required` says it to
-                      assistive tech, so the mark itself is hidden from it. */}
                   <span aria-hidden="true" className="text-[rgb(var(--destructive))] ms-1">*</span>
                 </label>
                 <textarea
@@ -392,25 +384,60 @@ const Contact = () => {
                   onChange={handleChange}
                   required
                   maxLength={MAX_LENGTH.message}
-                  rows="4"
-                  className="w-full glass-card border border-[rgb(var(--border-control))]! rounded-lg px-4 py-3 max-md:text-base max-md:rounded-[0.875rem] max-md:shadow-none! text-[rgb(var(--foreground))] focus:border-[rgb(var(--primary))] transition-colors resize-none text-start"
+                  rows="5"
+                  className="ct-input resize-none text-start"
                   placeholder={t('contact.form.placeholders.message')}
                 />
               </div>
-              <m.button
+
+              {/* How the last submit ended, where the visitor is looking. The
+                  toast carries the same words to a screen reader (its live
+                  regions), so this is not announced a second time. */}
+              {status && (
+                <div className="ct-status" data-status={status === 'success' ? 'success' : 'error'}>
+                  <span aria-hidden="true" className="ct-status-mark">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <p>
+                    {t(
+                      status === 'success'
+                        ? 'contact.notifications.success'
+                        : status === 'unavailable'
+                          ? 'contact.notifications.unavailable'
+                          : 'contact.notifications.error',
+                    )}
+                  </p>
+                </div>
+              )}
+
+              {/* Ink on copper, as .btn-primary: the light on-scrim text
+                  was 2.2–2.7:1 on this gradient in the dark theme. */}
+              <button
                 type="submit"
                 disabled={loading}
-                whileHover={{ scale: loading ? 1 : 1.05 }}
-                whileTap={{ scale: loading ? 1 : 0.95 }}
-                className={`press w-full py-3 max-md:min-h-[52px] rounded-lg max-md:rounded-[var(--radius-btn)] max-md:text-[17px] font-semibold transition-all ${
-                  loading
-                    ? 'bg-gradient-to-r from-[rgb(var(--accent))] to-[rgb(var(--accent-hover))] cursor-not-allowed opacity-70'
-                    : 'bg-gradient-to-r from-[rgb(var(--accent))] to-[rgb(var(--accent-hover))] hover:shadow-lg hover:shadow-[rgb(var(--accent))]/50'
-                } text-[rgb(var(--primary-foreground))]`}>
-                {/* Ink on copper, as .btn-primary: the light on-scrim text
-                    was 2.2–2.7:1 on this gradient in the dark theme. */}
-                {loading ? t('contact.form.sending') : t('contact.form.submit')}
-              </m.button>
+                data-metal=""
+                data-loading={loading ? '' : undefined}
+                className="ct-submit press">
+                <span className="relative z-[1] inline-flex items-center justify-center gap-2.5">
+                  {loading ? (
+                    <span aria-hidden="true" className="ct-sending">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  ) : (
+                    <FaPaperPlane aria-hidden="true" className={`text-sm ${isArabic ? '-scale-x-100' : ''}`} />
+                  )}
+                  {loading ? t('contact.form.sending') : t('contact.form.submit')}
+                </span>
+              </button>
+              <p className="ct-note">
+                <FaRegClock aria-hidden="true" className="text-[rgb(var(--primary))] shrink-0" />
+                {t('contact.reply_time')}
+              </p>
             </form>
           </Reveal>
         </div>
