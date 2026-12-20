@@ -3,9 +3,11 @@
  * download button serves can never drift from what the site says.
  *
  * Sources:
- *  - src/locales/en.js          → profile, experience/education timeline,
- *                                 certifications, project one-liners
- *  - src/lib/case-studies.js    → selected projects (name, stack, live URL)
+ *  - src/locales/en.js          → experience/education timeline (titles,
+ *                                 companies, dates, places), certifications
+ *  - src/lib/case-studies.js    → the projects' names and links
+ *  - src/content/cv-pdf.js      → the CV's own sentences: summary, bullets,
+ *                                 project lines, skills
  *
  * Usage:
  *   node scripts/generate-cv.mjs
@@ -31,6 +33,9 @@ import { fileURLToPath } from 'node:url';
 
 import en from '../src/locales/en.js';
 import { buildCv } from '../src/lib/cv.js';
+import { CASE_STUDIES } from '../src/lib/case-studies.js';
+import { fillFacts } from '../src/lib/facts.js';
+import { CV_HEADLINE, CV_SUMMARY, CV_EXPERIENCE, CV_PROJECTS, CV_SKILLS } from '../src/content/cv-pdf.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_PDF = join(ROOT, 'public', 'Belal_Nagy_CV.pdf');
@@ -51,13 +56,12 @@ if ((OMIT.size || ONLY_PROJECTS) && OUT_PDF === SITE_PDF) {
 
 /* ------------------------------------------------------------------ data */
 
-// One model, shared with the /cv page, so the PDF and the page cannot drift.
-// This file used to keep its own copy and ended up citing 31 projects and 240
-// students long after the site had moved on.
-const cv = buildCv(en, ONLY_PROJECTS ? { projects: ONLY_PROJECTS } : undefined);
+// Names, dates, places, education and certificates come from the model the
+// /cv page uses, so they cannot drift from the site; the sentences come from
+// src/content/cv-pdf.js, written for a reader with a few seconds.
+const cv = buildCv(en);
 
 const CONTACT = cv.contact;
-const HIGHLIGHTS = cv.highlights;
 const EDUCATION = cv.education;
 const CERTIFICATIONS = cv.certificationsDetailed;
 
@@ -73,20 +77,32 @@ const span = (period) => {
 };
 // Reverse-chronological, as recruiters and applicant-tracking systems expect:
 // the roles still running first, newest start first, then the finished ones.
-const EXPERIENCE = cv.experience.filter((item) => !OMIT.has(item.key)).sort((a, b) => {
-  const [x, y] = [span(a.period), span(b.period)];
-  return y.end - x.end || y.start - x.start;
+const EXPERIENCE = cv.experience
+  .filter((item) => !OMIT.has(item.key))
+  .map((item) => ({ ...item, description: CV_EXPERIENCE[item.key] ?? item.description }))
+  .sort((a, b) => {
+    const [x, y] = [span(a.period), span(b.period)];
+    return y.end - x.end || y.start - x.start;
+  });
+
+// "07/2026 - Present" -> "Jul 2026 – Present": a month name cannot be read
+// as a day, whichever way round the reader writes dates.
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dates = (period) =>
+  period
+    .replace(/(\d{2})\/(\d{4})/g, (_, month, year) => `${MONTHS[Number(month) - 1]} ${year}`)
+    .replace(/\s+-\s+/, ' – ');
+
+// The projects to list: the CV's own six, or the ones asked for, in order.
+const PROJECTS = (ONLY_PROJECTS ?? CV_PROJECTS.map((project) => project.slug)).map((slug) => {
+  const copy = CV_PROJECTS.find((project) => project.slug === slug);
+  if (!copy || !CASE_STUDIES[slug]) {
+    console.error(`--projects: no CV wording for "${slug}". Known: ${CV_PROJECTS.map((project) => project.slug).join(', ')}`);
+    process.exit(1);
+  }
+  return { ...CASE_STUDIES[slug], ...copy, name: copy.name ?? CASE_STUDIES[slug].name };
 });
-const dates = (period) => period.replace(/\s+-\s+/, ' – ');
 
-// Plain labels for the PDF: the site's skill categories are written for its
-// own, longer lists ("DevOps, infra & security" over a row with no security
-// item in it read as a mistake here).
-const SKILL_LABELS = ['Languages', 'Frameworks', 'Databases & APIs', 'DevOps & Tools', 'Spoken Languages'];
-const SKILLS = cv.skills.map(([, list], index) => [SKILL_LABELS[index], list.split(' · ').join(', ')]);
-
-// A project's stack, short enough for one line, and where it can be seen.
-const STACK_MAX = 7;
 const host = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
 const projectLinks = (project) => {
   if (project.appStoreUrl && project.liveUrl) {
@@ -100,13 +116,16 @@ const projectLinks = (project) => {
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// A sentence from cv-pdf.js: facts filled in, **bold** marked up.
+const rich = (text) => esc(fillFacts(text)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
 const section = (title, body) => `
   <section>
     <h2>${esc(title)}</h2>
     ${body}
   </section>`;
 
-const list = (items) => `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
+const list = (items) => `<ul>${items.map((item) => `<li>${rich(item)}</li>`).join('')}</ul>`;
 
 // One entry: what and where on the first line with its dates at the end, the
 // place and the kind of engagement under it, then what was done. All of it
@@ -121,20 +140,20 @@ const entry = ({ title, company, period, location, employment, description }) =>
     ${list(description)}
   </div>`;
 
-const projectsHtml = cv.projects.map((project) => {
+const projectsHtml = PROJECTS.map((project) => {
   const links = projectLinks(project);
   return `
   <div class="entry">
     <div class="entry-head">
-      <div class="what"><strong>${esc(project.name)}</strong></div>
+      <div class="what"><strong>${esc(project.name)}</strong><span class="kind"> | ${esc(project.what)}</span></div>
       <div class="when">${links.map(([label, url]) => `<a href="${esc(url)}">${esc(label)}</a>`).join(' · ')}</div>
     </div>
-    <p>${esc(project.desc)}</p>
-    <p class="stack"><span class="label">Technologies:</span> ${esc(project.stack.slice(0, STACK_MAX).join(', '))}</p>
+    ${list(project.points)}
+    <p class="stack"><span class="label">Stack:</span> ${esc(project.stack)}</p>
   </div>`;
 }).join('');
 
-const skillsHtml = SKILLS.map(
+const skillsHtml = CV_SKILLS.map(
   ([label, items]) => `<p class="skill"><span class="label">${esc(label)}:</span> ${esc(items)}</p>`,
 ).join('');
 
@@ -152,6 +171,7 @@ const contactLine = [
 // section names: it prints on any printer, and an applicant-tracking system
 // reads the same order and the same words a person does. No tables, columns,
 // icons or coloured chips: each of them is something a parser can trip on.
+// Bold is the only emphasis, on the few words a skimming eye should catch.
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -159,15 +179,15 @@ const html = `<!doctype html>
 <title>${esc(CONTACT.name)} - CV</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font: 9.4pt/1.36 Arial, 'Liberation Sans', Helvetica, sans-serif; color: #000; }
+  body { font: 9.4pt/1.38 Arial, 'Liberation Sans', Helvetica, sans-serif; color: #000; }
   a { color: inherit; text-decoration: none; }
-  header { text-align: center; padding-bottom: 7px; border-bottom: 1.5px solid #000; }
-  h1 { font-size: 22pt; line-height: 1.15; letter-spacing: 0.4px; }
-  .role { font-size: 11pt; font-weight: 700; margin: 3px 0 5px; }
+  header { text-align: center; padding-bottom: 8px; border-bottom: 1.5px solid #000; }
+  h1 { font-size: 23pt; line-height: 1.15; letter-spacing: 0.6px; text-transform: uppercase; }
+  .role { font-size: 11pt; font-weight: 700; letter-spacing: 0.3px; margin: 3px 0 5px; }
   .contact { font-size: 9pt; }
   .sep { color: #666; }
   h2 {
-    font-size: 10.5pt; text-transform: uppercase; letter-spacing: 1.2px;
+    font-size: 10.5pt; text-transform: uppercase; letter-spacing: 1.3px;
     border-bottom: 1px solid #000; padding-bottom: 2px; margin: 10px 0 5px;
     break-after: avoid; page-break-after: avoid;
   }
@@ -175,29 +195,31 @@ const html = `<!doctype html>
   .entry { margin-bottom: 6.5px; break-inside: avoid; page-break-inside: avoid; }
   .entry:last-child { margin-bottom: 0; }
   .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-  .what { min-width: 0; }
+  .what { min-width: 0; font-size: 9.8pt; }
+  .kind { font-size: 9.2pt; }
   .when { white-space: nowrap; font-weight: 700; font-size: 9pt; }
   .where { font-style: italic; color: #333; font-size: 9pt; margin-bottom: 1.5px; }
   ul { margin-left: 15px; }
-  li { margin-bottom: 1px; }
-  ul.tight li { margin-bottom: 0.5px; }
+  li { margin-bottom: 1.2px; }
+  ul.tight { columns: 2; column-gap: 28px; }
+  ul.tight li { margin-bottom: 0.5px; break-inside: avoid; }
   .label { font-weight: 700; }
-  .stack { font-size: 9pt; color: #222; }
-  .skill { margin-bottom: 2.5px; }
+  .stack { font-size: 9pt; color: #222; margin: 1px 0 0 15px; }
+  .skill { margin-bottom: 2px; }
 </style>
 </head>
 <body>
   <header>
     <h1>${esc(CONTACT.name)}</h1>
-    <div class="role">${esc(CONTACT.role)}</div>
+    <div class="role">${esc(CV_HEADLINE)}</div>
     <div class="contact">${contactLine}</div>
   </header>
 
-  ${section('Summary', `<p>${esc(cv.profile)}</p>${list(HIGHLIGHTS)}`)}
+  ${section('Summary', `<p>${rich(CV_SUMMARY)}</p>`)}
+  ${section('Skills', skillsHtml)}
   ${section('Experience', EXPERIENCE.map(entry).join(''))}
   ${section('Projects', projectsHtml)}
-  ${section('Skills', skillsHtml)}
-  ${section('Education', EDUCATION.map((item) => entry({ ...item, company: null, location: `${item.company}, ${item.location}` })).join(''))}
+  ${section('Education', EDUCATION.map((item) => entry({ ...item, company: null, location: `${item.company}, ${item.location}`, description: [item.description.join('. ')] })).join(''))}
   ${section('Certifications', certificationsHtml)}
 </body>
 </html>`;
