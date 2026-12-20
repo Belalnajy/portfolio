@@ -45,7 +45,7 @@ export const CV_CONTACT = {
 };
 
 // The projects worth a recruiter's minute, in the order they should be read.
-export const CV_PROJECT_SLUGS = ['bilqalam', 'injaz', 'indstrz', 'medicta', 'toyo228', 'uduipa'];
+export const CV_PROJECT_SLUGS = ['bilqalam', 'medicta', 'injaz', 'indstrz', 'oxgym', 'critical'];
 
 // Keyed by the locale's own skills categories so the headings translate; the
 // values are tool names, which stay Latin in both languages.
@@ -69,7 +69,7 @@ export const CV_CERT_ISSUERS = {
   android: ['SkillsDynamix', '2023'],
 };
 
-export const buildCv = (bundle) => {
+export const buildCv = (bundle, { projects = CV_PROJECT_SLUGS } = {}) => {
   const t = fillDeep(bundle.translation);
   const timeline = t.timeline.items;
 
@@ -89,7 +89,7 @@ export const buildCv = (bundle) => {
     experience: timeline.filter((item) => item.employment),
     education: timeline.filter((item) => !item.employment),
 
-    projects: CV_PROJECT_SLUGS.map((slug) => ({
+    projects: projects.map((slug) => ({
       slug,
       ...CASE_STUDIES[slug],
       desc: t.projects.items[slug].desc,

@@ -9,6 +9,14 @@
  *
  * Usage:
  *   node scripts/generate-cv.mjs
+ *   node scripts/generate-cv.mjs --out ~/cv.pdf --omit sf --projects bilqalam,medicta,oxgym
+ *
+ * With no options it writes the CV the site serves. The options make a
+ * one-off copy for a particular application without touching that file:
+ *   --out <file>        where to write (required with the other two)
+ *   --omit <keys>       timeline entries to leave out, by their `key` in the
+ *                       locale (e.g. sf,ezsec), comma-separated
+ *   --projects <slugs>  the projects to list, in order, comma-separated
  *
  * Needs a Chromium for the PDF step. It looks for playwright-core (install
  * with `npm i -D playwright-core` if missing) and an executable from, in
@@ -18,21 +26,35 @@
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile, rm } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import en from '../src/locales/en.js';
 import { buildCv } from '../src/lib/cv.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT_PDF = join(ROOT, 'public', 'Belal_Nagy_CV.pdf');
+const SITE_PDF = join(ROOT, 'public', 'Belal_Nagy_CV.pdf');
+
+const option = (name) => {
+  const index = process.argv.indexOf(`--${name}`);
+  return index === -1 ? undefined : process.argv[index + 1];
+};
+const listOption = (name) => option(name)?.split(',').map((item) => item.trim()).filter(Boolean);
+const OMIT = new Set(listOption('omit') ?? []);
+const ONLY_PROJECTS = listOption('projects');
+const OUT_PDF = option('out') ? resolve(option('out').replace(/^~(?=\/)/, process.env.HOME ?? '~')) : SITE_PDF;
+// A cut-down copy must never replace the CV the site serves.
+if ((OMIT.size || ONLY_PROJECTS) && OUT_PDF === SITE_PDF) {
+  console.error('--omit and --projects make a one-off copy: say where to write it with --out <file>.');
+  process.exit(1);
+}
 
 /* ------------------------------------------------------------------ data */
 
 // One model, shared with the /cv page, so the PDF and the page cannot drift.
 // This file used to keep its own copy and ended up citing 31 projects and 240
 // students long after the site had moved on.
-const cv = buildCv(en);
+const cv = buildCv(en, ONLY_PROJECTS ? { projects: ONLY_PROJECTS } : undefined);
 
 const CONTACT = cv.contact;
 const HIGHLIGHTS = cv.highlights;
@@ -51,7 +73,7 @@ const span = (period) => {
 };
 // Reverse-chronological, as recruiters and applicant-tracking systems expect:
 // the roles still running first, newest start first, then the finished ones.
-const EXPERIENCE = [...cv.experience].sort((a, b) => {
+const EXPERIENCE = cv.experience.filter((item) => !OMIT.has(item.key)).sort((a, b) => {
   const [x, y] = [span(a.period), span(b.period)];
   return y.end - x.end || y.start - x.start;
 });
