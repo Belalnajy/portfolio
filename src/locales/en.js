@@ -1596,6 +1596,10 @@ const en = {
         proof_eyebrow: 'Proof',
         faq_eyebrow: 'Before you start',
         seen_in: 'Seen in',
+        // On a case study that is proof on a solution page, before the page's name.
+        from_case_study: 'Need one like this? See what I build:',
+        // On /rescue, for the visitor whose project does not exist yet.
+        from_rescue: 'Starting something new instead? See what I build',
         breadcrumb: 'Breadcrumb',
         pages: {
           lms: {

@@ -97,12 +97,12 @@ const content = {
         {
           question: 'Do my members have to download an app from the store?',
           answer:
-            'No. The members app is a PWA: it installs from the browser on Android and iPhone, with nothing to download from a store. It opens offline from the last synced data and receives push notifications. If you need a store app, I build those too: Medicta is a React Native app of mine on Google Play and the App Store.',
+            'No. The members app is a PWA: it installs from the browser on Android and iPhone, with nothing to download from a store. It opens offline from the last synced data and receives push notifications (on iPhone, once added to the Home Screen). If you need a store app, I build those too: Medicta, a React Native app I took over and still develop, is on Google Play and the App Store.',
         },
         {
           question: 'Can you move my members from the program I use now?',
           answer:
-            'Yes, that was part of the OX GYM project. The gym ran on a desktop program and paper, and its member records were migrated from the old system into the new one.',
+            'It was part of the OX GYM project: the gym ran on a desktop program and paper, and its member records were migrated from the old system into the new one. For your gym it depends on what your current program can export, and I check that before the scope is written.',
         },
         {
           question: 'Can I change prices and plans myself?',
@@ -170,7 +170,7 @@ const content = {
         },
         {
           title: 'تطبيق للأعضاء من غير متجر',
-          desc: 'العضو بيثبّته من المتصفح على أندرويد أو آيفون: كارت عضوية رقمي، برنامج التمرين، رسوم التقدم، ونقاط وجوايز. وبيفتح من غير نت بآخر داتا.',
+          desc: 'العضو بيثبّته من المتصفح على أندرويد أو آيفون: كارت عضوية رقمي، برنامج التمرين، ورسومات بتوضّح تقدّمه، ونقاط وجوايز. وبيفتح من غير نت بآخر داتا.',
           source: 'OX GYM',
         },
         {
@@ -212,12 +212,12 @@ const content = {
         {
           question: 'الأعضاء لازم ينزّلوا تطبيق من المتجر؟',
           answer:
-            'لأ. تطبيق الأعضاء PWA: بيتثبت من المتصفح على أندرويد وآيفون، من غير ما حد ينزّل حاجة من المتجر. وبيفتح من غير نت بآخر داتا، وبيستقبل إشعارات. ولو محتاج تطبيق على المتجر فأنا ببني ده كمان: Medicta تطبيق React Native من شغلي على Google Play والآب ستور.',
+            'لأ. تطبيق الأعضاء PWA: بيتثبت من المتصفح على أندرويد وآيفون، من غير ما حد ينزّل حاجة من المتجر. وبيفتح من غير نت بآخر داتا، وبيستقبل إشعارات (على الآيفون بعد ما يتضاف للشاشة الرئيسية). ولو محتاج تطبيق على المتجر فأنا ببني ده كمان: Medicta تطبيق React Native استلمته وبطوّره، وموجود على Google Play والآب ستور.',
         },
         {
           question: 'ينفع تنقل داتا الأعضاء من البرنامج اللي شغال بيه دلوقتي؟',
           answer:
-            'أيوه، وده كان جزء من مشروع OX GYM. الجيم كان شغال على برنامج ديسكتوب وورق، وداتا الأعضاء اتنقلت من السيستم القديم للجديد.',
+            'ده كان جزء من مشروع OX GYM: الجيم كان شغال على برنامج ديسكتوب وورق، وداتا الأعضاء اتنقلت من السيستم القديم للجديد. وفي الجيم بتاعك على حسب البرنامج الحالي بيطلّع الداتا إزاي، وبشوف ده قبل ما نكتب نطاق الشغل.',
         },
         {
           question: 'أقدر أغيّر الأسعار والباقات بنفسي؟',

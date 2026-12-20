@@ -1588,11 +1588,13 @@ const ar = {
       // v4 "solutions": صفحات /solutions. هنا العناوين القصيرة والتسميات
       // بس؛ كلام كل صفحة في src/content/solutions/<slug>.js.
       v4_solutions: {
-        nav: 'حلول جاهزة',
+        nav: 'حلول',
         parts_eyebrow: 'هتستلم إيه',
         proof_eyebrow: 'شغل اتسلّم',
         faq_eyebrow: 'قبل ما نبدأ',
         seen_in: 'موجود في',
+        from_case_study: 'محتاج حاجة زي دي؟ شوف ببني إيه:',
+        from_rescue: 'هتبدأ مشروع جديد؟ شوف ببني إيه',
         breadcrumb: 'مسار الصفحة',
         pages: {
           lms: {
@@ -1616,7 +1618,7 @@ const ar = {
           other: 'محتاج حاجة تانية؟ شوف كل الخدمات'
         },
         services: {
-          title: 'أكتر حاجات العملاء بيطلبوها',
+          title: 'حاجات العملاء بيطلبوها مني',
           subtitle: 'تلات سيستمات بنيتها قبل كده وشغالة دلوقتي، وكل واحد ليه صفحة.',
           all: 'كل الحلول'
         }

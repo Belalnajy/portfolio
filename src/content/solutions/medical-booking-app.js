@@ -22,12 +22,12 @@ const content = {
     badge: 'Medical booking apps',
     h1: 'A booking app for your clinic or medical center',
     lead: 'Patients find a doctor, book the visit, a scan or a lab test, and pay from their phone, in Arabic and English. That is what Medicta does, live on Google Play and the App Store: I took it over from another developer, rebuilt its booking and payment flows, and still develop it.',
-    heroAlt: 'Medicta, a healthcare booking app for Android and iPhone, rebuilt and developed by Belal Nagy',
+    heroAlt: 'Medicta, a healthcare booking app for Android and iPhone, taken over and developed by Belal Nagy',
     whatsapp: 'Hi Belal, I need a booking app for my clinic. Can we talk?',
     parts: {
       title: 'What your patients can do from their phone',
       subtitle:
-        'Every part below is live in Medicta, a healthcare booking app in Saudi Arabia, except the last one, which comes from DiaMonitor. Your app is scoped from the same list.',
+        'Every part below is live in Medicta, a healthcare booking app in Saudi Arabia, except the last one, which comes from DiaMonitor, a live demo. Your app is scoped from the same list.',
       items: [
         {
           title: 'Find a doctor and pick a time',
@@ -66,7 +66,7 @@ const content = {
         },
         {
           title: 'For follow-up: a portal for the doctor, one for the patient',
-          desc: 'DiaMonitor, a diabetes monitoring platform, gives doctors and patients separate portals with live readings, health alerts and reports for clinical follow-up.',
+          desc: 'DiaMonitor, a diabetes monitoring platform (live demo), has separate portals for doctors and patients, with live readings, health alerts and reports for clinical follow-up.',
           source: 'DiaMonitor',
         },
       ],
@@ -135,7 +135,7 @@ const content = {
   },
   ar: {
     seo: {
-      title: 'تطبيق حجز دكاترة لعيادتك أو مركزك الطبي',
+      title: 'تطبيق حجز لعيادتك أو مركزك الطبي',
       description:
         'ببني تطبيقات حجز للعيادات والمراكز الطبية: دكاترة وأشعة وتحاليل، دفع أونلاين وحجز لأفراد العيلة، على أندرويد وآيفون، بالعربي والإنجليزي.',
       shareTitle: 'تطبيق حجز لعيادتك أو مركزك الطبي | بلال ناجي',
@@ -143,12 +143,12 @@ const content = {
     badge: 'تطبيقات الحجز الطبي',
     h1: 'تطبيق حجز لعيادتك أو مركزك الطبي',
     lead: 'المريض بيلاقي الدكتور، ويحجز الكشف أو الأشعة أو التحليل، ويدفع من موبايله، بالعربي والإنجليزي. وده اللي بيعمله Medicta على Google Play والآب ستور: تطبيق استلمته، وبنيت الحجز والدفع فيه من جديد، ولسه بطوّره.',
-    heroAlt: 'Medicta، تطبيق حجز طبي لأندرويد وآيفون، من تطوير بلال ناجي',
+    heroAlt: 'Medicta، تطبيق حجز طبي لأندرويد وآيفون، استلمه وبيطوّره بلال ناجي',
     whatsapp: 'أهلاً بلال، محتاج تطبيق حجز لعيادتي. ممكن نتكلم؟',
     parts: {
       title: 'المريض هيقدر يعمل إيه من موبايله',
       subtitle:
-        'كل جزء هنا شغال فعلاً في Medicta، تطبيق حجز طبي في السعودية، ما عدا آخر واحد فهو من DiaMonitor. وتطبيقك بيتحدد من نفس القايمة.',
+        'كل جزء هنا شغال فعلاً في Medicta، تطبيق حجز طبي في السعودية، ما عدا آخر واحد فهو من DiaMonitor، وده ديمو. وتطبيقك بنحدّد اللي فيه من نفس القايمة.',
       items: [
         {
           title: 'يلاقي الدكتور ويختار الميعاد',
@@ -187,7 +187,7 @@ const content = {
         },
         {
           title: 'للمتابعة: بوابة للدكتور وبوابة للمريض',
-          desc: 'DiaMonitor، منصة لمتابعة مرضى السكر، فيها بوابة للدكتور وبوابة للمريض بقراءات لحظية وتنبيهات صحية وتقارير للمتابعة.',
+          desc: 'DiaMonitor، منصة لمتابعة مرضى السكر (ديمو متاح أونلاين)، فيها بوابة للدكتور وبوابة للمريض بقراءات لحظية وتنبيهات صحية وتقارير للمتابعة.',
           source: 'DiaMonitor',
         },
       ],
