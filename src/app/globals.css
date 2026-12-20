@@ -7596,7 +7596,8 @@ button[lang='ar'][aria-label^='عربي'] {
 }
 .call-alt a {
   display: inline-block;
-  padding-block: 0.75rem;
+  /* A 44px target round a 13px line. */
+  padding-block: 0.8125rem;
   font-weight: 600;
   color: rgb(var(--accent));
   text-decoration: underline;

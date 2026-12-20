@@ -178,12 +178,12 @@ test('a complete request opens WhatsApp with the answers, in English', { skip },
   const after = await page.evaluate(() => ({
     title: document.querySelector('.call-title').textContent,
     preview: document.querySelector('.call-bubble').textContent,
-    again: document.querySelector('.call-sent-actions a').href,
+    again: new URL(document.querySelector('.call-sent-actions a').href).searchParams.get('text'),
     draft: sessionStorage.getItem('call:draft'),
   }));
   assert.match(after.title, /press send/i);
   assert.match(after.preview, /Ahmed Samir/);
-  assert.equal(after.again, url);
+  assert.equal(after.again, lines.join('\n'), 'the link in the sheet is not the one that was opened');
   assert.equal(after.draft, null);
   assert.deepEqual(errors, []);
   await close();
@@ -270,7 +270,7 @@ test('the contact section, the phone contact sheet and the command palette all o
   await desktop.close();
 
   const phone = await open('/services', { mobile: true });
-  await phone.page.evaluate(() => document.querySelector('[aria-controls="contact-sheet"]').click());
+  await phone.page.evaluate(() => document.querySelector('#tabbar-contact').click());
   await phone.page.waitForSelector('#contact-sheet', { timeout: 10000 });
   await settle(400);
   await phone.page.evaluate(() => {
