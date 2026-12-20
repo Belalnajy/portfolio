@@ -1506,6 +1506,44 @@ const en = {
       v3_sections: {
         review_more: 'Read the full review',
         review_less: 'Show less'
+      },
+      // v4 "solutions" stream: the landing pages under /solutions
+      // (components/pages/SolutionPage.jsx, SolutionsIndexPage.jsx). Only the
+      // labels and the short names used in lists are here; each page's own
+      // copy is in src/content/solutions/<slug>.js.
+      v4_solutions: {
+        nav: 'Solutions',
+        parts_eyebrow: 'What you get',
+        proof_eyebrow: 'Proof',
+        faq_eyebrow: 'Before you start',
+        seen_in: 'Seen in',
+        breadcrumb: 'Breadcrumb',
+        pages: {
+          lms: {
+            name: 'An online learning platform (LMS)',
+            line: 'Enrollment, video courses, exams, certificates and online payment. Proof: Bilqalam Institute, and three accredited platforms on one engine.'
+          },
+          gym: {
+            name: 'A gym system, website and members app',
+            line: 'Free-trial booking, barcode check-in, subscriptions, reports, and an app members install. Proof: OX GYM and Coach Mohamed Nasser.'
+          },
+          medical: {
+            name: 'A clinic or medical booking app',
+            line: 'Doctors, radiology, lab tests, online payment and family bookings, on Android and iPhone. Proof: Medicta.'
+          }
+        },
+        index: {
+          title: 'What do you need built?',
+          subtitle: 'Systems I have already built and that run today. Pick the one closest to your business: its page shows what you get, the projects that prove it, and the questions clients ask first.',
+          cta: 'See what you get',
+          rescue_title: 'Take over a stuck project',
+          other: 'Need something else? See all services'
+        },
+        services: {
+          title: 'What clients ask me to build',
+          subtitle: 'Three systems I have already built and that run today, each with its own page.',
+          all: 'All solutions'
+        }
       }
     }
 };
