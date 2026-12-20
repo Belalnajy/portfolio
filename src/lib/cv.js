@@ -51,10 +51,23 @@ export const CV_PROJECT_SLUGS = ['bilqalam', 'injaz', 'indstrz', 'medicta', 'toy
 // values are tool names, which stay Latin in both languages.
 const SKILL_ROWS = [
   ['languages', 'Python · JavaScript · TypeScript · PHP · SQL · HTML · CSS'],
-  ['frameworks', 'Django · Flask · Laravel · Next.js · React · Node.js · Express · NestJS · Tailwind CSS'],
+  ['frameworks', 'Next.js · React · React Native · NestJS · Node.js · Express · Laravel · Django · Flask · Tailwind CSS'],
   ['databases', 'PostgreSQL · MongoDB · MySQL · Redis · REST APIs · WebSockets'],
   ['devops', 'Docker · Git · Linux · Nginx · CI/CD · production deployment'],
 ];
+
+// Who issued each course certificate, and when: the same facts the
+// certificates section of the site shows, keyed like certifications.items.
+export const CV_CERT_ISSUERS = {
+  python_django: ['Udemy', '2023'],
+  intro_python: ['365 Data Science', '2023'],
+  docker: ['KodeKloud', '2023'],
+  git_github: ['365 Data Science', '2023'],
+  web_dev: ['Ministry of Communications and Information Technology', '2023'],
+  ui_ux: ['Udemy', '2023'],
+  redhat: ['Mahara Tech', '2023'],
+  android: ['SkillsDynamix', '2023'],
+};
 
 export const buildCv = (bundle) => {
   const t = fillDeep(bundle.translation);
@@ -88,5 +101,13 @@ export const buildCv = (bundle) => {
     ],
 
     certifications: Object.values(t.certifications.items),
+    // The same list with issuer and year, for the PDF.
+    certificationsDetailed: Object.entries(t.certifications.items).map(([key, title]) => {
+      const [issuer, year] = CV_CERT_ISSUERS[key] ?? [];
+      return { title, issuer, year };
+    }),
+    // One short profile for the PDF, where the three paragraphs of the
+    // site's About would take a third of the first page.
+    profile: t.cv.pdf_profile,
   };
 };

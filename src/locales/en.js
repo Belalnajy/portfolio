@@ -619,7 +619,7 @@ const en = {
             period: '01/2026 - Present',
             employment: 'Remote',
             description: [
-              'Working remotely as a Software Engineer at a Canadian cybersecurity company specializing in easy-to-use cyber security solutions',
+              'Working remotely as a Software Engineer at a Canadian cybersecurity company that builds easy-to-use security solutions',
               'Building, maintaining, and shipping software products end-to-end within a fully remote team',
               'Handling DevOps tasks: deploying finished software to production servers, configuring environments, and keeping services running'
             ]
@@ -640,7 +640,7 @@ const en = {
           },
           {
             key: 'sf',
-            title: 'Full Stack Developer',
+            title: 'Full-Stack Developer',
             company: 'S&F (Saudi Arabia)',
             location: 'Remote, Saudi Arabia',
             period: '07/2025 - Present',
@@ -690,7 +690,7 @@ const en = {
           {
             key: 'ezdk',
             title: 'IT Infrastructure Intern',
-            company: 'Al Ezz Dekheila Steel Co. EZDK',
+            company: 'Al Ezz Dekheila Steel Co. (EZDK)',
             location: 'Alexandria, Egypt',
             period: '09/2022 - 10/2022',
             employment: 'Internship',
@@ -1359,6 +1359,7 @@ const en = {
         player_note_phone: 'On a phone the video opens in Drive, or in the Drive app if you have it.'
       },
       cv: {
+        pdf_profile: 'Full-stack software engineer based in Alexandria, Egypt, working remotely with companies in Saudi Arabia, Canada and Egypt. Experienced in building web platforms from zero and taking over existing codebases that need fixing, using Next.js, React, NestJS, Laravel, Django and PostgreSQL. Sole developer of Bilqalam Institute, a production learning platform serving thousands of enrolled students, and builder of a multi-tenant LMS engine that runs three separately branded accredited platforms: Injaz, HC Holding and Mada Education. Co-founder of Indstrz, a B2B industrial procurement platform. Arabic-first, RTL interfaces in every project.',
         title: 'Curriculum vitae',
         subtitle: 'The same facts as the site, on one printable page.',
         download: 'Download PDF',

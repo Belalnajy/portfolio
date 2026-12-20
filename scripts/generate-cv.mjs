@@ -3,7 +3,7 @@
  * download button serves can never drift from what the site says.
  *
  * Sources:
- *  - src/locales/en.js          → summary, experience/education timeline,
+ *  - src/locales/en.js          → profile, experience/education timeline,
  *                                 certifications, project one-liners
  *  - src/lib/case-studies.js    → selected projects (name, stack, live URL)
  *
@@ -34,19 +34,49 @@ const OUT_PDF = join(ROOT, 'public', 'Belal_Nagy_CV.pdf');
 // students long after the site had moved on.
 const cv = buildCv(en);
 
-const CONTACT = { ...cv.contact, github: cv.contact.github, linkedin: cv.contact.linkedin };
-const SUMMARY = cv.summary;
-const EXPERIENCE = cv.experience;
-const EDUCATION = cv.education;
-const PROJECTS = cv.projects;
-const SKILLS = cv.skills;
+const CONTACT = cv.contact;
 const HIGHLIGHTS = cv.highlights;
-const CERTIFICATIONS = cv.certifications;
+const EDUCATION = cv.education;
+const CERTIFICATIONS = cv.certificationsDetailed;
+
+// "07/2026 - Present" -> a sortable month count, with a role still running
+// counted as later than any that has ended.
+const months = (value) => {
+  const match = /(\d{2})\/(\d{4})/.exec(value ?? '');
+  return match ? Number(match[2]) * 12 + Number(match[1]) : Infinity;
+};
+const span = (period) => {
+  const [from, to] = period.split(/\s+[-–]\s+/);
+  return { start: months(from), end: months(to) };
+};
+// Reverse-chronological, as recruiters and applicant-tracking systems expect:
+// the roles still running first, newest start first, then the finished ones.
+const EXPERIENCE = [...cv.experience].sort((a, b) => {
+  const [x, y] = [span(a.period), span(b.period)];
+  return y.end - x.end || y.start - x.start;
+});
+const dates = (period) => period.replace(/\s+-\s+/, ' – ');
+
+// Plain labels for the PDF: the site's skill categories are written for its
+// own, longer lists ("DevOps, infra & security" over a row with no security
+// item in it read as a mistake here).
+const SKILL_LABELS = ['Languages', 'Frameworks', 'Databases & APIs', 'DevOps & Tools', 'Spoken Languages'];
+const SKILLS = cv.skills.map(([, list], index) => [SKILL_LABELS[index], list.split(' · ').join(', ')]);
+
+// A project's stack, short enough for one line, and where it can be seen.
+const STACK_MAX = 7;
+const host = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
+const projectLinks = (project) => {
+  if (project.appStoreUrl && project.liveUrl) {
+    return [['Google Play', project.liveUrl], ['App Store', project.appStoreUrl]];
+  }
+  return project.liveUrl && project.liveUrl !== '#' ? [[host(project.liveUrl), project.liveUrl]] : [];
+};
 
 /* ------------------------------------------------------------------ html */
 
 const esc = (s) =>
-  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const section = (title, body) => `
   <section>
@@ -54,101 +84,99 @@ const section = (title, body) => `
     ${body}
   </section>`;
 
-const experienceHtml = EXPERIENCE.map(
-  (item) => `
+const list = (items) => `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
+
+// One entry: what and where on the first line with its dates at the end, the
+// place and the kind of engagement under it, then what was done. All of it
+// plain text in reading order, so a parser reads it as a person does.
+const entry = ({ title, company, period, location, employment, description }) => `
   <div class="entry">
     <div class="entry-head">
-      <div>
-        <strong>${esc(item.title)}</strong> · ${esc(item.company)}
-        <span class="tag">${esc(item.employment)}</span>
-      </div>
-      <div class="meta">${esc(item.period)} · ${esc(item.location)}</div>
+      <div class="what"><strong>${esc(title)}</strong>${company ? `, ${esc(company)}` : ''}</div>
+      <div class="when">${esc(dates(period))}</div>
     </div>
-    <ul>${item.description.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
-  </div>`,
-).join('');
+    <div class="where">${esc([location, employment && !location.includes(employment) ? employment : null].filter(Boolean).join(' · '))}</div>
+    ${list(description)}
+  </div>`;
 
-const educationHtml = EDUCATION.map(
-  (item) => `
+const projectsHtml = cv.projects.map((project) => {
+  const links = projectLinks(project);
+  return `
   <div class="entry">
     <div class="entry-head">
-      <div><strong>${esc(item.title)}</strong> · ${esc(item.company)}</div>
-      <div class="meta">${esc(item.period)} · ${esc(item.location)}</div>
+      <div class="what"><strong>${esc(project.name)}</strong></div>
+      <div class="when">${links.map(([label, url]) => `<a href="${esc(url)}">${esc(label)}</a>`).join(' · ')}</div>
     </div>
-    <ul>${item.description.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
-  </div>`,
+    <p>${esc(project.desc)}</p>
+    <p class="stack"><span class="label">Technologies:</span> ${esc(project.stack.slice(0, STACK_MAX).join(', '))}</p>
+  </div>`;
+}).join('');
+
+const skillsHtml = SKILLS.map(
+  ([label, items]) => `<p class="skill"><span class="label">${esc(label)}:</span> ${esc(items)}</p>`,
 ).join('');
 
-const projectsHtml = PROJECTS.map(
-  (p) => `
-  <div class="project">
-    <strong>${esc(p.name)}</strong>
-    <span class="meta">${esc(p.stack.join(' · '))}</span><br/>
-    ${esc(p.desc)}
-    ${p.liveUrl && p.liveUrl !== '#' ? `<span class="meta"> · ${esc(p.liveUrl.replace(/^https?:\/\/|\/$/g, ''))}</span>` : ''}
-  </div>`,
-).join('');
+const certificationsHtml = `<ul class="tight">${CERTIFICATIONS.map(
+  ({ title, issuer, year }) => `<li>${esc(title)}${issuer ? `, ${esc(issuer)}` : ''}${year ? ` (${esc(year)})` : ''}</li>`,
+).join('')}</ul>`;
 
-const skillsHtml = `<table class="skills">${SKILLS.map(
-  ([label, list]) => `<tr><td class="skill-label">${esc(label)}</td><td>${esc(list)}</td></tr>`,
-).join('')}</table>`;
+const contactLine = [
+  esc(CONTACT.location),
+  `<a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>`,
+  ...[CONTACT.site, CONTACT.linkedin, CONTACT.github].map((url) => `<a href="https://${esc(url)}">${esc(url)}</a>`),
+].join('<span class="sep"> | </span>');
 
+// Black on white, one column, a system sans-serif, real text and plain
+// section names: it prints on any printer, and an applicant-tracking system
+// reads the same order and the same words a person does. No tables, columns,
+// icons or coloured chips: each of them is something a parser can trip on.
 const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
+<title>${esc(CONTACT.name)} - CV</title>
 <style>
-  :root { --ink: #0b0f14; --copper: #b06f14; --muted: #55616e; --line: #d8dee5; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body {
-    font: 9.6pt/1.45 'Helvetica Neue', Arial, sans-serif;
-    color: var(--ink);
-  }
-  header { border-bottom: 2.5px solid var(--copper); padding-bottom: 10px; margin-bottom: 12px; }
-  h1 { font-size: 21pt; letter-spacing: 0.5px; }
-  .role { color: var(--copper); font-weight: 700; font-size: 10.5pt; margin: 2px 0 6px; }
-  .contact { color: var(--muted); font-size: 8.8pt; }
-  .contact span + span::before { content: '  ·  '; }
+  body { font: 9.4pt/1.36 Arial, 'Liberation Sans', Helvetica, sans-serif; color: #000; }
+  a { color: inherit; text-decoration: none; }
+  header { text-align: center; padding-bottom: 7px; border-bottom: 1.5px solid #000; }
+  h1 { font-size: 22pt; line-height: 1.15; letter-spacing: 0.4px; }
+  .role { font-size: 11pt; font-weight: 700; margin: 3px 0 5px; }
+  .contact { font-size: 9pt; }
+  .sep { color: #666; }
   h2 {
-    font-size: 10pt; text-transform: uppercase; letter-spacing: 1.6px;
-    color: var(--copper); border-bottom: 1px solid var(--line);
-    padding-bottom: 2px; margin: 12px 0 7px;
+    font-size: 10.5pt; text-transform: uppercase; letter-spacing: 1.2px;
+    border-bottom: 1px solid #000; padding-bottom: 2px; margin: 10px 0 5px;
+    break-after: avoid; page-break-after: avoid;
   }
-  p.summary { margin-bottom: 5px; text-align: justify; }
-  .entry { margin-bottom: 8px; page-break-inside: avoid; }
-  .entry-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-  .meta { color: var(--muted); font-size: 8.6pt; white-space: nowrap; }
-  .tag {
-    font-size: 7.6pt; color: var(--copper); border: 1px solid var(--copper);
-    border-radius: 8px; padding: 0 5px; margin-inline-start: 4px; vertical-align: 1px;
-  }
-  ul { margin: 3px 0 0 14px; }
-  li { margin-bottom: 1.5px; }
-  .project { margin-bottom: 6px; page-break-inside: avoid; }
-  .project .meta { white-space: normal; }
-  .skills td { padding: 1.5px 0; vertical-align: top; }
-  .skill-label { color: var(--muted); font-weight: 700; width: 118px; padding-inline-end: 10px; }
-  .highlights { columns: 2; column-gap: 24px; margin-left: 14px; }
-  .certs { columns: 2; column-gap: 24px; margin-left: 14px; font-size: 8.8pt; }
+  p { margin-bottom: 2px; }
+  .entry { margin-bottom: 6.5px; break-inside: avoid; page-break-inside: avoid; }
+  .entry:last-child { margin-bottom: 0; }
+  .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .what { min-width: 0; }
+  .when { white-space: nowrap; font-weight: 700; font-size: 9pt; }
+  .where { font-style: italic; color: #333; font-size: 9pt; margin-bottom: 1.5px; }
+  ul { margin-left: 15px; }
+  li { margin-bottom: 1px; }
+  ul.tight li { margin-bottom: 0.5px; }
+  .label { font-weight: 700; }
+  .stack { font-size: 9pt; color: #222; }
+  .skill { margin-bottom: 2.5px; }
 </style>
 </head>
 <body>
   <header>
     <h1>${esc(CONTACT.name)}</h1>
     <div class="role">${esc(CONTACT.role)}</div>
-    <div class="contact">
-      <span>${esc(CONTACT.location)}</span><span>${esc(CONTACT.email)}</span><span>${esc(CONTACT.site)}</span><span>${esc(CONTACT.github)}</span><span>${esc(CONTACT.linkedin)}</span>
-    </div>
+    <div class="contact">${contactLine}</div>
   </header>
 
-  ${section('Summary', SUMMARY.map((p) => `<p class="summary">${esc(p)}</p>`).join(''))}
-  ${section('Highlights', `<ul class="highlights">${HIGHLIGHTS.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>`)}
-  ${section('Experience', experienceHtml)}
-  ${section('Selected Projects', projectsHtml)}
+  ${section('Summary', `<p>${esc(cv.profile)}</p>${list(HIGHLIGHTS)}`)}
+  ${section('Experience', EXPERIENCE.map(entry).join(''))}
+  ${section('Projects', projectsHtml)}
   ${section('Skills', skillsHtml)}
-  ${section('Education', educationHtml)}
-  ${section('Courses & Certifications', `<ul class="certs">${CERTIFICATIONS.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>`)}
+  ${section('Education', EDUCATION.map((item) => entry({ ...item, company: null, location: `${item.company}, ${item.location}` })).join(''))}
+  ${section('Certifications', certificationsHtml)}
 </body>
 </html>`;
 
@@ -213,8 +241,9 @@ const main = async () => {
     await page.pdf({
       path: OUT_PDF,
       format: 'A4',
-      margin: { top: '14mm', bottom: '14mm', left: '14mm', right: '14mm' },
+      margin: { top: '11mm', bottom: '11mm', left: '14mm', right: '14mm' },
       printBackground: true,
+      tagged: true,
     });
   } finally {
     await browser.close();
