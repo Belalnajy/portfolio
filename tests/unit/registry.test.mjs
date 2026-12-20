@@ -10,7 +10,8 @@ import { CASE_STUDIES, CASE_STUDY_SLUGS, CLIENT_PROJECT_SLUGS, PROJECT_KINDS, CO
 import { COVER_META } from '../../src/lib/cover-meta.js';
 import { GALLERY_META } from '../../src/lib/gallery-meta.js';
 import { BLOG_POSTS, BLOG_SLUGS } from '../../src/lib/blog.js';
-import { proseLinks, proseParts, proseMarkdown, localHref } from '../../src/lib/blog-prose.js';
+import { proseLinks, proseParts, proseMarkdown, localHref, linkKind } from '../../src/lib/blog-prose.js';
+import { SOLUTION_SLUGS } from '../../src/lib/solutions.js';
 import { FACTS } from '../../src/lib/facts.js';
 import en from '../../src/locales/en.js';
 import ar from '../../src/locales/ar.js';
@@ -211,9 +212,17 @@ test('links inside articles point at pages that exist, the same ones in both lan
     '/services',
     '/rescue',
     '/work',
+    '/solutions',
+    ...SOLUTION_SLUGS.map((slug) => `/solutions/${slug}`),
     ...CASE_STUDY_SLUGS.map((slug) => `/case-study/${slug}`),
     ...BLOG_SLUGS.map((slug) => `/blog/${slug}`),
   ]);
+  // Each client article sends the reader to the page that sells what it explains.
+  const SOLUTION_OF = {
+    'website-web-app-or-mobile-app': '/solutions/gym-management-system',
+    'online-learning-platform-checklist': '/solutions/online-learning-platform',
+    'medicta-live-app-takeover': '/solutions/medical-booking-app',
+  };
   const problems = [];
   for (const slug of BLOG_SLUGS) {
     const post = (await import(inRepo('src/content/blog', `${slug}.js`))).default;
@@ -239,6 +248,7 @@ test('links inside articles point at pages that exist, the same ones in both lan
     for (const lang of ['en', 'ar']) {
       if (!post[lang].takeaway.paragraphs.flatMap(proseLinks).includes('/#contact')) problems.push(`${slug}.${lang}: the closing does not link to contact`);
       if (!proseOf(post[lang]).flatMap(proseLinks).some((href) => href.startsWith('/case-study/'))) problems.push(`${slug}.${lang}: no case study linked`);
+      if (!proseOf(post[lang]).flatMap(proseLinks).includes(SOLUTION_OF[slug])) problems.push(`${slug}.${lang}: no link to ${SOLUTION_OF[slug]}`);
     }
   }
   // The two Opportunities Makers systems are private: described, never linked.
@@ -277,4 +287,40 @@ test('article prose links are prefixed for the language being read', () => {
     proseMarkdown('See [Medicta](/case-study/medicta) and [write](/#contact).', 'https://www.belalnagy.com'),
     'See [Medicta](https://www.belalnagy.com/case-study/medicta) and [write](https://www.belalnagy.com/#contact).',
   );
+});
+
+test('only site paths and http(s) URLs in article prose ever become links', () => {
+  assert.equal(linkKind('/rescue'), 'site');
+  assert.equal(linkKind('/#contact'), 'site');
+  assert.equal(linkKind('/'), 'site');
+  assert.equal(linkKind('https://example.com/x'), 'external');
+  assert.equal(linkKind('HTTP://example.com'), 'external');
+  const refused = ['javascript:void0', 'JavaScript:x', ' javascript:x'.trim(), 'data:text/html,x', 'vbscript:x', '//evil.example/x', '/\\evil.example', 'mailto:a@b.c', 'evil.example', 'ftp://x.y', '#top', '?x=1'];
+  for (const href of refused) {
+    assert.equal(linkKind(href), null, href);
+    // The label stays, as text, in one string with what surrounds it; no href is made, in either language.
+    for (const home of ['', '/ar']) {
+      assert.deepEqual(proseParts(`Go [here](${href}) now.`, home), ['Go here now.'], `${href} ${home}`);
+    }
+    assert.equal(proseMarkdown(`Go [here](${href}) now.`, 'https://www.belalnagy.com'), 'Go here now.', href);
+  }
+  // A target with brackets of its own is cut at the first one; what is left is still text, never a link.
+  assert.ok(proseParts('Go [here](javascript:alert(1)) now.').every((part) => typeof part === 'string'));
+  // A refused target between two real links leaves them untouched.
+  assert.deepEqual(proseParts('[A](/rescue) and [B](javascript:x) and [C](https://example.com/c)', '/ar'), [
+    { label: 'A', href: '/ar/rescue', external: false },
+    ' and B and ',
+    { label: 'C', href: 'https://example.com/c', external: true },
+  ]);
+  assert.equal(proseMarkdown('[C](https://example.com/c)', 'https://www.belalnagy.com'), '[C](https://example.com/c)');
+
+  // The home page: /ar, never /ar/ (the server redirects that).
+  assert.equal(localHref('/', ''), '/');
+  assert.equal(localHref('/', '/ar'), '/ar');
+  assert.deepEqual(proseParts('[home](/)', '/ar'), [{ label: 'home', href: '/ar', external: false }]);
+  assert.deepEqual(proseParts('[home](/)'), [{ label: 'home', href: '/', external: false }]);
+  assert.equal(proseMarkdown('[home](/)', 'https://www.belalnagy.com'), '[home](https://www.belalnagy.com)');
+  // Refused targets are returned as given, never prefixed into something that looks local.
+  assert.equal(localHref('//evil.example/x', '/ar'), '//evil.example/x');
+  assert.equal(localHref('javascript:alert(1)', '/ar'), 'javascript:alert(1)');
 });

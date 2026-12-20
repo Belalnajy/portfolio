@@ -11,10 +11,10 @@ export const metadata = pageMetadata({
     template: '%s | Belal Nagy',
   },
   description:
-    'Engineering write-ups from shipped projects: multi-tenant Django architecture, taking over legacy codebases, and Arabic RTL that survives real dashboards and invoices.',
+    'Client guides and engineering write-ups from shipped projects: choosing between a website and an app, scoping a learning platform, and taking over a live app.',
   shareTitle: 'Blog | Belal Nagy',
   shareDescription:
-    'Engineering write-ups from shipped projects: architecture, legacy takeovers and Arabic RTL.',
+    'Client guides and engineering write-ups from shipped projects: website or app, learning platforms, and live-app takeovers.',
   card: true,
 });
 

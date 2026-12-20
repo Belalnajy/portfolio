@@ -8,7 +8,7 @@ const post = {
     title: "Online Learning Platform: A Checklist Before a Quote",
     intro: [
       "Nobody can price an online learning platform from its name, because the name covers very different products. A platform where an institute enrolls its own students and invoices them is one thing. A platform where a stranger buys a course by card, watches it, passes an exam and downloads a certificate that a regulator accepts is another. Both are called a learning platform, and they do not share a quote.",
-      "I have built both kinds. [Bilqalam Institute](/case-study/bilqalam) is an online academy for Qur'an, Arabic and Islamic studies with thousands of enrolled students, and I am its only developer. [Injaz](/case-study/injaz), [HC Holding](/case-study/hcholding) and [Mada Education](/case-study/mada) are three accredited training platforms in Saudi Arabia that run on one engine I built. Below are the parts such a platform is made of, each with where I built it, so you can tick what you need before you ask anyone for a number.",
+      "I have built both kinds. [Bilqalam Institute](/case-study/bilqalam) is an online academy for Qur'an, Arabic and Islamic studies with thousands of enrolled students, and I am its only developer. [Injaz](/case-study/injaz), [HC Holding](/case-study/hcholding) and [Mada Education](/case-study/mada) are three accredited training platforms that run on one engine I built. Below are the parts such a platform is made of, each with where I built it, so you can tick what you need before you ask anyone for a number.",
     ],
     sections: [
       {
@@ -88,15 +88,15 @@ const post = {
       heading: "The takeaway",
       paragraphs: [
         "A learning platform is enrollment, payment, lessons, tests, certificates, reports and language, plus accreditation and several brands if you need them. Decide which of those you need on day one, and the quote stops being a guess.",
-        "If you want a second pair of eyes on your answers, send them through the [contact form](/#contact) or on WhatsApp. I reply within 24 hours, and every quote is on request, with no obligation. What I build is on the [services page](/services).",
+        "If you want a second pair of eyes on your answers, send them through the [contact form](/#contact) or on WhatsApp. I reply within 24 hours, and every quote is on request, with no obligation. What I build for institutes is on the [online learning platform page](/solutions/online-learning-platform).",
       ],
     },
   },
   ar: {
-    title: "منصة تعليمية أونلاين بتتكوّن من إيه قبل عرض السعر؟",
+    title: "منصة تعليمية أونلاين: تحدّد إيه قبل ما تطلب عرض سعر؟",
     intro: [
       "محدش يقدر يسعّر «منصة تعليمية أونلاين» من اسمها، لأن الاسم ده بيغطّي منتجات مختلفة خالص. منصة المعهد بيسجّل فيها طلابه ويطلّع لهم فواتير حاجة. ومنصة واحد غريب بيشتري منها كورس بالكارت، ويتفرج عليه، وينجح في امتحان، وينزّل شهادة جهة رسمية بتقبلها حاجة تانية. الاتنين اسمهم منصة تعليمية، وعرض السعر مش واحد.",
-      "أنا بنيت النوعين. [معهد بالقلم](/case-study/bilqalam) أكاديمية أونلاين لتعليم القرآن والعربي والعلوم الشرعية، عليها آلاف الطلاب المسجلين، وأنا المطوّر الوحيد عليها. و[الإنجاز](/case-study/injaz) و[التجمع الصحي القابضة](/case-study/hcholding) و[مدى التعليمية](/case-study/mada) تلات منصات تدريب معتمدة في السعودية شغالين على محرّك واحد أنا اللي بنيته. تحت هتلاقي الأجزاء اللي المنصة بتتكوّن منها، ومع كل جزء أنا عملته فين، عشان تعلّم على اللي محتاجه قبل ما تطلب رقم من أي حد.",
+      "أنا بنيت النوعين. [معهد بالقلم](/case-study/bilqalam) أكاديمية أونلاين لتعليم القرآن والعربي والعلوم الشرعية، عليها آلاف الطلاب المسجلين، وأنا المطوّر الوحيد عليها. و[الإنجاز](/case-study/injaz) و[التجمع الصحي القابضة](/case-study/hcholding) و[مدى التعليمية](/case-study/mada) تلات منصات تدريب معتمدة شغالين على محرّك واحد أنا اللي بنيته. تحت هتلاقي الأجزاء اللي المنصة بتتكوّن منها، ومع كل جزء أنا عملته فين، عشان تعلّم على اللي محتاجه قبل ما تطلب رقم من أي حد.",
     ],
     sections: [
       {
@@ -129,14 +129,14 @@ const post = {
       {
         heading: "الاعتماد، لو فيه جهة رسمية في الموضوع",
         paragraphs: [
-          "لو كورساتك بساعات معتمدة، المنصة بتبقى نظام التزام بمتطلبات الجهة وفوقه تعليم. الإنجاز بتقدّم تدريب طبي معتمد من هيئة التخصصات الصحية (SCFHS) ومربوطة بالمركز الوطني للتعليم الإلكتروني (NELC) في السعودية، والمتطلبات دي مبنية جوّه المنتج نفسه. وفي المحرّك الربط ده جزء لوحده، بيشتغل بس للمنصة اللي محتاجاه. شرحت ده في مقال [محرّك Django واحد… ثلاث منصات معتمدة](/blog/one-engine-three-platforms).",
+          "لو كورساتك بساعات معتمدة، المنصة بتبقى سيستم بينفّذ اشتراطات الجهة، والتعليم فوقه. الإنجاز بتقدّم تدريب طبي معتمد من هيئة التخصصات الصحية (SCFHS) ومربوطة بالمركز الوطني للتعليم الإلكتروني (NELC) في السعودية، والمتطلبات دي مبنية جوّه المنتج نفسه. وفي المحرّك الربط ده جزء لوحده، بيشتغل بس للمنصة اللي محتاجاه. شرحت ده في مقال [محرّك Django واحد… ثلاث منصات معتمدة](/blog/one-engine-three-platforms).",
           "ولو مفيش جهة رسمية، قول كده من الأول وعدّي الجزء ده. ده من أكبر الفروق بين منصتين شكلهم من برّه زي بعض.",
         ],
       },
       {
         heading: "تقارير وصلاحيات للي بيشغّلوا المنصة",
         paragraphs: [
-          "الطلاب مش المستخدمين الوحيدين. إدارة معهد بالقلم شغالة من لوحات تقارير المعهد ماشي عليها. والتجمع الصحي ومدى فيهم لوحة للأدمن ولوحة للمحاضر ولوحة للمتدرب. وفي الإنجاز الشغل التقيل، زي الإشعارات والتصدير وتجهيز التقارير، بيتم في الخلفية، فالدرس عمره ما بيستنى عليه.",
+          "الطلاب مش المستخدمين الوحيدين. إدارة معهد بالقلم شغالة من لوحات تقارير المعهد ماشي عليها. والتجمع الصحي ومدى فيهم لوحة للأدمن ولوحة للمدرب ولوحة للمتدرب. وفي الإنجاز الشغل التقيل، زي الإشعارات والتصدير وتجهيز التقارير، بيتم في الخلفية، فالدرس عمره ما بيستنى عليه.",
           "اكتب مين بيدخل على المنصة غير الطلاب، وكل واحد فيهم محتاج يشوف إيه في يوم عادي. التقرير اللي محدش طلبه شغل ضايع. والرقم اللي المدير محتاجه كل يوم الصبح ومش لاقيه معناه إن المنصة مش بتعمل شغلها.",
         ],
       },
@@ -144,7 +144,7 @@ const post = {
         heading: "العربي والـ RTL في أصعب حتة",
         paragraphs: [
           "ترجمة الصفحة الرئيسية أسهل حاجة. العربي بيبوظ في الجداول والفواتير وشاشات التقارير. معهد بالقلم عربي و RTL بالكامل، بما فيه الشاشات المالية والمليانة بيانات دي، واتصمّم كده من الأول مش اتقلب بعدين. والإنجاز بالعربي والإنجليزي مع RTL كامل.",
-          "لو طلابك أو موظفينك بيقروا عربي، اطلب تشوف فاتورة وتقرير بالعربي، مش صفحة الهبوط بس. كتبت عن السبب في مقال [واجهات عربية RTL تصمد أمام لوحات التحكم والفواتير](/blog/rtl-beyond-the-landing-page).",
+          "لو طلابك أو موظفينك بيقروا عربي، اطلب تشوف فاتورة وتقرير بالعربي، مش الصفحة الرئيسية بس. كتبت عن السبب في مقال [واجهات عربية RTL تصمد أمام لوحات التحكم والفواتير](/blog/rtl-beyond-the-landing-page).",
         ],
       },
       {
@@ -176,7 +176,7 @@ const post = {
       heading: "الخلاصة",
       paragraphs: [
         "المنصة التعليمية تسجيل ودفع ودروس واختبارات وشهادات وتقارير ولغة، ومعاهم الاعتماد وتعدد البراندات لو محتاجهم. حدّد محتاج إيه من دول من أول يوم، وعرض السعر مش هيبقى تخمين.",
-        "ولو عايز حد يراجع معاك إجاباتك، ابعتها من [فورم التواصل](/#contact) أو على واتساب. برد خلال 24 ساعة، والسعر حسب مشروعك ومن غير أي التزام. واللي بعمله موجود في [صفحة الخدمات](/services).",
+        "ولو عايز حد يراجع معاك إجاباتك، ابعتها من [فورم التواصل](/#contact) أو على واتساب. برد خلال 24 ساعة، والسعر حسب مشروعك ومن غير أي التزام. واللي ببنيه للمعاهد في [صفحة المنصة التعليمية](/solutions/online-learning-platform).",
       ],
     },
   },

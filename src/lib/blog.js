@@ -17,7 +17,7 @@ export const BLOG_POSTS = {
     ar: {
       title: 'محرّك Django واحد… ثلاث منصات معتمدة',
       description:
-        'كيف أُشغّل إنجاز ومنصة HC Holding ومدى للتعليم، وهي ثلاث منصات تعليمية بهويات واعتمادات منفصلة، على نواة واحدة من Django مع PostgreSQL، وما الذي تكلّفه هذه البنية وما الذي توفّره.',
+        'كيف أُشغّل الإنجاز والتجمع الصحي القابضة ومدى التعليمية، وهي ثلاث منصات تعليمية بهويات واعتمادات منفصلة، على نواة واحدة من Django مع PostgreSQL، وما الذي تكلّفه هذه البنية وما الذي توفّره.',
     },
   },
   'legacy-takeover-playbook': {
@@ -80,7 +80,7 @@ export const BLOG_POSTS = {
         'The parts a real online learning platform needs, from enrollment and payment to certificates and reports, and what to answer before you ask for a quote.',
     },
     ar: {
-      title: 'منصة تعليمية أونلاين بتتكوّن من إيه قبل عرض السعر؟',
+      title: 'منصة تعليمية أونلاين: تحدّد إيه قبل ما تطلب عرض سعر؟',
       description:
         'الأجزاء اللي أي منصة تعليمية أونلاين حقيقية محتاجاها، من التسجيل والدفع للشهادات والتقارير، والأسئلة اللي تجاوب عليها قبل ما تطلب عرض سعر.',
     },
@@ -90,12 +90,12 @@ export const BLOG_POSTS = {
     minutes: 6,
     tags: ['Legacy Code', 'React Native', 'Mobile Apps', 'Case Study'],
     en: {
-      title: 'Taking Over a Live App Without Stopping It: Medicta',
+      title: 'Developer Left a Live App? How I Took Over Medicta',
       description:
         'How I took over Medicta, a healthcare booking app live on Google Play with no handover, and rebuilt it screen by screen without ever taking it offline.',
     },
     ar: {
-      title: 'إزاي استلمت تطبيق شغال من غير ما أوقفه: Medicta',
+      title: 'مبرمج ساب تطبيقك؟ إزاي استلمت Medicta من غير ما يقف',
       description:
         'إزاي استلمت Medicta، تطبيق حجز طبي شغال على Google Play من غير تسليم، وعدت بناءه شاشة شاشة ونزّلته على الآب ستور من غير ما يقف يوم واحد.',
     },

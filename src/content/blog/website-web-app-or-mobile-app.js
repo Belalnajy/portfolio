@@ -50,8 +50,8 @@ const post = {
       {
         heading: "Start smaller than you think",
         paragraphs: [
-          "My honest advice is usually to start one step below what you had in mind. If you do not know yet whether customers will come back, a fast website that ends in WhatsApp will tell you, and it is a much smaller thing to build than an app. If you are sure you need an app, ask whether an installable web app covers it before you take on two stores.",
-          "Starting smaller is not a dead end, because these products stack. OX GYM is all three at once: a marketing website that books free trials, the management system, and the members app, sharing one live database, so a price changed at the desk is live on the website within the hour. You can launch one piece and add the next when the first has earned it.",
+          "My advice is usually to start one step below what you had in mind. If you do not know yet whether customers will come back, a fast website that ends in WhatsApp will tell you, and it is a much smaller thing to build than an app. If you are sure you need an app, ask whether an installable web app covers it before you take on two stores.",
+          "Starting smaller is not a dead end, because these products stack. OX GYM is all three at once: a marketing website that books free trials, the management system, and the members app, sharing one live database, so a price changed at the desk is live on the website within the hour. You can launch one piece and add the next when the first has earned it. How I set that package up for a gym is on the [gym system page](/solutions/gym-management-system).",
           "There is one case where smaller is wrong: when the transaction itself is the business. A store has to take orders and count stock from its first day, and a booking app has to book. Then build the real thing, and keep its first version narrow instead.",
         ],
       },
@@ -98,7 +98,7 @@ const post = {
         heading: "ويب أبلكيشن بيتثبّت على الموبايل: الحل الوسط",
         paragraphs: [
           "بين الموقع وتطبيق المتاجر فيه اختيار ناس كتير متعرفوش: ويب أبلكيشن بيتثبّت على الموبايل من المتصفح على طول. اسمه التقني PWA. بياخد أيقونة على الشاشة الرئيسية وبيفتح زي أي تطبيق، بس مش بيعدّي على Google Play ولا الآب ستور.",
-          "تطبيق الأعضاء بتاع OX GYM شغال كده. العضو بيثبّته على أندرويد أو آيفون ويلاقي كارت العضوية الرقمي، وبرنامج التمرين، وتقدّمه، ونقطه. وبيفضل شغال من غير نت بآخر بيانات اتحمّلت، وبيبعت إشعارات بالتجديد والإعلانات. و[CRITICAL](/case-study/critical)، المتجر الإلكتروني اللي عملته لبراند ملابس رجالي في مصر، فيه نفس الفكرة بس على أصغر: المتجر بيتثبّت على الموبايل من المتصفح وليه صفحة بتظهر من غير نت.",
+          "تطبيق الأعضاء بتاع OX GYM شغال كده. العضو بيثبّته على أندرويد أو آيفون ويلاقي كارت العضوية الرقمي، وبرنامج التمرين، وتقدّمه، ونقطه. وبيفضل شغال من غير نت بآخر بيانات اتحمّلت، وبيبعت إشعارات بالتجديد والإعلانات. و[CRITICAL](/case-study/critical)، المتجر الإلكتروني اللي عملته لبراند ملابس رجالي في مصر، فيه نفس الفكرة بس على نطاق أصغر: المتجر بيتثبّت على الموبايل من المتصفح وليه صفحة بتظهر من غير نت.",
           "اختاره لما نفس الناس بيرجعوا كتير وتقدر تقولهم يثبّتوه منين: أعضاءك، عملاءك الدايمين، موظفينك. والتمن اللي بتدفعه قصاد إنك تستغنى عن المتاجر إن محدش هيلاقيك بالبحث في المتجر، وإن الموبايل بيسمح للويب أبلكيشن بحاجات أقل من اللي بيسمح بيها لتطبيق المتاجر.",
         ],
       },
@@ -106,14 +106,14 @@ const post = {
         heading: "تطبيق على المتاجر: لما تحتاج المتجر والموبايل نفسه",
         paragraphs: [
           "[Medicta](/case-study/medicta) تطبيق حجز طبي في السعودية. المريض بيدوّر على دكتور بالتخصص، ويحجز أشعة وتحاليل، ويدفع أونلاين بالكارت، ويتابع حجوزاته. موجود على Google Play والآب ستور، تطبيق React Native واحد لأندرويد وآيفون. هنا تطبيق المتاجر يستاهل تكلفته: موجود في المكان اللي الناس بتدوّر فيه على التطبيقات، وبيختار أقرب فرع من موقع الموبايل، وبيبعت إشعارات، ولينك الدكتور على medicta.com بيفتح جوّه التطبيق على طول.",
-          "بس تطبيق المتاجر تكلفة امتلاكه أعلى، والأحسن تعرف ده قبل ما تبدأ. فيه متجرين، كل واحد بحسابه وقواعده، وكل نسخة لازم تعدّي على المتجر قبل ما توصل للناس، ونسخ الاختبار لازم تفضل منفصلة عن نسخ الإنتاج. وفي Medicta إصدارات الآيفون لوحدها احتاجت مسار رفع خاص بيها. كل ده مش سبب إنك تبعد عن التطبيق. ده سبب إنك تتأكد إنك محتاجه.",
+          "بس تطبيق المتاجر مصاريفه بعد كده أكتر، والأحسن تعرف ده قبل ما تبدأ. فيه متجرين، كل واحد بحسابه وقواعده، وكل نسخة لازم تعدّي على المتجر قبل ما توصل للناس، ونسخ الاختبار لازم تفضل منفصلة عن نسخ الإنتاج. وفي Medicta إصدارات الآيفون لوحدها احتاجت مسار رفع خاص بيها. كل ده مش سبب إنك تبعد عن التطبيق. ده سبب إنك تتأكد إنك محتاجه.",
         ],
       },
       {
         heading: "ابدأ أصغر من اللي في دماغك",
         paragraphs: [
-          "نصيحتي بصراحة في الغالب: ابدأ بدرجة أقل من اللي كنت ناويه. لو لسه مش عارف العملاء هيرجعوا ولا لأ، موقع سريع بيخلص على واتساب هيقولك، وبناؤه أصغر بكتير من بناء تطبيق. ولو متأكد إنك محتاج تطبيق، اسأل الأول: ويب أبلكيشن بيتثبّت من المتصفح يكفّي؟ قبل ما تشيل همّ متجرين.",
-          "والبداية الصغيرة مش طريق مقفول، لأن الحاجات دي بتتركّب على بعض. OX GYM التلاتة مع بعض: موقع تسويقي بيحجز تجربة مجانية، وسيستم الإدارة، وتطبيق الأعضاء، والتلاتة على قاعدة بيانات واحدة، فالسعر اللي بيتغيّر عند الريسبشن بيظهر على الموقع في خلال ساعة. تقدر تطلّع حتة واحدة، وتزوّد اللي بعدها لما الأولى تثبت نفسها.",
+          "نصيحتي في الغالب: ابدأ بدرجة أقل من اللي كنت ناويه. لو لسه مش عارف العملاء هيرجعوا ولا لأ، موقع سريع بيخلص على واتساب هيقولك، وبناؤه أصغر بكتير من بناء تطبيق. ولو متأكد إنك محتاج تطبيق، اسأل الأول: ويب أبلكيشن بيتثبّت من المتصفح يكفّي؟ قبل ما تشيل همّ متجرين.",
+          "والبداية الصغيرة مش طريق مقفول، لأن الحاجات دي بتتركّب على بعض. OX GYM التلاتة مع بعض: موقع تسويقي بيحجز حصص تجريبية، وسيستم الإدارة، وتطبيق الأعضاء، والتلاتة على قاعدة بيانات واحدة، فالسعر اللي بيتغيّر عند الريسبشن بيظهر على الموقع في خلال ساعة. تقدر تطلّع حتة واحدة، وتزوّد اللي بعدها لما الأولى تثبت نفسها. وإزاي بعمل الباقة دي لأي جيم موجود في [صفحة سيستم الجيم](/solutions/gym-management-system).",
           "فيه حالة واحدة الأصغر فيها غلط: لما العملية نفسها هي البيزنس. المتجر لازم ياخد طلبات ويعدّ المخزون من أول يوم، وتطبيق الحجز لازم يحجز. ساعتها ابني الحاجة الحقيقية، وخلّي أول نسخة منها ضيّقة.",
         ],
       },

@@ -6,7 +6,7 @@
 // (legacy-takeover-playbook.js); add nothing that is in neither.
 const post = {
   en: {
-    title: "Taking Over a Live App Without Stopping It: Medicta",
+    title: "Developer Left a Live App? How I Took Over Medicta",
     intro: [
       "In mid-2026 I took over Medicta, a healthcare booking app in Saudi Arabia, from another developer. It was already live on Google Play, with patients booking doctors, scans and lab tests through it, and it came without a real handover: an old design, fragile flows, and code where every change was a risk.",
       "I wrote the general method in [the takeover playbook](/blog/legacy-takeover-playbook). This article is the other half: one case, told in order, from the day I received the code to both app stores. If you own an app that a developer left behind, this is what the work looks like from your side.",
@@ -30,7 +30,7 @@ const post = {
         heading: "A design system before a single new screen",
         paragraphs: [
           "The redesign did not start with a screen. It started with the parts every screen is made of: theme tokens, one icon set and shared UI components. Only then did I rebuild the app on top of them, from splash and login to home, search, booking, cart and account.",
-          "That order is what makes a redesign possible on a live app. Each release replaced a handful of screens with the new design while the rest kept working as before, and because the new screens were built from the same parts, they matched each other. Users got an app that kept getting better, not one big update that nobody could roll back.",
+          "That order is what makes a redesign possible on a live app. Each release replaced a handful of screens with the new design while the rest kept working as before, and because the new screens were built from the same parts, they matched each other. Users got an app that kept getting better, not one big update with everything changed at once.",
         ],
       },
       {
@@ -64,7 +64,7 @@ const post = {
         heading: "Where it stands today",
         paragraphs: [
           "Medicta is live on Google Play and the App Store, released from this codebase since October 2026. In five months the project grew to more than 400 commits, and I keep developing it with the client month by month.",
-          "It is one app, in Arabic and English, that covers the booking journey from search to payment: doctors by specialty with the nearest branch picked by location, radiology and lab tests, a cart that takes several bookings at once, online card payment, a wallet with refunds, and booking for family members. The full list is in [the Medicta case study](/case-study/medicta).",
+          "It is one app, in Arabic and English, that covers the booking journey from search to payment: doctors by specialty with the nearest branch picked by location, radiology and lab tests, a cart that takes several bookings at once, online card payment, a wallet with refunds, and booking for family members. The full list is in [the Medicta case study](/case-study/medicta), and what I build for a clinic or a medical center is on the [medical booking app page](/solutions/medical-booking-app).",
         ],
       },
       {
@@ -77,7 +77,7 @@ const post = {
           "Shared parts first, then screens: a design system is what lets a live app be redesigned a few screens at a time.",
           "Every round ends in a test build the client tries, on a test server kept apart from production.",
           "An inventory of every endpoint the app uses, kept up with the team that owns the server.",
-          "Small releases: each one small enough to roll back.",
+          "Small releases: each one small enough to fix in the next build.",
         ],
       },
     ],
@@ -90,7 +90,7 @@ const post = {
     },
   },
   ar: {
-    title: "إزاي استلمت تطبيق شغال من غير ما أوقفه: Medicta",
+    title: "مبرمج ساب تطبيقك؟ إزاي استلمت Medicta من غير ما يقف",
     intro: [
       "في نص 2026 استلمت Medicta، تطبيق حجز طبي في السعودية، من مطوّر تاني. التطبيق كان شغال فعلاً على Google Play، والمرضى بيحجزوا منه دكاترة وأشعة وتحاليل، واتسلّم من غير تسليم حقيقي: تصميم قديم، ومسارات هشة، وكود أي تعديل فيه مخاطرة.",
       "الطريقة العامة كتبتها في مقال [استلام مشروع قديم بدون إعادة كتابته من الصفر](/blog/legacy-takeover-playbook). المقال ده النص التاني: حالة واحدة بالترتيب، من يوم ما استلمت الكود لحد المتجرين. لو عندك تطبيق مبرمج سابه ومشي، ده شكل الشغل من ناحيتك إنت.",
@@ -114,7 +114,7 @@ const post = {
         heading: "design system قبل أي شاشة جديدة",
         paragraphs: [
           "إعادة التصميم مبدأتش بشاشة. بدأت بالحاجات اللي كل الشاشات بتتبني منها: ألوان ومقاسات موحّدة، ومجموعة أيقونات واحدة، ومكوّنات مشتركة. وبعد كده بس عدت بناء التطبيق عليهم، من شاشة البداية وتسجيل الدخول للرئيسية والبحث والحجز والسلة والحساب.",
-          "الترتيب ده هو اللي بيخلّي إعادة التصميم ممكنة في تطبيق شغال. كل إصدار كان بيبدّل كام شاشة بالتصميم الجديد والباقي شغال زي ما هو، ولأن الشاشات الجديدة مبنية من نفس الحاجات فطالعة شبه بعض. المستخدم شاف تطبيق بيتحسّن واحدة واحدة، مش تحديث واحد كبير محدش يعرف يرجع فيه.",
+          "الترتيب ده هو اللي بيخلّي إعادة التصميم ممكنة في تطبيق شغال. كل إصدار كان بيبدّل كام شاشة بالتصميم الجديد والباقي شغال زي ما هو، ولأن الشاشات الجديدة مبنية من نفس الحاجات فطالعة شبه بعض. المستخدم شاف تطبيق بيتحسّن واحدة واحدة، مش تحديث واحد كبير كل حاجة فيه متغيّرة مرة واحدة.",
         ],
       },
       {
@@ -148,7 +148,7 @@ const post = {
         heading: "التطبيق فين دلوقتي",
         paragraphs: [
           "Medicta شغال على Google Play والآب ستور، وبينزل من الكود ده من أكتوبر 2026. وفي خمس شهور المشروع وصل لأكتر من 400 commit، ولسه بطوّره مع العميل شهر بشهر.",
-          "تطبيق واحد بالعربي والإنجليزي بيغطّي رحلة الحجز من البحث للدفع: دكاترة بالتخصص وأقرب فرع بيتختار حسب الموقع، وأشعة وتحاليل، وسلة بتاخد كذا حجز مع بعض، ودفع أونلاين بالكارت، ومحفظة واسترداد، وحجز لأفراد العيلة. والقايمة كاملة في [دراسة حالة Medicta](/case-study/medicta).",
+          "تطبيق واحد بالعربي والإنجليزي بيغطّي رحلة الحجز من البحث للدفع: دكاترة بالتخصص وأقرب فرع بيتختار حسب الموقع، وأشعة وتحاليل، وسلة بتاخد كذا حجز مع بعض، ودفع أونلاين بالكارت، ومحفظة واسترداد، وحجز لأفراد العيلة. والقايمة كاملة في [دراسة حالة Medicta](/case-study/medicta)، واللي ببنيه لعيادة أو مركز طبي في [صفحة تطبيق الحجز الطبي](/solutions/medical-booking-app).",
         ],
       },
       {
@@ -161,7 +161,7 @@ const post = {
           "الحاجات المشتركة الأول وبعدين الشاشات: الـ design system هو اللي بيخلّي تطبيق شغال يتعاد تصميمه كام شاشة في المرة.",
           "كل جولة بتخلص بنسخة اختبار العميل بيجرّبها، على سيرفر اختبار منفصل عن الإنتاج.",
           "جرد بكل endpoint التطبيق بيستخدمه، ماشي مع الفريق اللي معاه السيرفر.",
-          "إصدارات صغيرة: كل إصدار صغير كفاية إننا نرجع فيه.",
+          "إصدارات صغيرة: كل إصدار صغير كفاية إن اللي يبوظ فيه يتصلّح في البيلد اللي بعده.",
         ],
       },
     ],
