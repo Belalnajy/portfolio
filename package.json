@@ -11,6 +11,8 @@
     "lighthouse": "node scripts/lighthouse.mjs",
     "cover-meta": "node scripts/cover-meta.mjs",
     "icons": "node scripts/icons.mjs",
+    "cv": "node scripts/generate-cv.mjs",
+    "cv:ar": "node scripts/generate-cv.mjs --lang ar",
     "indexnow": "node scripts/indexnow.mjs",
     "indexnow:all": "node scripts/indexnow.mjs --all",
     "test": "node --test \"tests/unit/*.test.mjs\"",

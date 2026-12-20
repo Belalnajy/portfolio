@@ -1,20 +1,27 @@
 /*
- * Generates public/Belal_Nagy_CV.pdf from the site's own data, so the CV the
- * download button serves can never drift from what the site says.
+ * Generates public/Belal_Nagy_CV.pdf, and with `--lang ar` its Arabic
+ * edition public/Belal_Nagy_CV_ar.pdf, from the site's own data, so the CV
+ * the download button serves can never drift from what the site says.
  *
  * Sources:
- *  - src/locales/en.js          → experience/education timeline (titles,
+ *  - src/locales/en.js, ar.js   → experience/education timeline (titles,
  *                                 companies, dates, places), certifications
  *  - src/lib/case-studies.js    → the projects' names and links
  *  - src/content/cv-pdf.js      → the CV's own sentences: summary, bullets,
- *                                 project lines, skills
+ *                                 project lines, skills, in both languages
  *
  * Usage:
- *   node scripts/generate-cv.mjs
+ *   node scripts/generate-cv.mjs                 (npm run cv)
+ *   node scripts/generate-cv.mjs --lang ar       (npm run cv:ar)
  *   node scripts/generate-cv.mjs --out ~/cv.pdf --omit sf --projects bilqalam,medicta,oxgym
  *
- * With no options it writes the CV the site serves. The options make a
- * one-off copy for a particular application without touching that file:
+ * The two editions are one design and one set of facts: the Arabic one is
+ * the same page mirrored for right to left, set in Cairo beside Roboto.
+ * After a change to the CV's content, regenerate both.
+ *
+ * With no options but --lang it writes the CV the site serves. The other
+ * options make a one-off copy for a particular application without touching
+ * that file (they combine with --lang):
  *   --out <file>        where to write (required with the other two)
  *   --omit <keys>       timeline entries to leave out, by their `key` in the
  *                       locale (e.g. sf,ezsec), comma-separated
@@ -36,18 +43,24 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import en from '../src/locales/en.js';
+import ar from '../src/locales/ar.js';
 import { buildCv, CV_CERT_ISSUERS } from '../src/lib/cv.js';
 import { CASE_STUDIES } from '../src/lib/case-studies.js';
 import { fillFacts } from '../src/lib/facts.js';
 import {
   CV_HEADLINE, CV_SUMMARY, CV_EXPERIENCE, CV_PROJECTS, CV_SKILLS, CV_MAIN_ROLES, CV_LEFT_OUT, CV_CERTIFICATIONS,
+  CV_NAME_AR, CV_HEADLINE_AR, CV_SUMMARY_AR, CV_EXPERIENCE_AR, CV_PROJECTS_AR, CV_SKILLS_AR, CV_CERT_ISSUERS_AR,
+  CV_EMPLOYMENT_IMPLIED_AR, CV_LABELS,
 } from '../src/content/cv-pdf.js';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { FaEnvelope, FaPhoneAlt, FaMapMarkerAlt, FaLinkedin, FaGithub, FaLink, FaExternalLinkAlt } from 'react-icons/fa';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE_PDF = join(ROOT, 'public', 'Belal_Nagy_CV.pdf');
+const SITE_PDFS = {
+  en: join(ROOT, 'public', 'Belal_Nagy_CV.pdf'),
+  ar: join(ROOT, 'public', 'Belal_Nagy_CV_ar.pdf'),
+};
 
 const option = (name) => {
   const index = process.argv.indexOf(`--${name}`);
@@ -58,9 +71,16 @@ const OMIT = new Set(listOption('omit') ?? []);
 const ONLY_PROJECTS = listOption('projects');
 const PHONE = option('phone');
 const PROJECTS_FIRST = process.argv.includes('--projects-first');
+const LANG = option('lang') ?? 'en';
+if (!SITE_PDFS[LANG]) {
+  console.error(`--lang: "${LANG}" is not an edition. Known: ${Object.keys(SITE_PDFS).join(', ')}`);
+  process.exit(1);
+}
+const AR = LANG === 'ar';
+const SITE_PDF = SITE_PDFS[LANG];
 const OUT_PDF = option('out') ? resolve(option('out').replace(/^~(?=\/)/, process.env.HOME ?? '~')) : SITE_PDF;
 // A cut-down copy must never replace the CV the site serves.
-if ((OMIT.size || ONLY_PROJECTS || PHONE || PROJECTS_FIRST) && OUT_PDF === SITE_PDF) {
+if ((OMIT.size || ONLY_PROJECTS || PHONE || PROJECTS_FIRST) && Object.values(SITE_PDFS).includes(OUT_PDF)) {
   console.error('--omit, --projects, --phone and --projects-first make a one-off copy: say where to write it with --out <file>.');
   process.exit(1);
 }
@@ -70,13 +90,33 @@ if ((OMIT.size || ONLY_PROJECTS || PHONE || PROJECTS_FIRST) && OUT_PDF === SITE_
 // Names, dates, places, education and certificates come from the model the
 // /cv page uses, so they cannot drift from the site; the sentences come from
 // src/content/cv-pdf.js, written for a reader with a few seconds.
-const cv = buildCv(en);
+const bundle = AR ? ar : en;
+const cv = buildCv(bundle);
 
-const CONTACT = cv.contact;
+// The sentences in this edition's language. The Arabic ones are keyed like
+// the English ones, so a role or a project can only ever be in both.
+const L = CV_LABELS[LANG];
+const HEADLINE = AR ? CV_HEADLINE_AR : CV_HEADLINE;
+const SUMMARY = AR ? CV_SUMMARY_AR : CV_SUMMARY;
+const BULLETS = AR ? CV_EXPERIENCE_AR : CV_EXPERIENCE;
+const PROJECT_COPY = AR
+  ? CV_PROJECTS.map((project) => {
+      const copy = CV_PROJECTS_AR[project.slug];
+      if (!copy) throw new Error(`cv-pdf.js: CV_PROJECTS_AR has no "${project.slug}"`);
+      return { ...project, ...copy };
+    })
+  : CV_PROJECTS;
+const SKILLS = AR ? CV_SKILLS.map(([, items], row) => [CV_SKILLS_AR[row][0], CV_SKILLS_AR[row][1] ?? items]) : CV_SKILLS;
+if (AR) {
+  const missing = Object.keys(CV_EXPERIENCE).filter((key) => !CV_EXPERIENCE_AR[key]);
+  if (missing.length) throw new Error(`cv-pdf.js: CV_EXPERIENCE_AR has no "${missing.join('", "')}"`);
+}
+
+const CONTACT = AR ? { ...cv.contact, name: CV_NAME_AR } : cv.contact;
 const EDUCATION = cv.education;
 const CERTIFICATIONS = CV_CERTIFICATIONS.map((key) => {
   const [issuer, year] = CV_CERT_ISSUERS[key] ?? [];
-  return { title: en.translation.certifications.items[key], issuer, year };
+  return { title: bundle.translation.certifications.items[key], issuer: (AR && CV_CERT_ISSUERS_AR[key]) || issuer, year };
 });
 
 // "07/2026 - Present" -> a sortable month count, with a role still running
@@ -94,7 +134,7 @@ const span = (period) => {
 // the roles still running first, newest start first, then the finished ones.
 const ROLES = cv.experience
   .filter((item) => !OMIT.has(item.key) && !CV_LEFT_OUT.includes(item.key))
-  .map((item) => ({ ...item, description: CV_EXPERIENCE[item.key] ?? item.description }));
+  .map((item) => ({ ...item, description: BULLETS[item.key] ?? item.description }));
 // The jobs in their own order; the rest newest first, those still running
 // ahead of those that have ended.
 const EXPERIENCE = CV_MAIN_ROLES.map((key) => ROLES.find((item) => item.key === key)).filter(Boolean);
@@ -105,7 +145,9 @@ const ADDITIONAL = ROLES.filter((item) => !CV_MAIN_ROLES.includes(item.key)).sor
 
 // "07/2026 - Present" -> "Jul 2026 – Present": a month name cannot be read
 // as a day, whichever way round the reader writes dates.
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = AR
+  ? ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+  : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dates = (period) =>
   period
     .replace(/(\d{2})\/(\d{4})/g, (_, month, year) => `${MONTHS[Number(month) - 1]} ${year}`)
@@ -113,7 +155,7 @@ const dates = (period) =>
 
 // The projects to list: the CV's own six, or the ones asked for, in order.
 const PROJECTS = (ONLY_PROJECTS ?? CV_PROJECTS.map((project) => project.slug)).map((slug) => {
-  const copy = CV_PROJECTS.find((project) => project.slug === slug);
+  const copy = PROJECT_COPY.find((project) => project.slug === slug);
   if (!copy || !CASE_STUDIES[slug]) {
     console.error(`--projects: no CV wording for "${slug}". Known: ${CV_PROJECTS.map((project) => project.slug).join(', ')}`);
     process.exit(1);
@@ -134,12 +176,57 @@ const projectLinks = (project) => {
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// Arabic edition: a run of Latin text or digits inside an Arabic line
+// ("Next.js, React", "S&F", "100%") is set as its own left-to-right island
+// (dir="ltr" isolates it), so its punctuation stays with it and it cannot
+// reorder the Arabic words or the brackets around it. A run may hold spaces
+// and Latin punctuation, never an Arabic comma, so «Red Hat I، Mahara Tech»
+// stays two islands in right-to-left order.
+const LATIN_RUN = /[A-Za-z0-9](?:[A-Za-z0-9 .,/&+#'’:@_-]*[A-Za-z0-9+#%])?%?/g;
+// `text` with **bold** marked up and, in the Arabic edition, its Latin runs
+// isolated. A bold stretch and a Latin run may overlap either way round, so
+// the two are resolved together: <strong> never crosses an island's edge.
+const marked = (text) => {
+  const bold = [];
+  let plain = '';
+  text.split('**').forEach((part, index) => {
+    plain += part;
+    for (let i = 0; i < part.length; i += 1) bold.push(index % 2 === 1);
+  });
+  const pieces = (from, to) => {
+    let out = '';
+    for (let i = from; i < to; ) {
+      let j = i;
+      while (j < to && bold[j] === bold[i]) j += 1;
+      const piece = esc(plain.slice(i, j));
+      out += bold[i] ? `<strong>${piece}</strong>` : piece;
+      i = j;
+    }
+    return out;
+  };
+  let out = '';
+  let at = 0;
+  for (const run of plain.matchAll(LATIN_RUN)) {
+    const end = run.index + run[0].length;
+    out += `${pieces(at, run.index)}<span dir="ltr">${pieces(run.index, end)}</span>`;
+    at = end;
+  }
+  return out + pieces(at, plain.length);
+};
+
+// Plain text from the site's data (a title, a company, a place).
+const tx = (text) => (AR ? marked(String(text).replaceAll('**', '')) : esc(text));
+
 // A sentence from cv-pdf.js: facts filled in, **bold** marked up.
-const rich = (text) => esc(fillFacts(text)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const rich = (text) =>
+  AR ? marked(fillFacts(text)) : esc(fillFacts(text)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+// Between a name and what follows it: the comma of the edition's language.
+const COMMA = AR ? '،' : ',';
 
 const section = (title, body) => `
   <section>
-    <h2>${esc(title)}</h2>
+    <h2>${tx(title)}</h2>
     ${body}
   </section>`;
 
@@ -154,13 +241,17 @@ const list = (items) => `<ul>${items.map((item) => `<li>${rich(stop(item))}</li>
 // each role's dates beside its name (the grid puts them in their column).
 // Whether the title or the place already says what kind of engagement it is
 // ("Freelance Web Developer", "… Intern", "Remote, …"), so it is not repeated.
-const says = (title, location, employment) =>
-  !employment || `${title} ${location}`.toLowerCase().includes(employment.toLowerCase().slice(0, 6));
+// Arabic says it with other words than the label's («متدرب» for «تدريب»), so
+// that edition lists the entries by name (CV_EMPLOYMENT_IMPLIED_AR).
+const says = (title, location, employment, key) =>
+  !employment ||
+  (AR && CV_EMPLOYMENT_IMPLIED_AR.includes(key)) ||
+  `${title} ${location}`.toLowerCase().includes(employment.toLowerCase().slice(0, 6));
 
-const entry = ({ title, company, period, location, employment, description }) => `
+const entry = ({ key, title, company, period, location, employment, description }) => `
   <div class="entry">
-    <p class="what"><strong>${esc(title)}${says(title, location, employment) ? '' : ` (${esc(employment)})`}${company ? ',' : ''}</strong>${company ? ` ${esc(company)}` : ''}</p>
-    <div class="side"><p>${esc(dates(period))}</p><p>${esc(location)}</p></div>
+    <p class="what"><strong>${tx(title)}${says(title, location, employment, key) ? '' : ` (${tx(employment)})`}${company ? COMMA : ''}</strong>${company ? ` ${tx(company)}` : ''}</p>
+    <div class="side"><p>${tx(dates(period))}</p><p>${tx(location)}</p></div>
     <div class="body">${list(description)}</div>
   </div>`;
 
@@ -170,32 +261,35 @@ const projectsHtml = PROJECTS.map((project) => {
   const links = projectLinks(project);
   return `
   <div class="entry">
-    <p class="what"><strong>${esc(project.name)},</strong> ${esc(project.what)}</p>
-    <div class="side">${links.map(([label, url]) => `<p><a href="${esc(url)}">${esc(label)} <span class="ext">${icon(FaExternalLinkAlt, 7)}</span></a></p>`).join('')}</div>
+    <p class="what"><strong>${tx(project.name)}${COMMA}</strong> ${tx(project.what)}</p>
+    <div class="side">${links.map(([label, url]) => `<p><a href="${esc(url)}">${tx(label)} <span class="ext">${icon(FaExternalLinkAlt, 7)}</span></a></p>`).join('')}</div>
     <div class="body">
       ${list(project.points)}
-      <p class="stack"><strong>Stack</strong> — ${esc(project.stack)}</p>
+      <p class="stack"><strong>${tx(L.stack)}</strong> — ${tx(project.stack)}</p>
     </div>
   </div>`;
 }).join('');
 
-const skillsHtml = CV_SKILLS.map(
-  ([label, items]) => `<p class="skill"><strong>${esc(label)}</strong> — ${esc(items)}</p>`,
+const skillsHtml = SKILLS.map(
+  ([label, items]) => `<p class="skill"><strong>${tx(label)}</strong> — ${tx(items)}</p>`,
 ).join('');
 
 const certificationsHtml = `<ul class="tight">${CERTIFICATIONS.map(
-  ({ title, issuer, year }) => `<li><strong>${esc(title)}</strong>${issuer ? `, ${esc(issuer)}` : ''}${year ? ` (${esc(year)})` : ''}</li>`,
+  ({ title, issuer, year }) => `<li><strong>${tx(title)}</strong>${issuer ? `${COMMA} ${tx(issuer)}` : ''}${year ? ` (${tx(year)})` : ''}</li>`,
 ).join('')}</ul>`;
+
+// An address or a number: always left to right, whole.
+const ltr = (text) => (AR ? `<span dir="ltr">${esc(text)}</span>` : esc(text));
 
 // The addresses are written out, not hidden behind a word like "LinkedIn":
 // a parser, and a printed page, only have the text.
 const contactLine = [
-  [FaEnvelope, `<a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>`],
-  ...(PHONE ? [[FaPhoneAlt, `<a href="tel:${esc(PHONE.replace(/[^+\d]/g, ''))}">${esc(PHONE)}</a>`]] : []),
-  [FaMapMarkerAlt, esc(CONTACT.location)],
-  [FaLinkedin, `<a href="https://${esc(CONTACT.linkedin)}">${esc(CONTACT.linkedin)}</a>`],
-  [FaGithub, `<a href="https://${esc(CONTACT.github)}">${esc(CONTACT.github)}</a>`],
-  [FaLink, `<a href="https://${esc(CONTACT.site)}">${esc(CONTACT.site)}</a>`],
+  [FaEnvelope, `<a href="mailto:${esc(CONTACT.email)}">${ltr(CONTACT.email)}</a>`],
+  ...(PHONE ? [[FaPhoneAlt, `<a href="tel:${esc(PHONE.replace(/[^+\d]/g, ''))}">${ltr(PHONE)}</a>`]] : []),
+  [FaMapMarkerAlt, tx(CONTACT.location)],
+  [FaLinkedin, `<a href="https://${esc(CONTACT.linkedin)}">${ltr(CONTACT.linkedin)}</a>`],
+  [FaGithub, `<a href="https://${esc(CONTACT.github)}">${ltr(CONTACT.github)}</a>`],
+  [FaLink, `<a href="https://${esc(CONTACT.site)}">${ltr(CONTACT.site)}</a>`],
 ].map(([Icon, text]) => `<span class="item">${icon(Icon)} ${text}</span>`);
 // Two rows: how to reach him, then where to see his work.
 const contactRows = [contactLine.slice(0, -3), contactLine.slice(-3)];
@@ -206,13 +300,34 @@ const contactRows = [contactLine.slice(0, -3), contactLine.slice(-3)];
 // used before (a centred name over a row of contacts, heavy rules under the
 // section names, the dates in a column at the end); bold is the only
 // emphasis, on the few words a skimming eye should catch.
+//
+// The Arabic edition is the same sheet mirrored: `dir="rtl"` turns the grid
+// round (the title and bullets start at the right, the dates and place stand
+// in their column at the left), and the few physical values are flipped in
+// AR_CSS. Its Arabic is set in Cairo, the site's own Arabic face; Roboto
+// comes first in the stack, so the Latin names and the figures are the same
+// letters as in the English edition. Cairo's letters want more room between
+// the lines than Roboto's, so the type is a touch smaller to keep two pages.
+const AR_CSS = `
+  body { font: 8.8pt/1.5 Roboto, Cairo, Arial, 'Liberation Sans', Helvetica, sans-serif; }
+  p, li { text-wrap: pretty; }
+  h1 { font-size: 22pt; line-height: 1.35; }
+  .role { font-size: 12.5pt; font-style: normal; margin: 0 0 5px; }
+  .contact { font-size: 9pt; }
+  h2 { font-size: 12pt; line-height: 1.45; padding-bottom: 0; margin: 7px 0 4px; }
+  .entry { margin-bottom: 4px; }
+  .side { text-align: left; }
+  ul, .stack { margin-left: 0; margin-right: 24px; }
+  ul.tight { margin-left: 0; margin-right: 15px; }
+  .skill { margin-bottom: 1px; }
+`;
 const html = `<!doctype html>
-<html lang="en">
+<html lang="${LANG}"${AR ? ' dir="rtl"' : ''}>
 <head>
 <meta charset="utf-8"/>
-<title>${esc(CONTACT.name)} - CV</title>
+<title>${esc(CONTACT.name)} - ${esc(L.title)}</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,700;1,400&display=block"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${AR ? 'family=Cairo:wght@400;700&' : ''}family=Roboto:ital,wght@0,400;0,700;1,400&display=block"/>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font: 9.3pt/1.25 Roboto, Arial, 'Liberation Sans', Helvetica, sans-serif; color: #000; }
@@ -238,24 +353,24 @@ const html = `<!doctype html>
   ul { margin-left: 26px; }
   ul.tight { margin-left: 15px; }
   .stack { margin-left: 26px; }
-  .skill { margin-bottom: 4px; }
-</style>
+  .skill { margin-bottom: 4px; }${AR ? AR_CSS : `
+`}</style>
 </head>
 <body>
   <header>
     <h1>${esc(CONTACT.name)}</h1>
-    <div class="role">${esc(CV_HEADLINE)}</div>
+    <div class="role">${tx(HEADLINE)}</div>
     <div class="contact">${contactRows.map((row) => `<div>${row.join(' ')}</div>`).join('')}</div>
   </header>
 
-  ${section('Profile', `<p>${rich(CV_SUMMARY)}</p>`)}
-  ${section('Skills', skillsHtml)}
-  ${PROJECTS_FIRST ? section('Projects', projectsHtml) : ''}
-  ${section('Experience', EXPERIENCE.map(entry).join(''))}
-  ${ADDITIONAL.length ? section('Additional Experience', ADDITIONAL.map(entry).join('')) : ''}
-  ${PROJECTS_FIRST ? '' : section('Projects', projectsHtml)}
-  ${section('Education', EDUCATION.map((item) => entry({ ...item, employment: null, description: [item.description.join('. ')] })).join(''))}
-  ${section('Certifications', certificationsHtml)}
+  ${section(L.profile, `<p>${rich(SUMMARY)}</p>`)}
+  ${section(L.skills, skillsHtml)}
+  ${PROJECTS_FIRST ? section(L.projects, projectsHtml) : ''}
+  ${section(L.experience, EXPERIENCE.map(entry).join(''))}
+  ${ADDITIONAL.length ? section(L.additional, ADDITIONAL.map(entry).join('')) : ''}
+  ${PROJECTS_FIRST ? '' : section(L.projects, projectsHtml)}
+  ${section(L.education, EDUCATION.map((item) => entry({ ...item, employment: null, description: [item.description.join('. ')] })).join(''))}
+  ${section(L.certifications, certificationsHtml)}
 </body>
 </html>`;
 
@@ -311,6 +426,13 @@ const launchBrowser = async () => {
 };
 
 const main = async () => {
+  // --html <file>: the page the PDF is printed from, for checking a change
+  // to this script against the output it had before.
+  if (option('html')) {
+    await writeFile(resolve(option('html')), html);
+    console.log(`Wrote ${resolve(option('html'))}`);
+    return;
+  }
   const browser = await launchBrowser();
   try {
     const page = await browser.newPage();

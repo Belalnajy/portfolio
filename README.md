@@ -33,7 +33,7 @@ npm run dev            # http://localhost:3000
 | `npm run cover-meta` | Regenerate `src/lib/cover-meta.js` after adding or replacing a cover |
 | `npm run links` | Checks every live site, store page and GitHub link in the registry (see below) |
 | `node scripts/capture-covers.mjs` | Screenshots project covers from the live sites (see below) |
-| `node scripts/generate-cv.mjs` | Regenerate `public/Belal_Nagy_CV.pdf` from the site data |
+| `npm run cv` / `npm run cv:ar` | Regenerate `public/Belal_Nagy_CV.pdf` and its Arabic edition `public/Belal_Nagy_CV_ar.pdf` (`node scripts/generate-cv.mjs [--lang ar]`) from the site data. Run both after a change to the CV's content |
 | `node scripts/contrast-report.mjs` | WCAG contrast report for both themes |
 
 ## Environment variables

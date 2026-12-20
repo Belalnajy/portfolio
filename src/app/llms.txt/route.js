@@ -86,6 +86,7 @@ Every page below also exists in Arabic under /ar.
 - [Blog](${SITE_URL}/blog): engineering write-ups from shipped projects
 ${TEACHING_PUBLIC ? `- [Teaching at ITI](${SITE_URL}/teaching): the front-end courses he teaches at ITI as an external instructor: recorded lectures (HTML4, CSS2, JavaScript, ES6), Client-Side Technologies slides, and the demos and labs from class\n` : ''}- [CV](${SITE_URL}/cv): the CV in the browser, with the full experience timeline (#experience) and the one-engine LMS platform suite (#platform-suite)
 - [CV (PDF)](${SITE_URL}/Belal_Nagy_CV.pdf)
+- [CV in Arabic (PDF)](${SITE_URL}/Belal_Nagy_CV_ar.pdf): the same CV, in Arabic
 - [Full site content (llms-full.txt)](${SITE_URL}/llms-full.txt): every article, case study and FAQ answer as plain markdown, in one file
 
 ## Articles

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { FaDownload, FaPrint, FaEnvelope, FaGlobe, FaGithub, FaLinkedin, FaMapMarkerAlt } from 'react-icons/fa';
 import { track } from '@vercel/analytics';
 import { buildCv, CV_UPDATED } from '../../lib/cv';
+import { cvFile } from '../../lib/cv-file';
 import { TEACHING_PUBLIC } from '../../lib/teaching';
 
 // Phone layouts on this page use a screen-only variant instead of max-md:
@@ -83,7 +84,7 @@ const CvContent = ({ bundle }) => {
         </div>
         <div className="flex gap-2 max-md:grid max-md:grid-cols-2 max-md:gap-3 max-md:w-full">
           <a
-            href="/Belal_Nagy_CV.pdf"
+            href={cvFile(i18n.language).href}
             download
             onClick={() => track('cv_download', { placement: 'cv_page' })}
             className="press max-md:justify-center max-md:min-h-12 max-md:px-3 max-md:rounded-[var(--radius-btn)] inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl font-semibold bg-[rgb(var(--primary))] text-[rgb(var(--accent-contrast))] shadow-lg transition-transform active:scale-[0.98]">
