@@ -1,6 +1,7 @@
 import { CASE_STUDIES, CASE_STUDY_SLUGS } from '../../lib/case-studies';
 import { loadNarrative, projectKindLabel } from '../../lib/case-study-metadata';
 import { BLOG_POSTS, BLOG_SLUGS, loadPost } from '../../lib/blog';
+import { proseMarkdown } from '../../lib/blog-prose';
 import { FAQ_ITEMS } from '../../content/faq';
 import { RESCUE_FAQ } from '../../content/rescue-faq';
 import { SITE_URL } from '../../lib/site';
@@ -46,6 +47,11 @@ const caseStudySection = async (slug) => {
   ].join('\n\n');
 };
 
+// Article prose links to site paths (`[label](/case-study/medicta)`); in this
+// file they have to be whole URLs.
+const absolute = (paragraph) => proseMarkdown(paragraph, SITE_URL);
+const text = (paragraphs) => paragraphs.map(absolute).join('\n\n');
+
 const articleSection = async (slug) => {
   const post = BLOG_POSTS[slug];
   const { en } = await loadPost(slug);
@@ -58,9 +64,13 @@ const articleSection = async (slug) => {
       `- Published: ${post.date}`,
       `- Topics: ${post.tags.join(', ')}`,
     ].join('\n'),
-    en.intro.join('\n\n'),
-    ...en.sections.map(({ heading, paragraphs }) => `#### ${heading}\n\n${paragraphs.join('\n\n')}`),
-    `#### ${en.takeaway.heading}\n\n${en.takeaway.paragraphs.join('\n\n')}`,
+    text(en.intro),
+    // A section may end in a list (`points`), as on the page.
+    ...en.sections.map(
+      ({ heading, paragraphs, points = [] }) =>
+        `#### ${heading}\n\n${text(paragraphs)}${points.length ? `\n\n${bullets(points.map(absolute))}` : ''}`,
+    ),
+    `#### ${en.takeaway.heading}\n\n${text(en.takeaway.paragraphs)}`,
   ].join('\n\n');
 };
 

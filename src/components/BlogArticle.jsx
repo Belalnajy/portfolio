@@ -9,6 +9,7 @@ import SiteShell from './SiteShell';
 import { BLOG_POSTS } from '../lib/blog';
 import Engagement from './engage/LazyEngagement';
 import { postTarget } from '../lib/engage/shared';
+import { proseParts } from '../lib/blog-prose';
 
 const formatDate = (iso, lang) =>
   // `-u-nu-latn`: Arabic month names with Western digits, as everywhere else
@@ -22,6 +23,30 @@ const formatDate = (iso, lang) =>
 
 // Reading size on a phone: 17px on a 1.75 line (1.9 in Arabic).
 const BODY = 'max-md:text-[1.0625rem] max-md:leading-[1.75] max-md:rtl:leading-[1.9]';
+
+/**
+ * A paragraph of article prose. Bodies are plain strings; a `[label](/path)`
+ * in one becomes a link, so an article can point at the case study it is
+ * drawn from. Site paths get the language prefix of the page being read
+ * (`/#contact` is the home page's contact section). Underlined, because a
+ * link inside a sentence must not be told apart by colour alone.
+ */
+const LINK_CLASS =
+  'font-semibold text-[rgb(var(--primary))] underline underline-offset-4 decoration-[rgb(var(--primary))]/45 hover:decoration-[rgb(var(--primary))] transition-colors';
+
+const Prose = ({ text, home }) =>
+  proseParts(text, home).map((part, i) => {
+    if (typeof part === 'string') return part;
+    return part.external ? (
+      <a key={i} href={part.href} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+        {part.label}
+      </a>
+    ) : (
+      <Link key={i} href={part.href} className={LINK_CLASS}>
+        {part.label}
+      </Link>
+    );
+  });
 
 /**
  * The end of an article on a phone: back to the list, or share it. Share
@@ -133,7 +158,7 @@ const ArticleContent = ({ slug, article, nextSlug }) => {
           <p
             key={i}
             className={`text-lg text-[rgb(var(--foreground))] leading-relaxed ${BODY}`}>
-            {paragraph}
+            <Prose text={paragraph} home={home} />
           </p>
         ))}
       </div>
@@ -162,9 +187,28 @@ const ArticleContent = ({ slug, article, nextSlug }) => {
               <p
                 key={i}
                 className={`text-[rgb(var(--foreground))]/90 leading-relaxed ${BODY}`}>
-                {paragraph}
+                <Prose text={paragraph} home={home} />
               </p>
             ))}
+            {/* A section may end in a short list (a checklist, the questions
+                to answer). The marker is the brand's square block. */}
+            {section.points?.length > 0 && (
+              <ul className="space-y-3 pt-1">
+                {section.points.map((point, i) => (
+                  <li
+                    key={i}
+                    className={`flex gap-3 text-[rgb(var(--foreground))]/90 leading-relaxed ${BODY}`}>
+                    <span
+                      aria-hidden="true"
+                      className="mt-[0.6em] size-2 shrink-0 rounded-[2px] bg-[rgb(var(--accent))]"
+                    />
+                    <span>
+                      <Prose text={point} home={home} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </Reveal>
       ))}
@@ -177,7 +221,7 @@ const ArticleContent = ({ slug, article, nextSlug }) => {
         <div className="space-y-4">
           {copy.takeaway.paragraphs.map((paragraph, i) => (
             <p key={i} className={`text-[rgb(var(--foreground))] leading-relaxed ${BODY}`}>
-              {paragraph}
+              <Prose text={paragraph} home={home} />
             </p>
           ))}
         </div>
