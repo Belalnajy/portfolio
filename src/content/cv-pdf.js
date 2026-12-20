@@ -16,7 +16,7 @@
  * `{{students}}` are filled from facts.js.
  */
 
-export const CV_HEADLINE = 'Software Engineer | Full-Stack Developer';
+export const CV_HEADLINE = 'Full-Stack Software Engineer | Next.js, NestJS, React Native';
 
 export const CV_SUMMARY =
   'Full-stack software engineer who builds web platforms from zero and takes over production code that needs fixing. ' +
@@ -36,6 +36,21 @@ export const CV_LEFT_OUT = ['ezdk'];
 // The certificates worth a line, by their key in certifications.items, in
 // order. The introductory courses stay on the site's own list.
 export const CV_CERTIFICATIONS = ['web_dev', 'redhat', 'docker', 'python_django'];
+
+// Timeline entries that are training, not employment: on the CV they go under
+// Education, above the degree, named as the programme they were. With a
+// business degree, this is the line that says where the engineering was
+// learned. The dates and the place still come from the timeline.
+export const CV_TRAINING = {
+  iti_intern: {
+    title: 'Full-Stack Web Development Using Python',
+    company: 'Information Technology Institute (ITI)',
+    points: [
+      'Intensive training program: hands-on projects covering Python, Django, databases and front-end technologies.',
+      'Graduation project: a clinic management system with appointment scheduling, role-based dashboards and an **AI assistant**.',
+    ],
+  },
+};
 
 // Bullets for a timeline entry, by its `key` in the locale. An entry without
 // one here keeps the site's own description.
@@ -58,7 +73,6 @@ export const CV_EXPERIENCE = {
     'Taught front-end development (HTML, CSS, JavaScript) to **{{students}}+ students**.',
     'Designed and delivered practical coding sessions and real-world project guidance.',
   ],
-  iti_intern: ['Hands-on projects covering Python, Django, databases and front-end technologies.'],
   freelance: [
     'Delivered **{{projects}}+ projects for {{clients}}+ clients** across Egypt and the Gulf, with **100% positive client reviews** on Khamsat.',
     'Full builds from zero and takeovers of existing production code, every one multilingual and RTL-ready: learning platforms, a healthcare booking app, a gym management package and online stores.',

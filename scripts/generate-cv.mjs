@@ -40,7 +40,7 @@ import { buildCv, CV_CERT_ISSUERS } from '../src/lib/cv.js';
 import { CASE_STUDIES } from '../src/lib/case-studies.js';
 import { fillFacts } from '../src/lib/facts.js';
 import {
-  CV_HEADLINE, CV_SUMMARY, CV_EXPERIENCE, CV_PROJECTS, CV_SKILLS, CV_MAIN_ROLES, CV_LEFT_OUT, CV_CERTIFICATIONS,
+  CV_HEADLINE, CV_SUMMARY, CV_EXPERIENCE, CV_PROJECTS, CV_SKILLS, CV_MAIN_ROLES, CV_LEFT_OUT, CV_CERTIFICATIONS, CV_TRAINING,
 } from '../src/content/cv-pdf.js';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -92,8 +92,12 @@ const span = (period) => {
 };
 // Reverse-chronological, as recruiters and applicant-tracking systems expect:
 // the roles still running first, newest start first, then the finished ones.
+// Training programmes are education, wherever the timeline files them.
+const TRAINING = cv.experience
+  .filter((item) => CV_TRAINING[item.key] && !OMIT.has(item.key))
+  .map((item) => ({ ...item, ...CV_TRAINING[item.key], employment: null, description: CV_TRAINING[item.key].points }));
 const ROLES = cv.experience
-  .filter((item) => !OMIT.has(item.key) && !CV_LEFT_OUT.includes(item.key))
+  .filter((item) => !OMIT.has(item.key) && !CV_LEFT_OUT.includes(item.key) && !CV_TRAINING[item.key])
   .map((item) => ({ ...item, description: CV_EXPERIENCE[item.key] ?? item.description }));
 // The jobs in their own order; the rest newest first, those still running
 // ahead of those that have ended.
@@ -254,7 +258,7 @@ const html = `<!doctype html>
   ${section('Experience', EXPERIENCE.map(entry).join(''))}
   ${ADDITIONAL.length ? section('Additional Experience', ADDITIONAL.map(entry).join('')) : ''}
   ${PROJECTS_FIRST ? '' : section('Projects', projectsHtml)}
-  ${section('Education', EDUCATION.map((item) => entry({ ...item, employment: null, description: [item.description.join('. ')] })).join(''))}
+  ${section('Education', [...TRAINING, ...EDUCATION.map((item) => ({ ...item, employment: null, description: [item.description.join('. ')] }))].map(entry).join(''))}
   ${section('Certifications', certificationsHtml)}
 </body>
 </html>`;
