@@ -9,7 +9,7 @@ import { whatsappUrl } from './WhatsAppButton';
 import { brandColor } from '../lib/brand-colors';
 import { useFocusTrap } from '../lib/useFocusTrap';
 import { useEscapeLayer } from '../lib/useEscapeLayer';
-import { homeAnchor } from '../lib/home-anchor';
+import { contactFormHref } from '../lib/book-call-open';
 import {
   CALL_TOPICS,
   CALL_WINDOWS,
@@ -42,9 +42,10 @@ const sessionStore = () => {
  * "Book a call": a fourth way in, beside the form, WhatsApp and a quote
  * request, for a client who would rather talk for a few minutes at a time
  * that suits them. There is no calendar service behind it. The visitor
- * answers four things (what it is about, a day, a part of the day, a name),
- * the site writes the message in the page's language, and their own WhatsApp
- * sends it. It is a request: Belal confirms the time by reply.
+ * answers four things (what it is about, the day and the part of the day
+ * they would prefer, a name), the site writes the message in the page's
+ * language, and their own WhatsApp sends it. It is a request and the day and
+ * time are a preference: Belal replies to confirm it or suggest another.
  *
  * A modal dialog in the pattern of the project sheet: a bottom sheet on a
  * phone (drag its handle or header down to close), a centred dialog from md.
@@ -173,7 +174,7 @@ const BookCall = ({ open, placement, onClose }) => {
       time: times.cairo,
       localTime: times.local?.text,
       localZone: times.local?.zone,
-      localShift: times.local?.shift,
+      localNote: times.local?.note,
       name: form.name,
     });
     // Built on the click, like every WhatsApp link on the site: the number
@@ -421,8 +422,7 @@ const BookCall = ({ open, placement, onClose }) => {
                                 {times.local && (
                                   <span className="call-time call-time-local">
                                     {times.local.text} {t('v4_call.window.yours')}
-                                    {times.local.shift !== 0 &&
-                                      ` (${t(times.local.shift < 0 ? 'v4_call.window.day_before' : 'v4_call.window.day_after')})`}
+                                    {times.local.note && ` (${t(`v4_call.window.${times.local.note}`)})`}
                                   </span>
                                 )}
                               </span>
@@ -470,7 +470,8 @@ const BookCall = ({ open, placement, onClose }) => {
                     </button>
                     <p className="call-alt">
                       {t('v4_call.no_whatsapp')}{' '}
-                      <a href={homeAnchor(isArabic, 'contact')} onClick={onClose}>
+                      {/* This page's own form when it has one, else the home page's. */}
+                      <a href={contactFormHref(isArabic)} onClick={onClose}>
                         {t('v4_call.use_form')}
                       </a>
                     </p>

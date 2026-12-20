@@ -14,8 +14,9 @@
 // the rescue page). The words are in the locale files under v4_call.topic.
 export const CALL_TOPICS = ['platform', 'mobile', 'rescue', 'other'];
 
-// Parts of the day he can be asked for, as hours on the clock in Cairo.
-// A request, not a slot: he confirms the exact time by reply.
+// Parts of the day a visitor can say they prefer, as hours on the clock in
+// Cairo. A preference, not a slot he has offered: he answers by reply, to
+// confirm it or to suggest the nearest time he can do.
 export const CALL_ZONE = 'Africa/Cairo';
 export const CALL_WINDOWS = [
   { id: 'morning', from: 10, to: 13 },
@@ -23,8 +24,11 @@ export const CALL_WINDOWS = [
   { id: 'evening', from: 19, to: 22 },
 ];
 
-// How many days are offered, starting tomorrow (in Cairo), Fridays left out.
+// How many days are offered, Fridays left out. The first is the day after
+// tomorrow (in Cairo): he replies within 24 hours, so his answer always
+// arrives before the earliest time a visitor can ask for.
 export const CALL_DAY_COUNT = 10;
+const FIRST_DAY_AHEAD = 2;
 const FRIDAY = 5;
 
 // What the visitor may type, at most.
@@ -70,12 +74,12 @@ const dayAnchor = (id) => {
 
 /**
  * The days on offer, as 'YYYY-MM-DD' in Cairo's calendar: the next
- * `count` days after today that are not a Friday.
+ * `count` days from the day after tomorrow that are not a Friday.
  */
 export const callDays = (now = new Date(), count = CALL_DAY_COUNT) => {
   const today = zoneParts(now, CALL_ZONE);
   const days = [];
-  for (let offset = 1; days.length < count; offset += 1) {
+  for (let offset = FIRST_DAY_AHEAD; days.length < count; offset += 1) {
     const date = new Date(Date.UTC(today.year, today.month - 1, today.day + offset, 12));
     if (date.getUTCDay() === FRIDAY) continue;
     days.push(`${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`);
@@ -134,10 +138,15 @@ export const visitorZone = () => {
  * A part of the day on a given day, written out: in Cairo time always, and
  * in the visitor's own time when their clock differs from Cairo's then.
  *
- *   { cairo: '7 PM – 10 PM', local: { text: '8 PM – 11 PM', zone, shift } | null }
+ *   { cairo: '7 PM – 10 PM', local: { text: '8 PM – 11 PM', zone, shift, note } | null }
  *
  * `shift` is -1 or 1 when that part of the day starts on the day before or
- * after for the visitor, otherwise 0.
+ * after for the visitor, otherwise 0. `note` names what to say about it, as
+ * a key of the locale's strings, or is null when the whole window falls on
+ * the chosen day for them too:
+ *   'day_before' / 'day_after'   all of it is on the neighbouring day
+ *   'ends_next_day'              it runs past their midnight (22:30 – 01:30)
+ *   'starts_day_before'          it begins before their midnight
  */
 export const windowTimes = (dayId, windowId, language, zone = null) => {
   const window = CALL_WINDOWS.find((item) => item.id === windowId);
@@ -155,8 +164,17 @@ export const windowTimes = (dayId, windowId, language, zone = null) => {
       const sameClock = there.hour === here.hour && there.minute === here.minute && there.day === here.day;
       if (!sameClock) {
         const { year, month, day } = parseDay(dayId);
-        const shift = Math.round((Date.UTC(there.year, there.month - 1, there.day) - Date.UTC(year, month - 1, day)) / 86400000);
-        local = { text: range(zone), zone, shift: Math.sign(shift) };
+        const chosen = Date.UTC(year, month - 1, day);
+        const daysOff = (parts) => Math.sign(Math.round((Date.UTC(parts.year, parts.month - 1, parts.day) - chosen) / 86400000));
+        const shift = daysOff(there);
+        // The last minute of the window, so one that ends exactly at their
+        // midnight is not said to run into the next day.
+        const endShift = daysOff(zoneParts(new Date(to.getTime() - 60000), zone));
+        const note =
+          shift === endShift
+            ? shift < 0 ? 'day_before' : shift > 0 ? 'day_after' : null
+            : shift < 0 ? 'starts_day_before' : 'ends_next_day';
+        local = { text: range(zone), zone, shift, note };
       }
     } catch {
       // A zone name this browser does not know: Cairo time alone is still true.
@@ -164,6 +182,9 @@ export const windowTimes = (dayId, windowId, language, zone = null) => {
   }
   return { cairo, local };
 };
+
+// LRM, RLM, ALM, the embeddings and overrides, and the isolates.
+const BIDI_CONTROLS = /[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g;
 
 /**
  * One line of what the visitor typed, safe to set inside the message: the
@@ -173,6 +194,9 @@ export const windowTimes = (dayId, windowId, language, zone = null) => {
  */
 export const cleanLine = (value, max) => {
   const text = String(value ?? '')
+    // Invisible direction marks and overrides: pasted in, they could turn
+    // the rest of the message round.
+    .replace(BIDI_CONTROLS, '')
     .replace(/[*_~`]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -192,12 +216,13 @@ export const cleanLine = (value, max) => {
  *   day        'Saturday 21 December'
  *   window     'Evening'
  *   time       '7 PM – 10 PM'            (Cairo time)
- *   localTime  '8 PM – 11 PM', localZone 'Asia/Riyadh', localShift 0   (optional)
+ *   localTime  '8 PM – 11 PM', localZone 'Asia/Riyadh', localNote null   (optional;
+ *              localNote is windowTimes().local.note)
  *   name       as typed
  *
  * WhatsApp sets *text* in bold, which is what the labels use.
  */
-export const buildCallMessage = ({ strings, topic, note, day, window, time, localTime, localZone, localShift = 0, name }) => {
+export const buildCallMessage = ({ strings, topic, note, day, window, time, localTime, localZone, localNote = null, name }) => {
   const row = (label, value) => `*${label}:* ${value}`;
   const cleanNote = cleanLine(note, CALL_LIMITS.note);
   const lines = [strings.greeting, '', row(strings.about, topic)];
@@ -205,8 +230,8 @@ export const buildCallMessage = ({ strings, topic, note, day, window, time, loca
   lines.push(row(strings.day, day));
   lines.push(row(strings.time, `${window}${strings.comma} ${time} ${strings.cairo}`));
   if (localTime) {
-    const shifted = localShift < 0 ? ` ${strings.day_before}` : localShift > 0 ? ` ${strings.day_after}` : '';
-    lines.push(row(strings.my_time, `${localTime}${shifted}${localZone ? ` (${localZone})` : ''}`));
+    const about = localNote && strings[localNote] ? `${strings.comma} ${strings[localNote]}` : '';
+    lines.push(row(strings.my_time, `${localTime}${about}${localZone ? ` (${localZone})` : ''}`));
   }
   lines.push(row(strings.name, cleanLine(name, CALL_LIMITS.name)));
   return lines.join('\n');
@@ -262,15 +287,4 @@ export const clearDraft = (storage) => {
   } catch {
     /* nothing to clear */
   }
-};
-
-/* ------------------------------------------------------------------- open
- * Any button, anywhere, asks for the sheet with an event (the FAQ panel and
- * the command palette open the same way), so entry points need no shared
- * state. `placement` names the button for analytics.
- */
-export const CALL_OPEN_EVENT = 'call:open';
-
-export const openBookCall = (placement, opener) => {
-  window.dispatchEvent(new CustomEvent(CALL_OPEN_EVENT, { detail: { placement, opener } }));
 };

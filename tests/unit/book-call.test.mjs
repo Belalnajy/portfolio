@@ -29,22 +29,28 @@ const link = (message) => `https://wa.me/200000000000?text=${encodeURIComponent(
 // Sunday 20 December 2026, 11:00 in Cairo.
 const NOW = new Date('2026-12-20T09:00:00Z');
 
-test('the days on offer start tomorrow in Cairo, skip Fridays and number ten', () => {
+test('the days on offer start the day after tomorrow in Cairo, skip Fridays and number ten', () => {
   const days = callDays(NOW);
   assert.equal(days.length, 10);
-  assert.equal(days[0], '2026-12-21');
+  // Never today or tomorrow: the reply that agrees a time can take 24 hours.
+  assert.ok(!days.includes('2026-12-20') && !days.includes('2026-12-21'), 'today or tomorrow is offered');
+  assert.equal(days[0], '2026-12-22');
   assert.ok(!days.includes('2026-12-25'), 'Friday 25 December is offered');
-  assert.deepEqual(days.slice(3, 5), ['2026-12-24', '2026-12-26']);
+  assert.deepEqual(days.slice(2, 4), ['2026-12-24', '2026-12-26']);
   for (const day of days) assert.notEqual(new Date(`${day}T12:00:00Z`).getUTCDay(), 5, `${day} is a Friday`);
   assert.deepEqual([...days].sort(), days, 'the days are not in order');
 });
 
-test('"tomorrow" is counted on Cairo\'s calendar, not on UTC\'s', () => {
-  // 23:30 on Thursday 24 December in Cairo is still the 24th in UTC too, but
-  // 00:30 on the 25th in Cairo is 22:30 on the 24th in UTC.
-  assert.equal(callDays(new Date('2026-12-24T21:30:00Z'))[0], '2026-12-26');
-  assert.equal(callDays(new Date('2026-12-24T22:30:00Z'))[0], '2026-12-26');
-  assert.equal(callDays(new Date('2026-12-25T22:30:00Z'))[0], '2026-12-27');
+test('"the day after tomorrow" is counted on Cairo\'s calendar, not on UTC\'s', () => {
+  // 23:30 on Tuesday 22 December in Cairo is still the 22nd in UTC too, but
+  // 00:30 on the 23rd in Cairo is 22:30 on the 22nd in UTC: the first day on
+  // offer moves on with Cairo's midnight (and past the Friday).
+  assert.equal(callDays(new Date('2026-12-22T21:30:00Z'))[0], '2026-12-24');
+  assert.equal(callDays(new Date('2026-12-22T22:30:00Z'))[0], '2026-12-26');
+  // From a Thursday, the day after tomorrow is a Saturday; from a Wednesday
+  // it would be the Friday, which is skipped.
+  assert.equal(callDays(new Date('2026-12-24T09:00:00Z'))[0], '2026-12-26');
+  assert.equal(callDays(new Date('2026-12-23T09:00:00Z'))[0], '2026-12-26');
 });
 
 test('a day is labelled in the page\'s language, with Latin digits in Arabic', () => {
@@ -67,15 +73,36 @@ test('the visitor\'s own time is shown only when their clock differs from Cairo\
   // Another name for the same clock.
   assert.equal(windowTimes('2026-12-21', 'evening', 'en', 'Africa/Tripoli').local, null);
   assert.equal(windowTimes('2026-12-21', 'evening', 'en', null).local, null);
-  assert.deepEqual(windowTimes('2026-12-21', 'evening', 'en', 'Asia/Riyadh').local, { text: '8 PM – 11 PM', zone: 'Asia/Riyadh', shift: 0 });
+  assert.deepEqual(windowTimes('2026-12-21', 'evening', 'en', 'Asia/Riyadh').local, { text: '8 PM – 11 PM', zone: 'Asia/Riyadh', shift: 0, note: null });
   assert.equal(windowTimes('2026-12-21', 'evening', 'ar', 'Asia/Riyadh').cairo, '7 م – 10 م');
   assert.equal(windowTimes('2026-12-21', 'evening', 'ar', 'Asia/Riyadh').local.text, '8 م – 11 م');
-  // Half-hour zones keep their minutes; a window that starts tomorrow says so.
+  // Half-hour zones keep their minutes.
   assert.equal(windowTimes('2026-12-21', 'morning', 'en', 'Asia/Kolkata').local.text, '1:30 PM – 4:30 PM');
-  assert.equal(windowTimes('2026-12-21', 'evening', 'en', 'Australia/Sydney').local.shift, 1);
   // A zone name the browser does not know is not an error.
   assert.equal(windowTimes('2026-12-21', 'evening', 'en', 'Nowhere/At_All').local, null);
   assert.equal(windowTimes('2026-12-21', 'midnight', 'en', 'Asia/Riyadh'), null);
+});
+
+test('a window that touches another day for the visitor says how', () => {
+  const local = (window, zone) => windowTimes('2026-12-22', window, 'en', zone).local;
+  // All of it on the next day, or on the day before.
+  assert.deepEqual(local('evening', 'Australia/Sydney'), { text: '4 AM – 7 AM', zone: 'Australia/Sydney', shift: 1, note: 'day_after' });
+  // Cairo's evening runs past midnight in India and Pakistan.
+  assert.deepEqual(local('evening', 'Asia/Kolkata'), { text: '10:30 PM – 1:30 AM', zone: 'Asia/Kolkata', shift: 0, note: 'ends_next_day' });
+  assert.equal(local('evening', 'Asia/Karachi').note, 'ends_next_day');
+  // One that ends exactly at their midnight does not run into the next day.
+  assert.deepEqual(local('evening', 'Asia/Dubai'), { text: '9 PM – 12 AM', zone: 'Asia/Dubai', shift: 0, note: null });
+  // Cairo's morning starts late the evening before in Hawaii, and exactly
+  // at midnight of the same day in California.
+  assert.deepEqual(local('morning', 'Pacific/Honolulu'), { text: '10 PM – 1 AM', zone: 'Pacific/Honolulu', shift: -1, note: 'starts_day_before' });
+  assert.equal(local('morning', 'America/Los_Angeles').note, null);
+  // Every note has its words, on the sheet and in the message, in both languages.
+  for (const language of ['en', 'ar']) {
+    for (const note of ['day_before', 'day_after', 'ends_next_day', 'starts_day_before']) {
+      assert.ok(strings[language].window[note], `${language}: window.${note}`);
+      assert.ok(strings[language].message[note], `${language}: message.${note}`);
+    }
+  }
 });
 
 test('every window ends after it starts and none overlap', () => {
@@ -98,7 +125,7 @@ const answers = (language, extra = {}) => {
     time: times.cairo,
     localTime: times.local.text,
     localZone: times.local.zone,
-    localShift: times.local.shift,
+    localNote: times.local.note,
     name: language === 'ar' ? 'أحمد سمير' : 'Ahmed Samir',
     ...extra,
   };
@@ -113,25 +140,25 @@ test('the English message carries the four answers, in the order they were asked
       '',
       '*About:* Taking over a stuck project',
       '*Note:* A learning platform, stuck for two months',
-      '*Day:* Tuesday 22 December',
-      '*Time:* Evening, 7 PM – 10 PM Cairo time',
+      '*Preferred day:* Tuesday 22 December',
+      '*Preferred time:* Evening, 7 PM – 10 PM Cairo time',
       '*My time:* 8 PM – 11 PM (Asia/Riyadh)',
       '*Name:* Ahmed Samir',
     ].join('\n'),
   );
 });
 
-test('the Arabic message says the same, in Arabic', () => {
-  const message = buildCallMessage(answers('ar', { note: 'منصة تعليمية متوقفة من شهرين' }));
+test('the Arabic message says the same, the way it is said in Egypt', () => {
+  const message = buildCallMessage(answers('ar', { note: 'منصة تعليمية واقفة من شهرين' }));
   assert.equal(
     message,
     [
-      'مرحباً بلال، تواصلت معك من خلال موقعك، وأود حجز مكالمة قصيرة معك.',
+      'أهلاً بلال، وصلتلك من موقعك. ممكن أحجز معاك مكالمة قصيرة؟',
       '',
-      '*الموضوع:* استلام مشروع متوقف',
-      '*ملاحظة:* منصة تعليمية متوقفة من شهرين',
-      `*اليوم:* ${dayLabel('2026-12-22', 'ar').full}`,
-      '*الوقت:* المساء، 7 م – 10 م بتوقيت القاهرة',
+      '*الموضوع:* استلام مشروع واقف',
+      '*ملاحظة:* منصة تعليمية واقفة من شهرين',
+      `*اليوم اللي أفضّله:* ${dayLabel('2026-12-22', 'ar').full}`,
+      '*الوقت اللي أفضّله:* بالليل، 7 م – 10 م بتوقيت القاهرة',
       '*بتوقيتي:* 8 م – 11 م (Asia/Riyadh)',
       '*الاسم:* أحمد سمير',
     ].join('\n'),
@@ -148,9 +175,18 @@ test('without a note or a different clock, those lines are left out', () => {
   }
 });
 
-test('a window that falls on another day for the visitor says which', () => {
-  const message = buildCallMessage(answers('en', { localTime: '4 AM – 7 AM', localZone: 'Australia/Sydney', localShift: 1 }));
-  assert.match(message, /^\*My time:\* 4 AM – 7 AM the next day \(Australia\/Sydney\)$/m);
+test('the message says so when the window touches another day for the visitor', () => {
+  const line = (language, zone) => {
+    const { local } = windowTimes('2026-12-22', 'evening', language, zone);
+    const message = buildCallMessage(answers(language, { localTime: local.text, localZone: local.zone, localNote: local.note }));
+    return message.split('\n').find((item) => item.startsWith(`*${strings[language].message.my_time}:*`));
+  };
+  assert.equal(line('en', 'Australia/Sydney'), '*My time:* 4 AM – 7 AM, the next day (Australia/Sydney)');
+  assert.equal(line('en', 'Asia/Kolkata'), '*My time:* 10:30 PM – 1:30 AM, ends the next day (Asia/Kolkata)');
+  assert.equal(line('ar', 'Asia/Kolkata'), '*بتوقيتي:* 10:30 م – 1:30 ص، بيخلص اليوم اللي بعده (Asia/Kolkata)');
+  assert.equal(line('en', 'Asia/Riyadh'), '*My time:* 8 PM – 11 PM (Asia/Riyadh)');
+  // A note the locale has no words for is left out, not printed as a key.
+  assert.match(buildCallMessage(answers('en', { localNote: 'someday' })), /^\*My time:\* 8 PM – 11 PM \(Asia\/Riyadh\)$/m);
 });
 
 test('the message survives the link: Arabic, &, #, + and line breaks come back intact', () => {
@@ -175,10 +211,16 @@ test('what the visitor types cannot break the message\'s formatting or run on', 
   assert.ok(note.endsWith('…'));
   assert.doesNotMatch(note, / …$/, 'a space before the ellipsis');
 
-  const message = buildCallMessage(answers('en', { note: long, name: `${'N'.repeat(80)}\n*Day:* never` }));
+  // Direction marks and overrides, pasted in or typed on purpose, are dropped:
+  // they are invisible and could turn the rest of the message round.
+  assert.equal(cleanLine('a\u202eb\u202c \u200fc\u200e \u2067d\u2069\u061c', 60), 'ab c d');
+  assert.equal(cleanLine('\u202e\u200f', 60), '');
+
+  const message = buildCallMessage(answers('en', { note: long, name: `${'N'.repeat(80)}\n*Preferred day:* never\u202e` }));
   const lines = message.split('\n');
   assert.equal(lines.length, 8, 'typed text added a line');
-  assert.equal(lines.filter((line) => line.startsWith('*Day:*')).length, 1);
+  assert.equal(lines.filter((line) => line.startsWith('*Preferred day:*')).length, 1);
+  assert.doesNotMatch(message, /[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/);
   const noteLine = lines.find((line) => line.startsWith('*Note:* '));
   assert.equal([...noteLine.slice('*Note:* '.length)].length, CALL_LIMITS.note);
   const nameLine = lines.find((line) => line.startsWith('*Name:* '));
@@ -239,11 +281,21 @@ test('both languages name every topic and every window', () => {
   }
 });
 
-test('the promise before the button is the site\'s own: a request, confirmed by reply, within 24 hours', () => {
-  assert.match(strings.en.promise, /request/i);
+test('the sheet asks for a preference and promises a reply, never a booked time', () => {
+  assert.match(strings.en.promise, /a request, not a booking/i);
   assert.match(strings.en.promise, /24 hours/);
-  assert.match(strings.ar.promise, /طلب/);
+  assert.match(strings.en.promise, /confirm it or suggest/);
+  assert.match(strings.ar.promise, /طلب مش حجز/);
   assert.match(strings.ar.promise, /24 ساعة/);
+  assert.match(strings.ar.promise, /أأكد أو أقترح/);
+  for (const text of [strings.en.day.legend, strings.en.window.legend, strings.en.entry.hint]) assert.match(text, /prefer/, text);
+  assert.match(strings.en.message.day, /^Preferred/);
+  assert.match(strings.en.message.time, /^Preferred/);
+  for (const language of ['en', 'ar']) {
+    const sheet = JSON.stringify(strings[language]);
+    // The owner's calendar is not on the page, so nothing may say the time is set.
+    assert.doesNotMatch(sheet, /\b(booked|confirmed|guaranteed|your call is)\b|تم الحجز|اتحجز|حجزك اتأكد/i, language);
+  }
   assert.match(en.translation.contact.reply_time, /24 hours/);
   assert.match(ar.translation.contact.reply_time, /24 ساعة/);
 });

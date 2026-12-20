@@ -50,7 +50,7 @@ import { CASE_STUDIES } from '../src/lib/case-studies.js';
 import { fillFacts } from '../src/lib/facts.js';
 import {
   CV_HEADLINE, CV_SUMMARY, CV_EXPERIENCE, CV_PROJECTS, CV_SKILLS, CV_MAIN_ROLES, CV_LEFT_OUT, CV_CERTIFICATIONS, CV_TRAINING,
-  CV_NAME_AR, CV_HEADLINE_AR, CV_SUMMARY_AR, CV_EXPERIENCE_AR, CV_PROJECTS_AR, CV_SKILLS_AR, CV_CERT_ISSUERS_AR,
+  CV_NAME_AR, CV_HEADLINE_AR, CV_SUMMARY_AR, CV_EXPERIENCE_AR, CV_PROJECTS_AR, CV_SKILLS_AR,
   CV_TRAINING_AR, CV_EMPLOYMENT_IMPLIED_AR, CV_LABELS,
 } from '../src/content/cv-pdf.js';
 import { createElement } from 'react';
@@ -119,9 +119,11 @@ if (AR) {
 
 const CONTACT = AR ? { ...cv.contact, name: CV_NAME_AR } : cv.contact;
 const EDUCATION = cv.education;
+// A certificate keeps the name it was issued under, in both editions: that
+// is what is printed on it and what a recruiter looks up.
 const CERTIFICATIONS = CV_CERTIFICATIONS.map((key) => {
   const [issuer, year] = CV_CERT_ISSUERS[key] ?? [];
-  return { title: bundle.translation.certifications.items[key], issuer: (AR && CV_CERT_ISSUERS_AR[key]) || issuer, year };
+  return { title: en.translation.certifications.items[key], issuer, year };
 });
 
 // "07/2026 - Present" -> a sortable month count, with a role still running
@@ -283,9 +285,12 @@ const skillsHtml = SKILLS.map(
   ([label, items]) => `<p class="skill"><strong>${tx(label)}</strong> — ${tx(items)}</p>`,
 ).join('');
 
-const certificationsHtml = `<ul class="tight">${CERTIFICATIONS.map(
-  ({ title, issuer, year }) => `<li><strong>${tx(title)}</strong>${issuer ? `${COMMA} ${tx(issuer)}` : ''}${year ? ` (${tx(year)})` : ''}</li>`,
-).join('')}</ul>`;
+// In the Arabic edition the whole line is one left-to-right run, so the
+// English name, its issuer and the year read in their own order.
+const certificationsHtml = `<ul class="tight">${CERTIFICATIONS.map(({ title, issuer, year }) => {
+  const line = `<strong>${esc(title)}</strong>${issuer ? `, ${esc(issuer)}` : ''}${year ? ` (${esc(year)})` : ''}`;
+  return `<li>${AR ? `<span dir="ltr">${line}</span>` : line}</li>`;
+}).join('')}</ul>`;
 
 // An address or a number: always left to right, whole.
 const ltr = (text) => (AR ? `<span dir="ltr">${esc(text)}</span>` : esc(text));

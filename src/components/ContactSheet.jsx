@@ -11,7 +11,7 @@ import { useEscapeLayer } from '../lib/useEscapeLayer';
 import { useFocusTrap } from '../lib/useFocusTrap';
 import { homeAnchor } from '../lib/home-anchor';
 import { showChrome } from '../lib/scroll-chrome';
-import { openBookCall } from '../lib/book-call';
+import { openBookCall } from '../lib/book-call-open';
 
 const EMAIL = 'belalnajy9@gmail.com';
 const SPRING = { type: 'spring', stiffness: 420, damping: 40 };
@@ -96,7 +96,8 @@ const ContactSheet = ({ open, onClose }) => {
         openBookCall('mobile_sheet');
       },
       title: t('v4_call.entry.title'),
-      hint: t('v4_call.entry.hint'),
+      // The short one: a row's hint is a single line here.
+      hint: t('v4_call.entry.short_hint'),
       icon: <FaCalendarAlt />,
     },
     {
