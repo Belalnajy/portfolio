@@ -23,8 +23,9 @@ const COVER_SIZES = '(min-width: 1280px) 590px, (min-width: 1024px) 48vw, (min-w
  * Loading: the cover is the one image the page preloads. From 1024px it is
  * the largest thing in the first screen; on a phone it follows the text and
  * its top is in the first screen, more of it the taller the phone, so on
- * many phones it is the largest paint there too. Measured with and without
- * the preload, the phone's LCP (the paragraph, at 390x844) does not move.
+ * many phones it is the largest paint there too. Measured both ways
+ * (Lighthouse, 390x844, where the paragraph is the largest paint), a preload
+ * kept to wide screens does not make the phone's LCP any earlier.
  */
 const SolutionStage = ({ project, phone, alt }) => {
   const ref = useTilt({ ease: 0.07, scope: 'window' });
