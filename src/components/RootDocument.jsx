@@ -19,11 +19,10 @@ const PERSON_JSON_LD = {
   image: PERSON_IMAGE,
   jobTitle: 'Software Engineer & Full-Stack Developer',
   description:
-    `Full-stack developer in Alexandria, Egypt. Software Engineer at ezSec Inc (Canada, remote) and co-founder of Indstrz. ${FACTS.projects} projects for ${FACTS.clients} clients across Egypt and the Gulf: Next.js, Laravel, NestJS, Node.js, Django, PostgreSQL, with Arabic and RTL support in every project.`,
+    `Full-stack developer in Alexandria, Egypt. Full-time Software Developer at Opportunities Makers Co. (Saudi Arabia, remote) and co-founder of Indstrz. ${FACTS.projects} projects for ${FACTS.clients} clients across Egypt and the Gulf: Next.js, Laravel, NestJS, Node.js, Django, PostgreSQL, with Arabic and RTL support in every project.`,
   worksFor: {
     '@type': 'Organization',
-    name: 'ezSec Inc',
-    url: 'https://web.ezsec.org/',
+    name: 'Opportunities Makers Co.',
   },
   alumniOf: {
     '@type': 'CollegeOrUniversity',

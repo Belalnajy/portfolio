@@ -309,7 +309,7 @@ const FaqAssistant = () => {
         category: 'HR',
         icon: <FaEnvelope />,
         answer:
-          'Yes. Alongside my full-time job as a Software Engineer at ezSec, I take freelance projects with a clear scope: new platforms, internal systems, and taking over existing projects that need fixing. The contact form or WhatsApp is the easiest way to start.',
+          'Yes. Alongside my full-time job as a Software Developer at Opportunities Makers, I take freelance projects with a clear scope: new platforms, internal systems, and taking over existing projects that need fixing. The contact form or WhatsApp is the easiest way to start.',
       },
     ],
     ar: [
@@ -464,7 +464,7 @@ const FaqAssistant = () => {
         category: 'HR',
         icon: <FaEnvelope />,
         answer:
-          'نعم. إلى جانب عملي بدوام كامل مهندس برمجيات في ezSec، آخذ مشاريع فريلانس بنطاق واضح: منصات جديدة، وأنظمة داخلية، واستلام مشاريع قائمة تحتاج إلى إصلاح. أسهل طريقة للبدء هي نموذج التواصل أو واتساب.',
+          'نعم. إلى جانب عملي بدوام كامل مطور برمجيات في صناع الفرص، آخذ مشاريع فريلانس بنطاق واضح: منصات جديدة، وأنظمة داخلية، واستلام مشاريع قائمة تحتاج إلى إصلاح. أسهل طريقة للبدء هي نموذج التواصل أو واتساب.',
       },
     ],
   };

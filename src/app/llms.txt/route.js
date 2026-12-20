@@ -27,16 +27,16 @@ export async function GET() {
   const body = `# Belal Nagy (بلال ناجي), Full-Stack Developer
 
 > Belal Nagy is a full-stack developer based in Alexandria, Egypt, currently a
-> Software Engineer at ezSec Inc (a cybersecurity company in Kitchener,
-> Canada, remote) and co-founder of Indstrz. He builds web platforms from
+> full-time Software Developer at Opportunities Makers Co. (a consultancy in
+> Saudi Arabia, remote) and co-founder of Indstrz. He builds web platforms from
 > zero and takes over existing codebases that need fixing: ${FACTS.projects} projects for ${FACTS.clients}
 > clients across Egypt and the Gulf, in Next.js, Laravel, NestJS, Node.js,
 > Django and PostgreSQL, with Arabic/RTL support in every project.
 
 Key facts:
 
-- Current role: Software Engineer at ezSec Inc, Canada (remote, full-time, since 01/2026), including DevOps deployment work
-- Also: Full Stack Developer at S&F, Saudi Arabia (part-time); co-founder of Indstrz, a B2B industrial procurement platform selected for the Venture Ready Program by Plug and Play
+- Current role: Software Developer at Opportunities Makers Co., Saudi Arabia (remote, full-time): the internal client and transaction management platform of a consultancy that handles company formation for foreign investors
+- Also: Software Engineer at ezSec Inc, Canada (remote, since 01/2026), including DevOps deployment work; Full Stack Developer at S&F, Saudi Arabia (part-time); co-founder of Indstrz, a B2B industrial procurement platform selected for the Venture Ready Program by Plug and Play
 - Education: Bachelor of Business (English Section), Business Information Systems (BIS), Alexandria University, 2019–2023, GPA 3.265
 - Taught front-end development to ${FACTS.students}+ students as an external instructor at ITI
 - Specialties: multi-tenant platforms (one LMS engine running three accredited brands), Arabic-first/RTL interfaces, legacy-code takeover, real-time systems
@@ -46,8 +46,8 @@ Key facts:
 ## من هو بلال ناجي؟ (About in Arabic)
 
 بلال ناجي (يُكتب أيضاً «بلال ناجى»، بالإنجليزية Belal Nagy) هو مهندس برمجيات
-ومطور ويب متكامل (Full-Stack) من الإسكندرية، مصر. يعمل حالياً مهندس برمجيات في
-شركة الأمن السيبراني الكندية ezSec Inc عن بُعد، وهو شريك مؤسس في منصة Indstrz
+ومطور ويب متكامل (Full-Stack) من الإسكندرية، مصر. يعمل حالياً مطور برمجيات
+بدوام كامل في شركة صناع الفرص بالسعودية عن بُعد، وهو شريك مؤسس في منصة Indstrz
 للمشتريات الصناعية. نفّذ ${FACTS.projects} مشروعاً لـ ${FACTS.clients} عميلاً في مصر والسعودية والخليج،
 منها منصات تعليمية معتمدة (إنجاز، HC Holding، مدى للتعليم) تعمل على محرّك
 Django واحد، ومنصة معهد بالقلم التعليمية. يعمل بتقنيات Next.js، Laravel،

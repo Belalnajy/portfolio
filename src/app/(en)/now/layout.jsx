@@ -5,7 +5,7 @@ export const metadata = pageMetadata({
   path: '/now',
   title: 'Now',
   description:
-    'What Belal Nagy is focused on right now: engineering at ezSec Inc, building Indstrz, and freelance work for Egypt and the Gulf. Updated regularly.',
+    'What Belal Nagy is focused on right now: engineering at Opportunities Makers, building Indstrz, and freelance work for Egypt and the Gulf. Updated regularly.',
   shareTitle: 'Now | Belal Nagy',
   shareDescription:
     'What Belal Nagy is focused on right now. Updated regularly.',

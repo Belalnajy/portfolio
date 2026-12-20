@@ -45,7 +45,7 @@ export const RESCUE_FAQ = {
     {
       question: 'Are you a company or a freelancer? Who will I deal with?',
       answer:
-        'A freelancer, and you deal with me directly. I work full-time as a Software Engineer at ezSec and take freelance projects with a clear scope alongside it, for clients in Egypt and the Gulf. I am based in Alexandria, Egypt, and work remotely.',
+        'A freelancer, and you deal with me directly. I work full-time as a Software Developer at Opportunities Makers and take freelance projects with a clear scope alongside it, for clients in Egypt and the Gulf. I am based in Alexandria, Egypt, and work remotely.',
     },
   ],
   ar: [
@@ -82,7 +82,7 @@ export const RESCUE_FAQ = {
     {
       question: 'إنت شركة ولا فريلانسر؟ هتتعامل مع مين؟',
       answer:
-        'فريلانسر، وهتتعامل معايا أنا على طول. شغال دوام كامل مهندس برمجيات في ezSec، وباخد جنبه مشاريع فريلانس بنطاق واضح لعملاء في مصر والخليج. أنا من الإسكندرية، مصر، وبشتغل أونلاين.',
+        'فريلانسر، وهتتعامل معايا أنا على طول. شغال دوام كامل مطور برمجيات في صناع الفرص، وباخد جنبه مشاريع فريلانس بنطاق واضح لعملاء في مصر والخليج. أنا من الإسكندرية، مصر، وبشتغل أونلاين.',
     },
   ],
 };

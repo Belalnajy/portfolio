@@ -34,7 +34,7 @@ const strip = (value) => String(value).replace(/<\/?\d+>/g, '');
 // regenerate the PDF): the /cv page prints this date, and a `new Date()` there
 // claimed the CV was updated in whatever month the visitor happened to read
 // it, and stopped matching the prerendered HTML as soon as the month rolled over.
-export const CV_UPDATED = '2026-11-11';
+export const CV_UPDATED = '2026-12-20';
 
 export const CV_CONTACT = {
   name: 'Belal Nagy',
