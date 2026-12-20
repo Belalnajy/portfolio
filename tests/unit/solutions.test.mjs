@@ -9,9 +9,10 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { CASE_STUDIES } from '../../src/lib/case-studies.js';
 import { COVER_META } from '../../src/lib/cover-meta.js';
+import { GALLERY_META } from '../../src/lib/gallery-meta.js';
 import { BLOG_POSTS } from '../../src/lib/blog.js';
 import { SOLUTIONS, SOLUTION_SLUGS, loadSolution, solutionJsonLd, proofProjects } from '../../src/lib/solutions.js';
-import { SOLUTION_LINKS } from '../../src/lib/solution-links.js';
+import { SOLUTION_LINKS, solutionForProject } from '../../src/lib/solution-links.js';
 import en from '../../src/locales/en.js';
 import ar from '../../src/locales/ar.js';
 
@@ -34,6 +35,13 @@ test('the registry, the link list and the locale names describe the same pages',
     SOLUTION_LINKS.map(({ key, slug }) => [slug, key]),
     SOLUTION_SLUGS.map((slug) => [slug, SOLUTIONS[slug].key]),
   );
+  // A case study leads to the one page it is proof on, and to no other.
+  const proofs = SOLUTION_LINKS.flatMap(({ proof }) => proof);
+  assert.equal(new Set(proofs).size, proofs.length, 'a project is proof on two pages');
+  for (const { slug, proof } of SOLUTION_LINKS) {
+    for (const project of proof) assert.equal(solutionForProject(project)?.slug, slug);
+  }
+  assert.equal(solutionForProject('opptmakers'), undefined);
   for (const { key, path: href, slug } of SOLUTION_LINKS) {
     assert.equal(href, `/solutions/${slug}`);
     for (const bundle of [en, ar]) {
@@ -45,11 +53,24 @@ test('the registry, the link list and the locale names describe the same pages',
 
 test('every page points at real projects and pictures', () => {
   const problems = [];
-  for (const { slug, cover, phone, proof, og, updated } of pages) {
+  for (const { slug, cover, phone, proof, proofImage, og, updated } of pages) {
     if (!CASE_STUDIES[cover]) problems.push(`${slug}: cover project "${cover}"`);
     else if (!COVER_META[CASE_STUDIES[cover].image]) problems.push(`${slug}: cover has no metadata`);
-    if (!CASE_STUDIES[cover]?.gallery?.includes(phone)) problems.push(`${slug}: ${phone} is not in the cover project's gallery`);
-    if (!existsSync(path.join(root, 'public', phone))) problems.push(`${slug}: missing public${phone}`);
+    // The phone stands in front of a plain screen only: a composed mockup
+    // already shows the project's phones.
+    const composed = CASE_STUDIES[cover]?.mockups?.includes(CASE_STUDIES[cover].image);
+    if (phone && composed) problems.push(`${slug}: a phone in front of a cover that is already a mockup`);
+    if (phone && !CASE_STUDIES[cover]?.gallery?.includes(phone)) problems.push(`${slug}: ${phone} is not in the cover project's gallery`);
+    if (phone && !existsSync(path.join(root, 'public', phone))) problems.push(`${slug}: missing public${phone}`);
+    // A proof card that shows another screen than the cover: one of that
+    // project's own gallery, with its size known.
+    for (const [project, screen] of Object.entries(proofImage ?? {})) {
+      if (!proof.includes(project)) problems.push(`${slug}: a picture for "${project}", which is not among the proof`);
+      if (!CASE_STUDIES[project]?.gallery?.includes(screen)) problems.push(`${slug}: ${screen} is not in ${project}'s gallery`);
+      if (!GALLERY_META[screen]) problems.push(`${slug}: ${screen} has no metadata`);
+      const card = proofProjects(slug).find((entry) => entry.slug === project);
+      if (card?.image !== screen || card?.meta !== GALLERY_META[screen]) problems.push(`${slug}: ${project}'s card does not show ${screen}`);
+    }
     for (const project of proof) if (!CASE_STUDIES[project]) problems.push(`${slug}: proof project "${project}"`);
     if (!proof.includes(cover)) problems.push(`${slug}: the hero's project is not among the proof`);
     if (!og?.title || !og?.subtitle || ARABIC.test(og.title + og.subtitle)) problems.push(`${slug}: share card copy (Latin only)`);
@@ -138,6 +159,8 @@ test('structured data is built from the words the page shows', () => {
         copy.faq.items.map(({ question, answer }) => [question, answer]),
       );
       assert.equal(breadcrumb.itemListElement.length, 3);
+      // The trail says what the page's own breadcrumb shows.
+      assert.deepEqual(breadcrumb.itemListElement.slice(1).map((entry) => entry.name), ['Solutions', copy.badge]);
       assert.ok(breadcrumb.itemListElement.at(-1).item.endsWith(`${lang === 'ar' ? '/ar' : ''}/solutions/${slug}`));
     }
   }

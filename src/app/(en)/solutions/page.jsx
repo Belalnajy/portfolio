@@ -5,7 +5,7 @@ import { CASE_STUDIES } from '../../../lib/case-studies';
 import { SOLUTIONS, SOLUTION_SLUGS, solutionsIndexJsonLd } from '../../../lib/solutions';
 import en from '../../../locales/en';
 
-const TITLE = 'What I Build: LMS, Gym Systems, Medical Booking Apps';
+const TITLE = 'LMS, Gym System or Medical Booking App: What I Build';
 const DESCRIPTION =
   'Systems I have already built and can build for you: an online learning platform, a gym management system, a medical booking app, or taking over a stuck project.';
 

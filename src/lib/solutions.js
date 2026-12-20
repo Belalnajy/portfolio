@@ -1,6 +1,8 @@
 // Explicit extensions so the unit tests can import this through plain Node ESM.
 import { CASE_STUDIES } from './case-studies.js';
+import { GALLERY_META } from './gallery-meta.js';
 import { SITE_URL, PERSON_ID, WEBSITE_ID } from './site.js';
+import { SOLUTION_LINKS, solutionForProject } from './solution-links.js';
 
 /**
  * The solution pages: one landing page per thing a client types into a search
@@ -18,23 +20,30 @@ import { SITE_URL, PERSON_ID, WEBSITE_ID } from './site.js';
  * (src/content/case-studies/*), the process and packages strings, or the
  * contact block. Add a claim there only after it is on the site.
  *
- * Per page:
+ * Per page (`key`, the slug and `proof` come from solution-links.js, the
+ * import-free list client components read):
  * - `key`: its name in the locale files and in analytics placements
- *   (`solution_<key>_hero`, `solution_<key>_band`).
+ *   (`solution_<key>_hero`, `solution_<key>_band`, `solution_<key>` for the
+ *   call sheet and the proof cards).
  * - `cover`: the proof project whose cover stands in the hero; `phone`: the
- *   phone capture that stands in front of it.
+ *   phone capture that stands in front of it. Only where the cover is one
+ *   screen: a cover that is a composed mockup already shows its phones.
  * - `proof`: the case studies shown as cards, in order. Their one-line
  *   descriptions are in the page file, keyed by the same slugs.
+ * - `proofImage`: a gallery screen to show on a proof card in place of the
+ *   project's cover. Injaz and HC Holding are two deployments of one engine
+ *   and their covers are the same page in two shades of blue; side by side
+ *   they read as one card printed twice, so HC Holding shows its course
+ *   catalogue here.
  * - `og`: the share card (Latin only: the card font has no Arabic glyphs, so
  *   the /ar page shares it, as /ar/rescue does).
  * - `updated`: for the sitemap.
  */
-export const SOLUTIONS = {
+const DETAILS = {
   'online-learning-platform': {
-    key: 'lms',
     cover: 'bilqalam',
     phone: '/gallery/bilqalam-b-m.webp',
-    proof: ['bilqalam', 'injaz', 'hcholding', 'mada', 'sems', 'cme'],
+    proofImage: { hcholding: '/gallery/hcholding-d1.webp' },
     og: {
       title: 'Online Learning Platform',
       subtitle: 'Enrollment, video courses, exams, certificates and online payment, in Arabic and English.',
@@ -42,10 +51,7 @@ export const SOLUTIONS = {
     updated: '2026-12-20',
   },
   'gym-management-system': {
-    key: 'gym',
     cover: 'oxgym',
-    phone: '/gallery/oxgym-m.webp',
-    proof: ['oxgym', 'coach-nasser'],
     og: {
       title: 'Gym Management System',
       subtitle: 'A website that books free trials, a front-desk system and a members app, on one live database.',
@@ -53,10 +59,7 @@ export const SOLUTIONS = {
     updated: '2026-12-20',
   },
   'medical-booking-app': {
-    key: 'medical',
     cover: 'medicta',
-    phone: '/gallery/medicta-m.webp',
-    proof: ['medicta', 'dpms', 'clinic'],
     og: {
       title: 'Medical Booking App',
       subtitle: 'Doctors, radiology, lab tests and online payment, on Android and iPhone, in Arabic and English.',
@@ -65,7 +68,19 @@ export const SOLUTIONS = {
   },
 };
 
+export const SOLUTIONS = Object.fromEntries(
+  SOLUTION_LINKS.map(({ key, slug, proof }) => [slug, { key, proof, ...DETAILS[slug] }]),
+);
+
 export const SOLUTION_SLUGS = Object.keys(SOLUTIONS);
+
+/**
+ * The solution page a case study is proof for, or undefined: the line near a
+ * case study's closing call to action leads there (CaseStudy.jsx reads it
+ * from solution-links.js, where the map lives so that it costs a client
+ * component nothing).
+ */
+export { solutionForProject };
 
 /** When the index (/solutions) last changed: with its newest page. */
 export const SOLUTIONS_UPDATED = SOLUTION_SLUGS.map((slug) => SOLUTIONS[slug].updated).sort().at(-1);
@@ -86,7 +101,18 @@ export const solutionsIndexUrl = (lang = 'en') => `${SITE_URL}${prefixOf(lang)}/
 export const proofProjects = (slug) =>
   SOLUTIONS[slug].proof.map((project) => {
     const { name, image, mockups = [], liveUrl, kind } = CASE_STUDIES[project];
-    return { slug: project, name, image, mockups, liveUrl, kind };
+    // A gallery screen in place of the cover carries its own size and
+    // placeholder: the card has no table to look them up in.
+    const screen = SOLUTIONS[slug].proofImage?.[project];
+    return {
+      slug: project,
+      name,
+      image: screen ?? image,
+      ...(screen && { meta: GALLERY_META[screen] }),
+      mockups,
+      liveUrl,
+      kind,
+    };
   });
 
 const breadcrumb = (lang, trail) => ({
@@ -115,8 +141,6 @@ export const solutionJsonLd = (slug, copy, lang = 'en', indexName) => {
       serviceType: copy.badge,
       description: copy.lead,
       url,
-      inLanguage: lang,
-      isPartOf: { '@id': WEBSITE_ID },
       provider: { '@type': 'Person', '@id': PERSON_ID, name: lang === 'ar' ? 'بلال ناجي' : 'Belal Nagy', url: SITE_URL },
       // The markets the ProfessionalService on /services names.
       areaServed:
@@ -136,9 +160,10 @@ export const solutionJsonLd = (slug, copy, lang = 'en', indexName) => {
         acceptedAnswer: { '@type': 'Answer', text: answer },
       })),
     },
+    // The same trail, in the same words, as the one above the headline.
     breadcrumb(lang, [
       { name: indexName, item: solutionsIndexUrl(lang) },
-      { name: copy.h1, item: url },
+      { name: copy.badge, item: url },
     ]),
   ];
 };

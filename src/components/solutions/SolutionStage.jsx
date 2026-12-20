@@ -16,9 +16,10 @@ const COVER_SIZES = '(min-width: 1280px) 590px, (min-width: 1024px) 48vw, (min-w
  *
  * Fewer layers than a case study, because here the screen stands beside the
  * headline rather than under it: the cover and, in front of its corner, the
- * project's phone capture. The phone and the plates are decoration and
- * hidden from assistive technology; the cover's `alt` says what the picture
- * is.
+ * project's phone capture. A cover that is a composed mockup (the registry's
+ * `mockups`) already shows the project's phones, so there the cover stands
+ * alone. The phone and the plates are decoration and hidden from assistive
+ * technology; the cover's `alt` says what the picture is.
  *
  * Loading: the cover is the one image the page preloads. From 1024px it is
  * the largest thing in the first screen; on a phone it follows the text and
@@ -30,6 +31,7 @@ const COVER_SIZES = '(min-width: 1280px) 590px, (min-width: 1024px) 48vw, (min-w
 const SolutionStage = ({ project, phone, alt }) => {
   const ref = useTilt({ ease: 0.07, scope: 'window' });
   const host = hostOf(project.liveUrl);
+  const composed = project.mockups?.includes(project.image);
   return (
     <div ref={ref} className={`sol-stage cs-stage stage-3d ${host ? '' : 'cs-nohost'}`}>
       <div className="cs-stage-scroll">
@@ -52,7 +54,7 @@ const SolutionStage = ({ project, phone, alt }) => {
           </div>
           {/* In front, by the near bottom corner, opposite the phone. */}
           <span aria-hidden="true" className="cs-plate -start-[3%] bottom-[10%] max-md:start-0 max-md:bottom-[12%]" style={{ '--s': '1.75rem', '--z': 90, '--i': 3 }} />
-          {phone && (
+          {phone && !composed && (
             <div aria-hidden="true" className="cs-layer cs-layer-phone">
               <DeviceFrame
                 src={phone}

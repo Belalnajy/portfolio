@@ -36,8 +36,8 @@ const content = {
         },
         {
           title: 'Video lessons with progress tracking',
-          desc: 'Trainees watch a lesson and take a quiz after each video before they move on, and their progress is tracked.',
-          source: 'HC Holding, Injaz',
+          desc: 'Video lessons with progress tracking and quizzes; on HC Holding a quiz after each video gates the next.',
+          source: 'Injaz, HC Holding',
         },
         {
           title: 'Exams and mock exams',
@@ -65,8 +65,8 @@ const content = {
           source: 'Injaz, Bilqalam Institute',
         },
         {
-          title: 'Accreditation, where your courses need it',
-          desc: 'For regulated training in Saudi Arabia: SCFHS-accredited courses, NELC integration, and on Itimad Tibbi a personal dashboard where each clinician tracks their CME hours.',
+          title: 'Ready for accredited courses, where yours need it',
+          desc: 'For regulated training in Saudi Arabia: SCFHS-accredited courses, NELC integration, and on Itimad Tibbi a personal dashboard where each clinician tracks their CME hours. The accreditation itself comes from the regulator; the platform handles the reporting and certificates it asks for.',
           source: 'Injaz, HC Holding, Itimad Tibbi',
         },
       ],
@@ -124,7 +124,7 @@ const content = {
         {
           question: 'Will my students get certificates? Can it run accredited courses?',
           answer:
-            'Yes. On Injaz and Mada Education certificates are issued automatically, each with a unique ID and an online verification system; on HC Holding they are verified by a QR code. For regulated medical training in Saudi Arabia, Injaz and HC Holding deliver SCFHS-accredited courses and integrate with NELC.',
+            'Certificates, yes: on Injaz and Mada Education they are issued automatically, each with a unique ID and an online verification system; on HC Holding they are verified by a QR code. For regulated medical training in Saudi Arabia, Injaz and HC Holding run SCFHS-accredited courses and integrate with NELC. The accreditation itself comes from the regulator; the platform handles the reporting and certificates it asks for.',
         },
         {
           question: 'Does it work in Arabic and English?',
@@ -137,7 +137,7 @@ const content = {
             'That is what the dashboards are for. HC Holding and Mada Education have separate dashboards for admins, instructors and trainees, and Bilqalam Institute runs its day-to-day operations on the platform: enrollment, billing, and the reports its administrators act on. Exactly what your team manages on its own is listed in the written scope before work starts.',
         },
         {
-          question: 'Do I own the code and the server?',
+          question: 'Do I own the code?',
           answer:
             'Yes. Launch day ends with the repository, the credentials and a short walkthrough handed to you, so you are never tied to a single developer. After launch there is a warranty window for any defect in what was delivered, and ongoing maintenance is optional: a monthly arrangement you can stop anytime.',
         },
@@ -163,7 +163,7 @@ const content = {
     parts: {
       title: 'طلابك وفريقك هيقدروا يعملوا إيه',
       subtitle:
-        'كل جزء هنا شغال فعلاً في منصة من اللي بنيتهم. ومنصتك بتتحدد من نفس القايمة: بتاخد اللي معهدك محتاجه.',
+        'كل جزء هنا شغال فعلاً في منصة من اللي بنيتهم. ومنصتك بنحدّد اللي فيها من نفس القايمة: بتاخد اللي معهدك محتاجه.',
       items: [
         {
           title: 'الطالب يسجّل، وإنت عارف مين في أنهي برنامج',
@@ -172,8 +172,8 @@ const content = {
         },
         {
           title: 'دروس فيديو بمتابعة لتقدّم كل متدرب',
-          desc: 'المتدرب بيتفرج على الدرس ويحل اختبار بعد كل فيديو قبل ما يكمّل، وتقدّمه متسجّل.',
-          source: 'التجمع الصحي القابضة، الإنجاز',
+          desc: 'دروس فيديو بمتابعة للتقدّم واختبارات، وفي التجمع الصحي القابضة اختبار بعد كل فيديو قبل ما المتدرب يفتح اللي بعده.',
+          source: 'الإنجاز، التجمع الصحي القابضة',
         },
         {
           title: 'اختبارات وامتحانات تجريبية',
@@ -182,7 +182,7 @@ const content = {
         },
         {
           title: 'شهادات بتطلع أوتوماتيك وتقدر تتحقق منها',
-          desc: 'الشهادة بتتولّد أوتوماتيك برقم فريد ونظام تحقق أونلاين، وفي التجمع الصحي القابضة التحقق برمز QR.',
+          desc: 'الشهادة بتطلع أوتوماتيك برقم فريد ونظام تحقق أونلاين، وفي التجمع الصحي القابضة التحقق برمز QR.',
           source: 'الإنجاز، التجمع الصحي القابضة، مدى التعليمية',
         },
         {
@@ -201,8 +201,8 @@ const content = {
           source: 'الإنجاز، معهد بالقلم',
         },
         {
-          title: 'الاعتماد، لو كورساتك محتاجاه',
-          desc: 'للتدريب المنظّم في السعودية: دورات معتمدة من SCFHS، وتكامل مع NELC، وفي اعتماد طبي لوحة شخصية كل ممارس بيتابع منها ساعات الـ CME بتاعته.',
+          title: 'جاهزة للدورات المعتمدة، لو كورساتك محتاجة ده',
+          desc: 'للتدريب اللي عليه جهة رسمية في السعودية: دورات معتمدة من SCFHS، وتكامل مع NELC، وفي اعتماد طبي لوحة شخصية كل ممارس بيتابع منها ساعات الـ CME بتاعته. الاعتماد نفسه بتاخده من الجهة، والمنصة بتعمل التقارير والشهادات اللي بتطلبها.',
           source: 'الإنجاز، التجمع الصحي القابضة، اعتماد طبي',
         },
       ],
@@ -260,7 +260,7 @@ const content = {
         {
           question: 'الطلاب هياخدوا شهادات؟ وتنفع للدورات المعتمدة؟',
           answer:
-            'أيوه. في الإنجاز ومدى التعليمية الشهادات بتطلع أوتوماتيك، كل واحدة برقم فريد ونظام تحقق أونلاين، وفي التجمع الصحي القابضة التحقق برمز QR. وللتدريب الطبي المنظّم في السعودية، الإنجاز والتجمع الصحي القابضة بيقدّموا دورات معتمدة من SCFHS ومتكاملين مع NELC.',
+            'الشهادات أيوه: في الإنجاز ومدى التعليمية بتطلع أوتوماتيك، كل واحدة برقم فريد ونظام تحقق أونلاين، وفي التجمع الصحي القابضة التحقق برمز QR. وللتدريب الطبي اللي عليه جهة رسمية في السعودية، الإنجاز والتجمع الصحي القابضة عليهم دورات معتمدة من SCFHS ومتكاملين مع NELC. الاعتماد نفسه بتاخده من الجهة، والمنصة بتعمل التقارير والشهادات اللي بتطلبها.',
         },
         {
           question: 'المنصة بتشتغل عربي وإنجليزي؟',
@@ -273,7 +273,7 @@ const content = {
             'ده دور لوحات التحكم. التجمع الصحي القابضة ومدى التعليمية فيهم لوحة للإدارة ولوحة للمدرب ولوحة للمتدرب، ومعهد بالقلم بيدير شغله اليومي على المنصة: التسجيل والفوترة والتقارير اللي الإدارة بتتصرف على أساسها. واللي فريقك هيديره بنفسه بالظبط بيتكتب في نطاق الشغل قبل ما نبدأ.',
         },
         {
-          question: 'الكود والسيرفر هيبقوا ملكي؟',
+          question: 'الكود هيبقى ملكي؟',
           answer:
             'أيوه. يوم الإطلاق بسلّمك الكود وبيانات الدخول وشرح سريع للسيستم، عشان ما تبقاش مربوط بمبرمج واحد. وبعد الإطلاق فيه فترة ضمان لأي خطأ في اللي اتسلّم، والصيانة بعد كده اختيارية: اتفاق شهري تقدر توقفه في أي وقت.',
         },

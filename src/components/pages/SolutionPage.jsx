@@ -76,8 +76,9 @@ const PART_ICONS = {
  * page in the order they decide. It follows /rescue, the first page of this
  * kind: the offer in the client's words with the two fastest ways to talk,
  * what they get (each part something that already runs in a named project),
- * the case studies that prove it, how a project runs (the site's own process,
- * not a new one), the questions asked first, and the form right on the page.
+ * the case studies that prove it and, right under them, the call to action;
+ * then how a project runs (the site's own process, not a new one), the
+ * questions asked first, and the form right on the page.
  *
  * Its words come from src/content/solutions/<slug>.js, one language of it
  * (`copy`), loaded by the route; the same list feeds the FAQPage and Service
@@ -235,7 +236,9 @@ const SolutionContent = ({ solution, copy, icons, cover, projects }) => {
                 onOpen={() => track('case_study_open', { project: project.slug, placement })}
                 index={index}
                 sizes={proofSizes}
-                className={pair ? '' : 'max-md:w-[82vw] max-md:max-w-[340px]'}
+                // In the rail every card is as tall as the tallest: a
+                // percentage height would switch the row's stretch off.
+                className={pair ? '' : 'max-md:w-[82vw] max-md:max-w-[340px] max-md:h-auto'}
               />
             ))}
           </ul>
@@ -250,6 +253,11 @@ const SolutionContent = ({ solution, copy, icons, cover, projects }) => {
           )}
         </div>
       </section>
+
+      {/* The call to action, where the proof has just been read: the slab
+          stands on the line between the two sections, as on the home page.
+          The page then ends as every page does, FAQ and the form. */}
+      <SolutionCta title={copy.cta.title} body={copy.cta.body} message={copy.whatsapp} placement={placement} />
 
       {/* How it goes: the site's own process (the first three steps, the way
           to all six, and the door for a project that is already stuck). */}
@@ -271,8 +279,6 @@ const SolutionContent = ({ solution, copy, icons, cover, projects }) => {
           </div>
         </div>
       </section>
-
-      <SolutionCta title={copy.cta.title} body={copy.cta.body} message={copy.whatsapp} placement={`${placement}_band`} />
     </>
   );
 };

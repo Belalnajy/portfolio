@@ -5,6 +5,7 @@ import { proseMarkdown } from '../../lib/blog-prose';
 import { FAQ_ITEMS } from '../../content/faq';
 import { RESCUE_FAQ } from '../../content/rescue-faq';
 import { SITE_URL } from '../../lib/site';
+import { SOLUTION_SLUGS, loadSolution } from '../../lib/solutions';
 
 export const dynamic = 'force-static';
 
@@ -77,10 +78,24 @@ const articleSection = async (slug) => {
 const faqSection = (lang, items = FAQ_ITEMS) =>
   items[lang].map(({ question, answer }) => `### ${question}\n\n${answer}`).join('\n\n');
 
+// A solution page's questions, in both languages, under the page they are
+// asked on (the same list the page shows and publishes as FAQPage data).
+const solutionFaqSection = async (slug) => {
+  const { en, ar } = await loadSolution(slug);
+  const questions = (copy) => faqSection('items', copy.faq);
+  return [
+    `## ${en.h1} (FAQ from ${SITE_URL}/solutions/${slug})`,
+    questions(en),
+    `## ${ar.h1} (الأسئلة من ${SITE_URL}/ar/solutions/${slug})`,
+    questions(ar),
+  ].join('\n\n');
+};
+
 export async function GET() {
-  const [articles, caseStudies] = await Promise.all([
+  const [articles, caseStudies, solutionFaqs] = await Promise.all([
     Promise.all(BLOG_SLUGS.map(articleSection)),
     Promise.all(CASE_STUDY_SLUGS.map(caseStudySection)),
+    Promise.all(SOLUTION_SLUGS.map(solutionFaqSection)),
   ]);
 
   const body = `# Belal Nagy (بلال ناجي): Full-Stack Developer, complete site content
@@ -105,6 +120,8 @@ ${faqSection('en', RESCUE_FAQ)}
 ## استلام موقع من مبرمج سابق (الأسئلة من ${SITE_URL}/ar/rescue)
 
 ${faqSection('ar', RESCUE_FAQ)}
+
+${solutionFaqs.join('\n\n')}
 
 ## Articles
 
