@@ -1,7 +1,7 @@
 'use client';
 import { FaCalendarAlt, FaArrowRight, FaArrowLeft } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
-import { openBookCall } from '../lib/book-call';
+import { openBookCall } from '../lib/book-call-open';
 import Reveal from './Reveal';
 import { revealDelay } from '../lib/motion';
 

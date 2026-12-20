@@ -1,17 +1,43 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useTranslation } from 'react-i18next';
 import { track } from '@vercel/analytics';
-import { CALL_OPEN_EVENT } from '../lib/book-call';
+import { CALL_OPEN_EVENT, contactFormHref } from '../lib/book-call-open';
+
+/**
+ * What stands in for the sheet when its chunk cannot be fetched (offline, a
+ * blocked request, a deploy that replaced the file): the visitor asked for a
+ * way to reach him, so they are taken to the contact form instead. Without
+ * this the failed import is an uncaught error and the whole page is replaced
+ * by the error screen.
+ */
+const BookCallFallback = ({ open, onClose }) => {
+  const { i18n } = useTranslation();
+  useEffect(() => {
+    if (!open) return;
+    onClose();
+    const href = contactFormHref(i18n.language === 'ar');
+    if (href.startsWith('#')) {
+      // Scrolled to directly as well: setting a hash the URL already has
+      // does not move the page.
+      window.location.hash = href;
+      document.getElementById(href.slice(1))?.scrollIntoView();
+    } else {
+      window.location.assign(href);
+    }
+  }, [open, onClose, i18n.language]);
+  return null;
+};
 
 // The sheet and its logic are a chunk of their own, fetched the first time
 // someone asks for a call: no page pays for it up front.
-const BookCall = dynamic(() => import('./BookCall'), { ssr: false });
+const BookCall = dynamic(() => import('./BookCall').catch(() => ({ default: BookCallFallback })), { ssr: false });
 
 /**
  * Where the "Book a call" sheet lives: once, in the shell, opened from any
- * button with an event (openBookCall in lib/book-call.js), the way the FAQ
- * panel and the command palette are. Renders nothing until the first ask.
+ * button with an event (openBookCall in lib/book-call-open.js), the way the
+ * FAQ panel and the command palette are. Renders nothing until the first ask.
  */
 const BookCallHost = () => {
   const [state, setState] = useState({ asked: false, open: false, placement: 'unknown' });

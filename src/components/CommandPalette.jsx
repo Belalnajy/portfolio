@@ -10,7 +10,7 @@ import { useEscapeLayer } from '../lib/useEscapeLayer';
 import { homeAnchor } from '../lib/home-anchor';
 import { TEACHING_PUBLIC } from '../lib/teaching';
 import { cvFile } from '../lib/cv-file';
-import { openBookCall } from '../lib/book-call';
+import { openBookCall } from '../lib/book-call-open';
 import { SOLUTION_LINKS } from '../lib/solution-links';
 
 /**
@@ -134,7 +134,19 @@ const CommandPalette = () => {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return items;
-    return items.filter((item) => item.label.toLowerCase().includes(q));
+    const matches = items.filter((item) => item.label.toLowerCase().includes(q));
+    // The closest match first, so Enter runs it: a label that opens with the
+    // query as a whole word ("book" finds "Book a call" ahead of "Bookstore"),
+    // then one that opens with it, then one that merely contains it. The
+    // results stay together by group (the list is drawn group by group and
+    // the arrow keys walk this order), each group placed by its best result.
+    const rank = (item) => {
+      const label = item.label.toLowerCase();
+      if (!label.startsWith(q)) return 2;
+      return label.length === q.length || /[\s:,.،-]/.test(label[q.length]) ? 0 : 1;
+    };
+    const ranked = [0, 1, 2].flatMap((level) => matches.filter((item) => rank(item) === level));
+    return [...new Set(ranked.map((item) => item.group))].flatMap((group) => ranked.filter((item) => item.group === group));
   }, [items, query]);
 
   const go = useCallback((item) => {
@@ -189,7 +201,9 @@ const CommandPalette = () => {
 
   if (!mounted) return null;
 
-  const groups = ['sections', 'case_studies', 'actions'];
+  // The groups in the order of their best result, so the first row on screen
+  // is the highlighted one; with no query that is the usual order.
+  const groups = [...new Set(filtered.map((item) => item.group))];
 
   return createPortal(
     <AnimatePresence>

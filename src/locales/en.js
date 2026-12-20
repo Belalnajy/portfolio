@@ -1512,11 +1512,13 @@ const en = {
       v4_call: {
         entry: {
           title: 'Book a call',
-          hint: 'Pick a day and a time. I confirm on WhatsApp.',
+          hint: 'Tell me the day and time you prefer. I reply on WhatsApp to agree a time.',
+          // One line, for the phone contact sheet's row.
+          short_hint: 'Pick a day and time',
           quiet: 'Or book a short call'
         },
         title: 'Book a short call',
-        subtitle: 'Four quick answers. Your request reaches me on WhatsApp and I confirm the time.',
+        subtitle: 'Four quick answers. Your request reaches me on WhatsApp and I reply to agree a time.',
         close: 'Close the call booking',
         topic: {
           legend: 'What is the call about?',
@@ -1535,18 +1537,20 @@ const en = {
           placeholder: 'e.g. a booking system for a clinic'
         },
         day: {
-          legend: 'Which day suits you?',
+          legend: 'Which day would you prefer?',
           short: 'a day',
           error: 'Choose a day.'
         },
         window: {
-          legend: 'What time of day?',
+          legend: 'What time of day do you prefer?',
           short: 'a time of day',
           error: 'Choose a time of day.',
           cairo: 'Cairo time',
           yours: 'your time',
           day_before: 'the day before',
           day_after: 'the next day',
+          ends_next_day: 'ends the next day',
+          starts_day_before: 'starts the day before',
           options: {
             morning: 'Morning',
             afternoon: 'Afternoon',
@@ -1561,13 +1565,13 @@ const en = {
         },
         // Followed by the list of what is missing.
         missing: 'Still needed:',
-        promise: 'This is a request, not a confirmed booking. I confirm the exact time by reply, and I reply within 24 hours.',
+        promise: 'This is a request, not a booking. The day and time are your preference: I reply within 24 hours to confirm it or suggest the nearest time I can do.',
         submit: 'Request the call on WhatsApp',
         no_whatsapp: 'No WhatsApp?',
         use_form: 'Use the contact form',
         sent: {
           title: 'One step left: press send',
-          body: 'WhatsApp opens with your request written out. Send it there and I will confirm the time by reply, within 24 hours.',
+          body: 'WhatsApp opens with your request written out. Send it there and I reply within 24 hours to confirm the time or suggest another.',
           preview: 'Your message',
           again: 'Open WhatsApp',
           done: 'Done'
@@ -1576,14 +1580,16 @@ const en = {
           greeting: "Hi Belal, I found you through your portfolio and I'd like to book a short call.",
           about: 'About',
           note: 'Note',
-          day: 'Day',
-          time: 'Time',
+          day: 'Preferred day',
+          time: 'Preferred time',
           my_time: 'My time',
           name: 'Name',
           cairo: 'Cairo time',
           comma: ',',
           day_before: 'the day before',
-          day_after: 'the next day'
+          day_after: 'the next day',
+          ends_next_day: 'ends the next day',
+          starts_day_before: 'starts the day before'
         }
       },
       // v4 "solutions" stream: the landing pages under /solutions
