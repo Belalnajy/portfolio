@@ -31,10 +31,10 @@ import { SOLUTION_LINKS, solutionForProject } from './solution-links.js';
  * - `proof`: the case studies shown as cards, in order. Their one-line
  *   descriptions are in the page file, keyed by the same slugs.
  * - `proofImage`: a gallery screen to show on a proof card in place of the
- *   project's cover. Injaz and HC Holding are two deployments of one engine
- *   and their covers are the same page in two shades of blue; side by side
- *   they read as one card printed twice, so HC Holding shows its course
- *   catalogue here.
+ *   project's cover. Injaz, HC Holding and Mada are deployments of one
+ *   engine and their covers are the same page in different shades; side by
+ *   side they read as one card printed three times, so HC Holding shows its
+ *   course catalogue here and Mada its accreditation section.
  * - `og`: the share card (Latin only: the card font has no Arabic glyphs, so
  *   the /ar page shares it, as /ar/rescue does).
  * - `updated`: for the sitemap.
@@ -43,7 +43,7 @@ const DETAILS = {
   'online-learning-platform': {
     cover: 'bilqalam',
     phone: '/gallery/bilqalam-b-m.webp',
-    proofImage: { hcholding: '/gallery/hcholding-d1.webp' },
+    proofImage: { hcholding: '/gallery/hcholding-d1.webp', mada: '/gallery/mada-d1.webp' },
     og: {
       title: 'Online Learning Platform',
       subtitle: 'Enrollment, video courses, exams, certificates and online payment, in Arabic and English.',

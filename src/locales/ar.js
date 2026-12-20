@@ -1593,7 +1593,7 @@ const ar = {
         proof_eyebrow: 'شغل اتسلّم',
         faq_eyebrow: 'قبل ما نبدأ',
         seen_in: 'موجود في',
-        from_case_study: 'محتاج حاجة زي دي؟ شوف ببني إيه:',
+        from_case_study: 'تحتاج مشروعاً مثله؟ شاهد ما أبنيه:',
         from_rescue: 'هتبدأ مشروع جديد؟ شوف ببني إيه',
         breadcrumb: 'مسار الصفحة',
         pages: {
