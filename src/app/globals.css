@@ -7271,16 +7271,17 @@ button[lang='ar'][aria-label^='عربي'] {
    brand's square module as the step numbers and as the mark of a chosen
    answer. The answers are real radio inputs laid over their chips, so the
    chip is the 48px target and the keyboard works as on any radio group. */
+/* Above the floating buttons (9999), level with the command palette. */
 .call-scrim {
   position: fixed;
   inset: 0;
-  z-index: 9998;
+  z-index: 10000;
   background: rgb(var(--scrim) / 0.74);
 }
 .call-wrap {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 10001;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -7512,6 +7513,12 @@ button[lang='ar'][aria-label^='عربي'] {
   font-weight: 500;
   color: rgb(var(--muted-foreground));
 }
+.call-day::after {
+  top: 0.3125rem;
+  inset-inline-end: 0.3125rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
+}
 .call-day b {
   font-size: 0.875rem;
   font-weight: 700;
@@ -7683,6 +7690,48 @@ button[lang='ar'][aria-label^='عربي'] {
   }
   .call-sent-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* From lg the four questions stand two to a column (1 and 2, then 3 and 4),
+   so the whole request is in view on a laptop without scrolling the dialog;
+   the promise sits beside the button. */
+@media (min-width: 64rem) {
+  .call-sheet:has(.call-form) {
+    max-width: 57rem;
+  }
+  .call-form .call-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    align-content: start;
+    gap: 1.5rem 2.25rem;
+  }
+  .call-form .call-step + .call-step {
+    margin-top: 0;
+  }
+  .call-form .call-windows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .call-form .call-window {
+    align-items: center;
+    padding-block: 0.625rem;
+  }
+  .call-foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 1.75rem;
+  }
+  .call-alert {
+    grid-column: 1 / -1;
+  }
+  .call-submit {
+    width: auto;
+    min-width: 19rem;
+  }
+  .call-alt {
+    grid-column: 2;
+    margin-block: -0.375rem -0.5rem;
   }
 }
 

@@ -1559,7 +1559,8 @@ const en = {
           error: 'Write your name.',
           placeholder: 'So I know who is calling'
         },
-        missing: 'Still needed: {{list}}.',
+        // Followed by the list of what is missing.
+        missing: 'Still needed:',
         promise: 'This is a request, not a confirmed booking. I confirm the exact time by reply, and I reply within 24 hours.',
         submit: 'Request the call on WhatsApp',
         no_whatsapp: 'No WhatsApp?',

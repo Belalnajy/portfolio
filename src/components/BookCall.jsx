@@ -458,9 +458,7 @@ const BookCall = ({ open, placement, onClose }) => {
                         each question also carries its own line above. */}
                     <p role="alert" className={errors.length ? 'call-alert' : 'sr-only'}>
                       {errors.length > 0 &&
-                        t('v4_call.missing', {
-                          list: errors.map((key) => t(`v4_call.${key}.short`)).join(t('v4_call.message.comma') + ' '),
-                        })}
+                        `${t('v4_call.missing')} ${errors.map((key) => t(`v4_call.${key}.short`)).join(`${t('v4_call.message.comma')} `)}.`}
                     </p>
                     <p className="call-promise">
                       <FaRegClock aria-hidden="true" className="shrink-0 mt-[0.2em]" />
