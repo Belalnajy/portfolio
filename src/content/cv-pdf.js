@@ -24,6 +24,19 @@ export const CV_SUMMARY =
   'Sole developer of a learning platform serving **thousands of enrolled students**, and builder of one LMS engine that runs **three accredited platforms**. ' +
   'Arabic-first, RTL interfaces in every project. Works remotely with teams in Saudi Arabia, Canada and Egypt.';
 
+// The jobs, in the order they are listed under Experience. Everything else on
+// the timeline that is work goes under Additional Experience, newest first,
+// so the page does not read as six jobs held at once.
+export const CV_MAIN_ROLES = ['opptmakers', 'ezsec', 'sf'];
+
+// Timeline entries the CV leaves out: a one-month internship from 2022 says
+// nothing that the projects do not say better.
+export const CV_LEFT_OUT = ['ezdk'];
+
+// The certificates worth a line, by their key in certifications.items, in
+// order. The introductory courses stay on the site's own list.
+export const CV_CERTIFICATIONS = ['web_dev', 'redhat', 'docker', 'python_django'];
+
 // Bullets for a timeline entry, by its `key` in the locale. An entry without
 // one here keeps the site's own description.
 export const CV_EXPERIENCE = {
@@ -45,7 +58,6 @@ export const CV_EXPERIENCE = {
     'Taught front-end development (HTML, CSS, JavaScript) to **{{students}}+ students**.',
     'Designed and delivered practical coding sessions and real-world project guidance.',
   ],
-  ezdk: ['Hands-on work in IT infrastructure, software development tasks and IT support.'],
   iti_intern: ['Hands-on projects covering Python, Django, databases and front-end technologies.'],
   freelance: [
     'Delivered **{{projects}}+ projects for {{clients}}+ clients** across Egypt and the Gulf, with **100% positive client reviews** on Khamsat.',

@@ -137,7 +137,7 @@ const InteractiveTimeline = () => {
      */
     const metadata = {
       opptmakers: { type: 'work', icon: <FaBriefcase />, logo: '/logos/opptmakers-logo.webp', span: 'lg:col-span-7', current: true },
-      ezsec: { type: 'work', icon: <FaBriefcase />, logo: '/logos/ezsec-logo.webp', span: 'lg:col-span-5', current: true },
+      ezsec: { type: 'work', icon: <FaBriefcase />, logo: '/logos/ezsec-logo.webp', span: 'lg:col-span-5' },
       indstrz: { type: 'work', icon: <FaBriefcase />, logo: '/logos/indstrz-logo.webp', span: 'lg:col-span-6', current: true },
       sf: { type: 'work', icon: <FaBriefcase />, logo: '/logos/sf-logo.webp', span: 'lg:col-span-6', current: true },
       iti_instructor: { type: 'work', icon: <FaLaptopCode />, logo: '/logos/iti-logo.webp', span: 'lg:col-span-6', current: true },

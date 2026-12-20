@@ -21,6 +21,8 @@
  *   --projects <slugs>  the projects to list, in order, comma-separated
  *   --phone <number>    a phone number for the contact line. The CV the site
  *                       serves carries none, because anyone can download it.
+ *   --projects-first    the projects before the experience: for a client,
+ *                       who asks what was built before where
  *
  * Needs a Chromium for the PDF step. It looks for playwright-core (install
  * with `npm i -D playwright-core` if missing) and an executable from, in
@@ -34,10 +36,12 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import en from '../src/locales/en.js';
-import { buildCv } from '../src/lib/cv.js';
+import { buildCv, CV_CERT_ISSUERS } from '../src/lib/cv.js';
 import { CASE_STUDIES } from '../src/lib/case-studies.js';
 import { fillFacts } from '../src/lib/facts.js';
-import { CV_HEADLINE, CV_SUMMARY, CV_EXPERIENCE, CV_PROJECTS, CV_SKILLS } from '../src/content/cv-pdf.js';
+import {
+  CV_HEADLINE, CV_SUMMARY, CV_EXPERIENCE, CV_PROJECTS, CV_SKILLS, CV_MAIN_ROLES, CV_LEFT_OUT, CV_CERTIFICATIONS,
+} from '../src/content/cv-pdf.js';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { FaEnvelope, FaPhoneAlt, FaMapMarkerAlt, FaLinkedin, FaGithub, FaLink, FaExternalLinkAlt } from 'react-icons/fa';
@@ -53,10 +57,11 @@ const listOption = (name) => option(name)?.split(',').map((item) => item.trim())
 const OMIT = new Set(listOption('omit') ?? []);
 const ONLY_PROJECTS = listOption('projects');
 const PHONE = option('phone');
+const PROJECTS_FIRST = process.argv.includes('--projects-first');
 const OUT_PDF = option('out') ? resolve(option('out').replace(/^~(?=\/)/, process.env.HOME ?? '~')) : SITE_PDF;
 // A cut-down copy must never replace the CV the site serves.
-if ((OMIT.size || ONLY_PROJECTS || PHONE) && OUT_PDF === SITE_PDF) {
-  console.error('--omit, --projects and --phone make a one-off copy: say where to write it with --out <file>.');
+if ((OMIT.size || ONLY_PROJECTS || PHONE || PROJECTS_FIRST) && OUT_PDF === SITE_PDF) {
+  console.error('--omit, --projects, --phone and --projects-first make a one-off copy: say where to write it with --out <file>.');
   process.exit(1);
 }
 
@@ -69,27 +74,34 @@ const cv = buildCv(en);
 
 const CONTACT = cv.contact;
 const EDUCATION = cv.education;
-const CERTIFICATIONS = cv.certificationsDetailed;
+const CERTIFICATIONS = CV_CERTIFICATIONS.map((key) => {
+  const [issuer, year] = CV_CERT_ISSUERS[key] ?? [];
+  return { title: en.translation.certifications.items[key], issuer, year };
+});
 
 // "07/2026 - Present" -> a sortable month count, with a role still running
 // counted as later than any that has ended.
 const months = (value) => {
-  const match = /(\d{2})\/(\d{4})/.exec(value ?? '');
-  return match ? Number(match[2]) * 12 + Number(match[1]) : Infinity;
+  const match = /(?:(\d{2})\/)?(\d{4})/.exec(value ?? '');
+  return match ? Number(match[2]) * 12 + Number(match[1] ?? 1) : Infinity;
 };
+// A period with one date ("2026") starts and ends on it.
 const span = (period) => {
-  const [from, to] = period.split(/\s+[-–]\s+/);
+  const [from, to = from] = period.split(/\s+[-–]\s+/);
   return { start: months(from), end: months(to) };
 };
 // Reverse-chronological, as recruiters and applicant-tracking systems expect:
 // the roles still running first, newest start first, then the finished ones.
-const EXPERIENCE = cv.experience
-  .filter((item) => !OMIT.has(item.key))
-  .map((item) => ({ ...item, description: CV_EXPERIENCE[item.key] ?? item.description }))
-  .sort((a, b) => {
-    const [x, y] = [span(a.period), span(b.period)];
-    return y.end - x.end || y.start - x.start;
-  });
+const ROLES = cv.experience
+  .filter((item) => !OMIT.has(item.key) && !CV_LEFT_OUT.includes(item.key))
+  .map((item) => ({ ...item, description: CV_EXPERIENCE[item.key] ?? item.description }));
+// The jobs in their own order; the rest newest first, those still running
+// ahead of those that have ended.
+const EXPERIENCE = CV_MAIN_ROLES.map((key) => ROLES.find((item) => item.key === key)).filter(Boolean);
+const ADDITIONAL = ROLES.filter((item) => !CV_MAIN_ROLES.includes(item.key)).sort((a, b) => {
+  const [x, y] = [span(a.period), span(b.period)];
+  return y.end - x.end || y.start - x.start;
+});
 
 // "07/2026 - Present" -> "Jul 2026 – Present": a month name cannot be read
 // as a day, whichever way round the reader writes dates.
@@ -224,8 +236,7 @@ const html = `<!doctype html>
   .what, .body { grid-column: 1; }
   .side { grid-column: 2; grid-row: 1 / span 2; text-align: right; color: #222; white-space: nowrap; }
   ul { margin-left: 26px; }
-  ul.tight { margin-left: 15px; columns: 2; column-gap: 28px; }
-  ul.tight li { break-inside: avoid; }
+  ul.tight { margin-left: 15px; }
   .stack { margin-left: 26px; }
   .skill { margin-bottom: 4px; }
 </style>
@@ -239,8 +250,10 @@ const html = `<!doctype html>
 
   ${section('Profile', `<p>${rich(CV_SUMMARY)}</p>`)}
   ${section('Skills', skillsHtml)}
+  ${PROJECTS_FIRST ? section('Projects', projectsHtml) : ''}
   ${section('Experience', EXPERIENCE.map(entry).join(''))}
-  ${section('Projects', projectsHtml)}
+  ${ADDITIONAL.length ? section('Additional Experience', ADDITIONAL.map(entry).join('')) : ''}
+  ${PROJECTS_FIRST ? '' : section('Projects', projectsHtml)}
   ${section('Education', EDUCATION.map((item) => entry({ ...item, employment: null, description: [item.description.join('. ')] })).join(''))}
   ${section('Certifications', certificationsHtml)}
 </body>

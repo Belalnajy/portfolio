@@ -616,7 +616,7 @@ const en = {
             title: 'Software Engineer',
             company: 'ezSec Inc (Canada)',
             location: 'Remote, Kitchener, Canada',
-            period: '01/2026 - Present',
+            period: '2026',
             employment: 'Remote',
             description: [
               'Working remotely as a Software Engineer at a Canadian cybersecurity company that builds easy-to-use security solutions',

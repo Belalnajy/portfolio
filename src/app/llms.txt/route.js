@@ -36,7 +36,7 @@ export async function GET() {
 Key facts:
 
 - Current role: Software Engineer at Opportunities Makers Co., Saudi Arabia (remote, full-time): the internal client and transaction management platform of a consultancy that handles company formation for foreign investors
-- Also: Software Engineer at ezSec Inc, Canada (remote, since 01/2026), including DevOps deployment work; Full Stack Developer at S&F, Saudi Arabia (part-time); co-founder of Indstrz, a B2B industrial procurement platform selected for the Venture Ready Program by Plug and Play
+- Also: Software Engineer at ezSec Inc, Canada (remote, 2026), including DevOps deployment work; Full Stack Developer at S&F, Saudi Arabia (part-time); co-founder of Indstrz, a B2B industrial procurement platform selected for the Venture Ready Program by Plug and Play
 - Education: Bachelor of Business (English Section), Business Information Systems (BIS), Alexandria University, 2019–2023, GPA 3.265
 - Taught front-end development to ${FACTS.students}+ students as an external instructor at ITI
 - Specialties: multi-tenant platforms (one LMS engine running three accredited brands), Arabic-first/RTL interfaces, legacy-code takeover, real-time systems
