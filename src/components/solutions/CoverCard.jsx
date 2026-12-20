@@ -25,17 +25,21 @@ import { M_FLUSH_FRAME } from '../projects/shared';
  * - `title`, `line`, `cta`: the wording, in the page's language.
  * - `href`: where the card leads; `onOpen`: called on a click (analytics).
  * - `sizes`: the rendered width of the picture, for next/image.
+ * - `preload`: for the one card whose picture is the page's largest paint.
+ * - `rise`: for cards in the first screen (see Reveal): they move into place
+ *   without fading, so they are painted before any JavaScript runs.
  * - `className`: the card's own box (its width in a phone rail).
  */
-const CoverCard = ({ project, title, line, href, cta, onOpen, index = 0, sizes, headingAs: Heading = 'h3', className = '' }) => {
+const CoverCard = ({ project, title, line, href, cta, onOpen, index = 0, sizes, preload = false, rise = false, headingAs: Heading = 'h3', className = '' }) => {
   const { i18n } = useTranslation();
   const Arrow = i18n.language === 'ar' ? FaArrowLeft : FaArrowRight;
 
   return (
     <Reveal
       as="li"
-      y={20}
+      y={rise ? 16 : 20}
       delay={revealDelay(index)}
+      rise={rise}
       className={`sol-card group focus-card press relative flex flex-col h-full rounded-2xl glass-card m-card-flush text-start ${className}`}>
       <div className="p-3 pb-0 max-md:p-0">
         {/* Decorative here: the title beside it names the project. */}
@@ -45,6 +49,7 @@ const CoverCard = ({ project, title, line, href, cta, onOpen, index = 0, sizes, 
           kind={frameKind(project.image, project.mockups)}
           host={hostOf(project.liveUrl)}
           sizes={sizes}
+          preload={preload}
           className={M_FLUSH_FRAME}
           alignBar
         />

@@ -3,6 +3,10 @@ import DeviceFrame, { frameKind, hostOf } from '../DeviceFrame';
 import { useTilt } from '../../lib/use-tilt';
 import { PHONE_SHOT } from '../projects/shared';
 
+// Half of the 1152px column from 1280, about half the screen from 1024, the
+// stage's own width (34rem at most) below that.
+const COVER_SIZES = '(min-width: 1280px) 590px, (min-width: 1024px) 48vw, (min-width: 640px) 544px, calc(100vw - 40px)';
+
 /**
  * The picture in a solution page's hero: the proof project's real screen in
  * its frame, standing in space the way a case study opens (the same
@@ -12,10 +16,15 @@ import { PHONE_SHOT } from '../projects/shared';
  *
  * Fewer layers than a case study, because here the screen stands beside the
  * headline rather than under it: the cover and, in front of its corner, the
- * project's phone capture. The cover is the page's largest picture and is in
- * the first screen from 1024px, so it is the one image the page preloads.
- * The phone and the plates are decoration and hidden from assistive
- * technology; the cover's `alt` says what the picture is.
+ * project's phone capture. The phone and the plates are decoration and
+ * hidden from assistive technology; the cover's `alt` says what the picture
+ * is.
+ *
+ * Loading: the cover is the one image the page preloads. From 1024px it is
+ * the largest thing in the first screen; on a phone it follows the text and
+ * its top is in the first screen, more of it the taller the phone, so on
+ * many phones it is the largest paint there too. Measured with and without
+ * the preload, the phone's LCP (the paragraph, at 390x844) does not move.
  */
 const SolutionStage = ({ project, phone, alt }) => {
   const ref = useTilt({ ease: 0.07, scope: 'window' });
@@ -35,9 +44,7 @@ const SolutionStage = ({ project, phone, alt }) => {
               alt={alt}
               kind={frameKind(project.image, project.mockups)}
               host={host}
-              // Half of the 1152px column from 1280, about half the screen
-              // from 1024, the page's width less its gutters below that.
-              sizes="(min-width: 1280px) 590px, (min-width: 1024px) 48vw, (min-width: 640px) 544px, calc(100vw - 40px)"
+              sizes={COVER_SIZES}
               preload
               className="rounded-2xl"
             />

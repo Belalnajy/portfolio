@@ -43,6 +43,11 @@ const SolutionsIndexContent = ({ cards }) => {
             href={`${home}${card.path}`}
             cta={t('v4_solutions.index.cta')}
             index={index}
+            // The cards are the first screen: in the first paint, not
+            // waiting for script. The first cover is in it at every width,
+            // and on a phone it is the largest thing there.
+            rise
+            preload={index === 0}
             sizes="(min-width: 1280px) 344px, (min-width: 1024px) 30vw, (min-width: 768px) 46vw, calc(100vw - 40px)"
             headingAs="h2"
           />
