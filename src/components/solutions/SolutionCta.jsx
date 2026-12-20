@@ -7,6 +7,7 @@ import Reveal from '../Reveal';
 import { whatsappUrl } from '../WhatsAppButton';
 import { brandColor } from '../../lib/brand-colors';
 import { useTilt } from '../../lib/use-tilt';
+import BookCallButton from '../BookCallButton';
 
 /**
  * The closing call to action of a solution page: the home page's copper-edged
@@ -17,10 +18,13 @@ import { useTilt } from '../../lib/use-tilt';
  * title and body are the page's own, the WhatsApp message names what the
  * visitor came for, and the placement says which page the click came from.
  *
- * The same two actions as every band: WhatsApp, and the form further down
- * the page (#contact). The WhatsApp href is attached after hydration, like
- * the band's and the floating button's, so the number is never in the
- * prerendered HTML.
+ * The same three actions as every band: WhatsApp, the form further down the
+ * page (#contact), and the quiet third one, a short call (the "Book a call"
+ * sheet). The WhatsApp href is attached after hydration, like the band's and
+ * the floating button's, so the number is never in the prerendered HTML.
+ *
+ * `placement` is the page's own (`solution_<key>`): the two buttons report
+ * `<placement>_band`, the call sheet `<placement>`.
  */
 const SolutionCta = ({ title, body, message, placement }) => {
   const { t, i18n } = useTranslation();
@@ -53,16 +57,21 @@ const SolutionCta = ({ title, body, message, placement }) => {
                 href={mounted ? whatsappUrl(message) : undefined}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => track('whatsapp_click', { placement })}
+                onClick={() => track('whatsapp_click', { placement: `${placement}_band` })}
                 style={{ '--wa': brandColor('WhatsApp') }}
                 className="cta-primary press">
                 <FaWhatsapp aria-hidden="true" className="text-xl shrink-0" />
                 {t('contact.info.whatsapp_cta')}
               </a>
-              <a href="#contact" onClick={() => track('quote_click', { placement })} className="cta-secondary press">
+              <a
+                href="#contact"
+                onClick={() => track('quote_click', { placement: `${placement}_band` })}
+                className="cta-secondary press">
                 {t('packages.cta')}
                 <Arrow aria-hidden="true" className="text-xs shrink-0" />
               </a>
+              {/* The quiet third action: ask for a short call instead. */}
+              <BookCallButton placement={placement} />
             </div>
           </div>
         </div>

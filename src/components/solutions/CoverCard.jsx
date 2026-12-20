@@ -21,7 +21,10 @@ import { M_FLUSH_FRAME } from '../projects/shared';
  * work is labelled as on every other surface (ProjectKindLabel).
  *
  * - `project`: `{ image, mockups, liveUrl, kind }` from the registry: the
- *   picture, and what kind of work it was.
+ *   picture, and what kind of work it was. With `meta` the picture is a
+ *   gallery screen, not the cover: it carries its own size and placeholder,
+ *   and fills the cover's box from its top (a 16:10 capture loses its last
+ *   rows) so the card keeps the shape of its neighbours.
  * - `title`, `line`, `cta`: the wording, in the page's language.
  * - `href`: where the card leads; `onOpen`: called on a click (analytics).
  * - `sizes`: the rendered width of the picture, for next/image.
@@ -50,6 +53,10 @@ const CoverCard = ({ project, title, line, href, cta, onOpen, index = 0, sizes, 
           host={hostOf(project.liveUrl)}
           sizes={sizes}
           preload={preload}
+          meta={project.meta}
+          // DeviceFrame would show a capture this far from the cover's
+          // ratio whole, on a backdrop; here it is one card in a row.
+          imageClassName={project.meta ? 'object-cover! object-top!' : ''}
           className={M_FLUSH_FRAME}
           alignBar
         />
