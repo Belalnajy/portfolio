@@ -149,3 +149,160 @@ export const CV_SKILLS = [
   ['DevOps and tools', 'Docker, Git, Linux, Nginx, CI/CD, production deployment'],
   ['Spoken languages', 'Arabic (native), English (professional)'],
 ];
+
+/* ----------------------------------------------------------------------------
+ * The Arabic edition (`node scripts/generate-cv.mjs --lang ar`).
+ *
+ * The same CV, sentence for sentence: every `*_AR` export below mirrors the
+ * English one above it, with the same roles, bullets, projects and numbers.
+ * Change one and change the other. It is written in the clear modern standard
+ * Arabic of an Egyptian engineer's CV, with the technical terms left in
+ * English (Next.js, RTL, CRM). Titles, companies, dates and places come from
+ * src/locales/ar.js, as the English ones come from en.js.
+ *
+ * Latin lists inside a sentence keep the Latin comma (", ") so the browser
+ * sets them left to right as one run; the Arabic comma («،») separates
+ * Arabic items.
+ * -------------------------------------------------------------------------- */
+
+export const CV_NAME_AR = 'بلال ناجي';
+
+export const CV_HEADLINE_AR = 'مهندس برمجيات Full-Stack | Next.js, NestJS, React Native';
+
+export const CV_SUMMARY_AR =
+  'مهندس برمجيات Full-Stack يبني منصات الويب من الصفر ويستلم الأكواد العاملة في الإنتاج التي تحتاج إلى إصلاح. ' +
+  '**أكثر من {{projects}} مشروعاً لأكثر من {{clients}} عميلاً** في مصر والخليج، **بتقييمات إيجابية 100% من العملاء**. ' +
+  'المطور الوحيد لمنصة تعليمية تخدم **آلاف الطلاب المسجلين**، وباني محرك LMS واحد تعمل عليه **ثلاث منصات معتمدة**. ' +
+  'واجهات عربية أولاً بدعم RTL في كل مشروع. يعمل عن بُعد مع فرق في السعودية وكندا ومصر.';
+
+// The ITI programme, under «التعليم» above the degree, as CV_TRAINING.
+export const CV_TRAINING_AR = {
+  iti_intern: {
+    title: 'تطوير الويب Full-Stack باستخدام Python',
+    company: 'معهد تكنولوجيا المعلومات (ITI)',
+    points: [
+      'برنامج تدريبي مكثف: مشاريع عملية تشمل Python و Django وقواعد البيانات وتقنيات الواجهات.',
+      'مشروع التخرج: نظام لإدارة العيادات يشمل جدولة المواعيد، ولوحات تحكم حسب الدور، و**مساعد ذكاء اصطناعي**.',
+    ],
+  },
+};
+
+export const CV_EXPERIENCE_AR = {
+  opptmakers: [
+    'بناء وصيانة النظامين الداخليين اللذين تدير بهما الشركة عملها اليومي: **نظام CRM للعملاء والمعاملات** و**نظام الامتثال على المنصات الحكومية**، وكلاهما عربي أولاً وبدعم RTL كامل.',
+    'نظام CRM: لوحة مراحل تعرض كل بطاقة فيها المسؤول ومدة الانتظار، وكشوف شهرية لكل موظف بصيغة PDF و Excel، و**شهادات موظفين موثقة برمز QR**، ومحادثات داخلية برسائل صوتية، ورسائل SMS للعملاء.',
+    'نظام الامتثال: عمود لكل منصة حكومية (قوى، مقيم، مدد، التأمينات وغيرها) مع عداد تنازلي حتى الانتهاء، ولوحة مهام، وتقرير شهري لكل موظف؛ **من الطلب إلى الإطلاق في الشهر نفسه**.',
+    'صلاحيات محددة لكل موظف، خانة بخانة. التقنيات: **Next.js, React, NestJS, PostgreSQL**, Tailwind CSS, Docker.',
+  ],
+  ezsec: [
+    'بناء وصيانة وإطلاق منتجات برمجية **من البداية إلى النهاية** ضمن فريق يعمل عن بُعد بالكامل في شركة كندية للأمن السيبراني.',
+    'تولي مهام **DevOps**: النشر على سيرفرات الإنتاج، وتهيئة البيئات، وضمان استمرار تشغيل الخدمات.',
+  ],
+  indstrz: [
+    'شريك مؤسس لمنصة B2B للتوريد الصناعي، **اختيرت ضمن برنامج Venture Ready** الذي تنفذه Plug and Play بدعم من GIZ Egypt و ITIDA.',
+    'بناء دورة طلبات عروض الأسعار (RFQ) الرقمية و**محرك التفاوض اللحظي**، وقيادة التطوير التقني باستخدام Next.js و Flask و PostgreSQL.',
+  ],
+  iti_instructor: [
+    'تدريس تطوير الواجهات (HTML, CSS, JavaScript) **لأكثر من {{students}} طالباً**.',
+    'تصميم وتقديم جلسات برمجة عملية، وإرشاد الطلاب في مشاريع واقعية.',
+  ],
+  freelance: [
+    'تسليم **أكثر من {{projects}} مشروعاً لأكثر من {{clients}} عميلاً** في مصر والخليج، **بتقييمات إيجابية 100% من العملاء** على خمسات.',
+    'بناء كامل من الصفر واستلام أكواد قائمة تعمل في الإنتاج، وكلها متعددة اللغات وجاهزة لـ RTL: منصات تعليمية، وتطبيق حجز طبي، وباقة لإدارة جيم، ومتاجر إلكترونية.',
+  ],
+};
+
+// By slug. The order, the links and the stack line are the English entry's,
+// so the two editions cannot list different projects.
+export const CV_PROJECTS_AR = {
+  bilqalam: {
+    what: 'منصة تعليمية أونلاين',
+    points: [
+      '**المطور الوحيد** لمنصة تعليمية تعمل فعلياً وتخدم **آلاف الطلاب المسجلين**.',
+      'تسجيل الطلاب وإدارتهم، والفوترة وإصدار الفواتير، ولوحات تقارير للإدارة، عربية بالكامل وبدعم RTL.',
+    ],
+  },
+  medicta: {
+    what: 'تطبيق حجز طبي على Android و iPhone',
+    points: [
+      'استلام تطبيق React Native يعمل فعلياً من مطور آخر، وإعادة تصميمه شاشة بشاشة، وإعادة بناء مسارات الحجز والدفع فيه؛ **متاح على Google Play و App Store**، مع **أكثر من 400 commit** منذ الاستلام.',
+      'حجز الأطباء والأشعة والتحاليل، وسلة بدفع إلكتروني بالبطاقة، ومحفظة مع استرداد المبالغ؛ وإصدارات iOS عبر Codemagic.',
+    ],
+  },
+  injaz: {
+    name: 'محرك LMS: Injaz, HC Holding, Mada Education',
+    what: 'تدريب طبي معتمد',
+    points: [
+      '**محرك LMS واحد متعدد العملاء (multi-tenant) تعمل عليه ثلاث منصات معتمدة، لكل منها هويتها المستقلة**.',
+      'دورات فيديو معتمدة من SCFHS، واختبارات MCQ، وشهادات موثقة، ومدفوعات MyFatoorah، وتكامل مع NELC.',
+    ],
+  },
+  oxgym: {
+    what: 'موقع جيم ونظام إدارة وتطبيق للأعضاء',
+    points: [
+      'موقع بلغتين يحجز الحصص التجريبية المجانية، ونظام إدارة للاستقبال والمالك، وتطبيق للأعضاء قابل للتثبيت على الهاتف، وكلها على **قاعدة بيانات حية واحدة**.',
+      'تسجيل الحضور بالباركود، والاشتراكات، وورديات الكاشير، وتقارير Excel، والإشعارات؛ ويعمل على نطاقه الخاص.',
+    ],
+  },
+  critical: {
+    what: 'متجر إلكتروني مخصص ولوحة تحكم',
+    points: [
+      'متجر مبني من الصفر لعلامة ملابس رجالية، مع لوحة التحكم التي تديره: الطلبات، والدفع عند الاستلام، والمرتجعات واسترداد المبالغ، و**مخزون محسوب لكل لون ومقاس**.',
+      'يعمل على سيرفر العلامة ونطاقها الخاص، وقابل للتثبيت على الهاتف مثل التطبيق.',
+    ],
+  },
+  toyo228: {
+    what: 'سوق B2B لقطع غيار السيارات',
+    points: [
+      'يربط تجار الجملة لقطع غيار Toyota بمحلات التجزئة؛ ويبحث أصحاب المحلات عن **مئات القطع دفعة واحدة برفع ملف Excel**.',
+      'لوحات تحكم منفصلة للإدارة وتاجر الجملة والمحل بصلاحيات لكل دور، في codebase واحد على Turborepo.',
+    ],
+  },
+};
+
+// Row for row with CV_SKILLS. A row with one item keeps the English list (the
+// tools are written in Latin in both editions).
+export const CV_SKILLS_AR = [
+  ['لغات البرمجة'],
+  ['Front end'],
+  ['Back end'],
+  ['قواعد البيانات'],
+  ['DevOps والأدوات'],
+  ['اللغات', 'العربية (اللغة الأم)، الإنجليزية (مستوى مهني)'],
+];
+
+// The issuers that have an Arabic name; the rest are brand names.
+export const CV_CERT_ISSUERS_AR = {
+  web_dev: 'وزارة الاتصالات وتكنولوجيا المعلومات',
+};
+
+// Entries whose Arabic title or company already says what kind of engagement
+// it is («مطور ويب مستقل، عمل حر»), so it is not added in brackets. The
+// English edition works this out from the words themselves.
+export const CV_EMPLOYMENT_IMPLIED_AR = ['freelance'];
+
+// The words of the page itself: the section names and the few labels.
+export const CV_LABELS = {
+  en: {
+    title: 'CV',
+    profile: 'Profile',
+    skills: 'Skills',
+    experience: 'Experience',
+    additional: 'Additional Experience',
+    projects: 'Projects',
+    education: 'Education',
+    certifications: 'Certifications',
+    stack: 'Stack',
+  },
+  ar: {
+    title: 'السيرة الذاتية',
+    profile: 'نبذة',
+    skills: 'المهارات',
+    experience: 'الخبرات',
+    additional: 'خبرات إضافية',
+    projects: 'المشاريع',
+    education: 'التعليم',
+    certifications: 'الشهادات',
+    stack: 'التقنيات',
+  },
+};

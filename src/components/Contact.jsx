@@ -17,6 +17,7 @@ import SectionHeading from './SectionHeading';
 import { useTranslation } from 'react-i18next';
 import { useSite } from './SiteShell';
 import { whatsappUrl } from './WhatsAppButton';
+import BookCallButton from './BookCallButton';
 
 // Read at build time (NEXT_PUBLIC_* is inlined). No placeholder fallbacks: a
 // build without them used to ship 'service_xxxxxxx' and fail on every submit
@@ -271,6 +272,8 @@ const Contact = () => {
                   );
                 })}
             </ul>
+            {/* A fourth way in: ask for a short call (BookCall.jsx). */}
+            <BookCallButton variant="row" placement="contact" />
             <p className="mt-4 inline-flex items-center gap-2 text-sm text-[rgb(var(--muted-foreground))]">
               <FaMapMarkerAlt aria-hidden="true" className="text-[rgb(var(--primary))]" />
               {t('contact.info.alexandria')}
@@ -287,10 +290,10 @@ const Contact = () => {
             {contactInfo.map((item, index) => {
               const clickable = item.href || item.reveal;
               return (
+                <Fragment key={item.title}>
                 <Reveal
                   x={isArabic ? 20 : -20}
                   delay={revealDelay(index)}
-                  key={item.title}
                   className={`ct-card focus-card ${item.highlight ? 'ct-card-primary' : ''} ${clickable ? 'ct-card-link' : ''}`}>
                   <span aria-hidden="true" className="ct-card-icon">
                     {item.icon}
@@ -332,6 +335,9 @@ const Contact = () => {
                     )
                   )}
                 </Reveal>
+                {/* Straight after WhatsApp: asking for a short call. */}
+                {item.highlight && <BookCallButton variant="plate" placement="contact" />}
+                </Fragment>
               );
             })}
           </div>

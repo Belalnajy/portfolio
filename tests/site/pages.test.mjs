@@ -146,6 +146,9 @@ test('root-level routes still answer', options, async () => {
     '/og.png': 'image/png',
     '/site.webmanifest': 'application/manifest+json',
     '/sw.js': 'javascript',
+    // The CV, in both editions (scripts/generate-cv.mjs).
+    '/Belal_Nagy_CV.pdf': 'application/pdf',
+    '/Belal_Nagy_CV_ar.pdf': 'application/pdf',
   };
   const problems = [];
   for (const [path, type] of Object.entries(expected)) {
@@ -161,6 +164,17 @@ test('root-level routes still answer', options, async () => {
 // The 404 is one prerendered document (src/app/global-not-found.jsx). A
 // catch-all route calling notFound() also "works", but renders every probe on
 // the server, uncacheably, into an empty shell; these keep that from coming back.
+test('each CV page offers the CV in its own language, and llms.txt lists both files', options, async () => {
+  const english = await get('/cv');
+  const arabic = await get('/ar/cv');
+  assert.match(english.body, /href="\/Belal_Nagy_CV\.pdf"/);
+  assert.doesNotMatch(english.body, /Belal_Nagy_CV_ar\.pdf/);
+  assert.match(arabic.body, /href="\/Belal_Nagy_CV_ar\.pdf"/);
+  const llms = await get('/llms.txt');
+  assert.match(llms.body, /\/Belal_Nagy_CV\.pdf\)/);
+  assert.match(llms.body, /\/Belal_Nagy_CV_ar\.pdf\)/);
+});
+
 test('unknown URLs get the static 404 document', options, async () => {
   const count = (html, pattern) => [...html.matchAll(pattern)].length;
   for (const path of [

@@ -7262,3 +7262,574 @@ button[lang='ar'][aria-label^='عربي'] {
   font-family: 'Cairo Switch', var(--font-cairo), sans-serif;
 }
 /* === /v3:perf === */
+
+/* === v4:call === */
+/* "Book a call" (components/BookCall.jsx, BookCallButton.jsx): a request for
+   a short call, written by the site and carried by the visitor's WhatsApp.
+   A bottom sheet on a phone, a centred dialog from md, in the language of
+   the copper slab (.cta-slab): a copper edge that fades down the sheet, the
+   brand's square module as the step numbers and as the mark of a chosen
+   answer. The answers are real radio inputs laid over their chips, so the
+   chip is the 48px target and the keyboard works as on any radio group. */
+/* Above the floating buttons (9999), level with the command palette. */
+.call-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgb(var(--scrim) / 0.74);
+}
+.call-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+.call-sheet {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100dvh - 1.5rem);
+  overflow: hidden;
+  border-radius: 1.5rem 1.5rem 0 0;
+  border: 1px solid transparent;
+  border-bottom-width: 0;
+  background: linear-gradient(
+        160deg,
+        color-mix(in srgb, rgb(var(--accent)) 13%, rgb(var(--surface-raised))),
+        rgb(var(--surface-raised)) 30%,
+        rgb(var(--surface))
+      )
+      padding-box,
+    linear-gradient(180deg, rgb(var(--accent-vivid) / 0.85), rgb(var(--accent) / 0.25) 34%, rgb(var(--border-subtle)) 70%) border-box;
+  box-shadow: var(--elev-3);
+  color: rgb(var(--foreground));
+}
+.call-sheet:focus {
+  outline: none;
+}
+:root[data-theme='light'] .call-sheet {
+  background: linear-gradient(160deg, color-mix(in srgb, rgb(var(--accent-vivid)) 11%, #fff), #fff 30%, #fff) padding-box,
+    linear-gradient(180deg, rgb(var(--accent-vivid)), rgb(var(--accent-vivid) / 0.3) 34%, rgb(var(--border-subtle)) 70%) border-box;
+}
+.call-handle {
+  display: flex;
+  justify-content: center;
+  padding: 0.625rem 0 0.125rem;
+  touch-action: none;
+}
+.call-handle span {
+  width: 2.25rem;
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(var(--muted-foreground) / 0.38);
+}
+.call-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 1.25rem 0.875rem;
+  touch-action: none;
+}
+.call-title {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.call-subtitle {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: rgb(var(--muted-foreground));
+}
+.call-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: -0.25rem;
+  margin-inline-end: -0.375rem;
+  border-radius: 999px;
+  color: rgb(var(--muted-foreground));
+  background: rgb(var(--text) / 0.06);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.call-close:hover {
+  color: rgb(var(--foreground));
+  background: rgb(var(--text) / 0.1);
+}
+.call-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.call-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem 1.25rem 1.25rem;
+}
+.call-step + .call-step {
+  margin-top: 1.375rem;
+}
+.call-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 700;
+}
+/* The brand's square module, numbered. */
+.call-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  color: rgb(var(--accent-contrast));
+  background: linear-gradient(135deg, rgb(var(--accent-hover)), rgb(var(--accent)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), 0 6px 12px -6px rgb(var(--accent) / 0.8);
+}
+:root[data-theme='light'] .call-num {
+  background: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent-hover)));
+}
+.call-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.call-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.875rem;
+  border: 1px solid rgb(var(--border-control) / 0.55);
+  background: rgb(var(--bg) / 0.45);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+:root[data-theme='light'] .call-chip {
+  background: rgb(var(--surface));
+  border-color: rgb(var(--border-control) / 0.6);
+}
+.call-chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .call-chip:hover {
+    border-color: rgb(var(--accent) / 0.75);
+  }
+}
+.call-chip:has(input:focus-visible) {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+/* A chosen answer: the copper edge and its thickness, as on the slab, and a
+   copper module set into its corner. */
+.call-chip::after {
+  content: '';
+  position: absolute;
+  top: 0.4375rem;
+  inset-inline-end: 0.4375rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 0.14rem;
+  background: linear-gradient(135deg, rgb(var(--accent-vivid)), rgb(var(--accent)));
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.2s ease, transform 0.25s var(--ease-out);
+  pointer-events: none;
+}
+.call-chip:has(input:checked) {
+  border-color: rgb(var(--accent-vivid));
+  background: color-mix(in srgb, rgb(var(--accent)) 17%, rgb(var(--surface)));
+  box-shadow: 0 1px 0 rgb(var(--accent) / 0.6), 0 2px 0 rgb(var(--accent) / 0.32);
+}
+:root[data-theme='light'] .call-chip:has(input:checked) {
+  border-color: rgb(var(--accent));
+  background: color-mix(in srgb, rgb(var(--accent-vivid)) 13%, #fff);
+}
+.call-chip:has(input:checked)::after {
+  opacity: 1;
+  transform: none;
+}
+[aria-invalid='true'] > .call-chip:not(:has(input:checked)) {
+  border-color: rgb(var(--danger) / 0.75);
+}
+/* The days: a rail on a phone (it scrolls sideways, bleeding to the sheet's
+   edges), two rows of five from md. */
+.call-days {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 4.625rem;
+  gap: 0.5rem;
+  margin-inline: -1.25rem;
+  padding: 0.25rem 1.25rem 0.375rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1.25rem;
+  scrollbar-width: none;
+}
+.call-days::-webkit-scrollbar {
+  display: none;
+}
+.call-day {
+  scroll-snap-align: start;
+  justify-content: center;
+  min-height: 3.75rem;
+  padding: 0.5rem 0.25rem;
+  text-align: center;
+}
+.call-day > span {
+  display: grid;
+  gap: 0.125rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgb(var(--muted-foreground));
+}
+.call-day::after {
+  top: 0.3125rem;
+  inset-inline-end: 0.3125rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
+}
+.call-day b {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: rgb(var(--foreground));
+}
+.call-windows {
+  display: grid;
+  gap: 0.5rem;
+}
+.call-window > span {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.call-time {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: rgb(var(--muted-foreground));
+}
+/* The visitor's own clock, when it differs from Cairo's. The brighter copper
+   in the dark theme: the darker one is 4.4:1 on a chosen chip's tint. */
+.call-time-local {
+  font-weight: 600;
+  color: rgb(var(--accent-vivid));
+}
+:root[data-theme='light'] .call-time-local {
+  color: rgb(var(--accent));
+}
+.call-note-label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.875rem 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.call-note-label span {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: rgb(var(--muted-foreground));
+}
+.call-error,
+.call-alert {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  font-weight: 600;
+  color: rgb(var(--danger));
+}
+.call-error {
+  margin-top: 0.5rem;
+}
+.call-foot {
+  flex: none;
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.875rem 1.25rem max(0.75rem, env(safe-area-inset-bottom));
+  border-top: 1px solid rgb(var(--border-subtle));
+  background: rgb(var(--surface));
+}
+.call-promise {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: rgb(var(--muted-foreground));
+}
+.call-promise svg {
+  color: rgb(var(--accent));
+}
+.call-submit {
+  width: 100%;
+  cursor: pointer;
+}
+.call-alt {
+  margin-block: -0.5rem;
+  font-size: 0.8125rem;
+  text-align: center;
+  color: rgb(var(--muted-foreground));
+}
+.call-alt a {
+  display: inline-block;
+  /* A 44px target round a 13px line. */
+  padding-block: 0.8125rem;
+  font-weight: 600;
+  color: rgb(var(--accent));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* After the send: what was written, as the chat bubble it is about to be. */
+.call-sent-label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-bottom: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.call-sent-mark {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.4rem;
+  font-size: 0.6875rem;
+  color: rgb(var(--accent-contrast));
+  background: linear-gradient(135deg, rgb(var(--accent-hover)), rgb(var(--accent)));
+}
+.call-bubble {
+  padding: 0.875rem 1rem;
+  border-radius: 1.125rem;
+  border-start-start-radius: 0.375rem;
+  border: 1px solid rgb(37 211 102 / 0.38);
+  background: color-mix(in srgb, #25d366 10%, rgb(var(--surface)));
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+:root[data-theme='light'] .call-bubble {
+  background: color-mix(in srgb, #25d366 11%, #fff);
+}
+.call-sent-actions {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 1.125rem;
+}
+.call-sent-actions .cta-secondary {
+  cursor: pointer;
+}
+@media (min-width: 48rem) {
+  .call-scrim {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  .call-wrap {
+    align-items: center;
+    padding: 1.5rem;
+  }
+  .call-sheet {
+    max-width: 41rem;
+    max-height: min(calc(100vh - 3rem), 54rem);
+    border-radius: 1.5rem;
+    border-bottom-width: 1px;
+  }
+  .call-handle {
+    display: none;
+  }
+  .call-head {
+    padding: 1.5rem 1.75rem 1rem;
+  }
+  .call-title {
+    font-size: 1.625rem;
+  }
+  .call-body {
+    padding: 0.25rem 1.75rem 1.5rem;
+  }
+  .call-days {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .call-windows {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .call-window {
+    align-items: flex-start;
+    padding-block: 0.75rem;
+  }
+  .call-foot {
+    padding: 1rem 1.75rem 1.125rem;
+  }
+  .call-sent-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* From lg the four questions stand two to a column (1 and 2, then 3 and 4),
+   so the whole request is in view on a laptop without scrolling the dialog;
+   the promise sits beside the button. */
+@media (min-width: 64rem) {
+  .call-sheet:has(.call-form) {
+    max-width: 57rem;
+  }
+  .call-form .call-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    align-content: start;
+    gap: 1.5rem 2.25rem;
+  }
+  .call-form .call-step + .call-step {
+    margin-top: 0;
+  }
+  .call-form .call-windows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .call-form .call-window {
+    align-items: center;
+    padding-block: 0.625rem;
+  }
+  .call-foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 1.75rem;
+  }
+  .call-alert {
+    grid-column: 1 / -1;
+  }
+  .call-submit {
+    width: auto;
+    min-width: 19rem;
+  }
+  .call-alt {
+    grid-column: 2;
+    margin-block: -0.375rem -0.5rem;
+  }
+}
+
+/* The ways into it. In the contact section it is one more plate (.ct-card),
+   straight after WhatsApp: across both columns at md, a row of its own in
+   the single column from lg, which gets a sixth row to share the height. */
+.call-entry {
+  cursor: pointer;
+}
+.call-entry-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-card);
+}
+.call-entry-row .ct-card-arrow {
+  display: block;
+}
+.call-entry .ct-card-title {
+  margin-bottom: 0.125rem;
+}
+@media (min-width: 48rem) {
+  .call-entry-plate {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 1.125rem;
+    padding: 0.875rem 1.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .ct-ways:has(> .call-entry-plate) {
+    grid-template-rows: auto repeat(5, minmax(4.5rem, 1fr));
+  }
+}
+/* In a call-to-action band: a quiet third action, on a line of its own
+   under the two buttons. */
+.call-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-btn);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(var(--muted-foreground));
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.call-quiet:hover {
+  color: rgb(var(--accent));
+}
+.call-quiet svg {
+  color: rgb(var(--accent));
+}
+@media (min-width: 48rem) {
+  .cta-actions:has(> .call-quiet) {
+    display: grid;
+    grid-template-columns: auto;
+  }
+  .cta-actions > .call-quiet {
+    margin-block: -0.375rem -0.625rem;
+  }
+}
+@media (min-width: 64rem) {
+  .cta-actions:has(> .call-quiet) {
+    grid-template-columns: auto auto;
+  }
+  .cta-actions > .call-quiet {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .call-chip,
+  .call-chip::after,
+  .call-close,
+  .call-quiet {
+    transition: none;
+  }
+}
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .call-sheet,
+  :root[data-theme='light'] .call-sheet {
+    background: rgb(var(--surface-raised));
+    border-color: rgb(var(--accent-vivid) / 0.6);
+  }
+  .call-chip:has(input:checked),
+  .call-bubble {
+    background: rgb(var(--surface));
+  }
+}
+/* === /v4:call === */
