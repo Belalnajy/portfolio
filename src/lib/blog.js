@@ -50,6 +50,56 @@ export const BLOG_POSTS = {
         'قلب صفحة هبوط إلى RTL أمرٌ سهل. أما بقاء العربية صحيحة عبر جداول البيانات والمستندات المالية والرسوم البيانية والنصوص مختلطة الاتجاه فهو هندسة. هذا ما علّمني إياه شحن RTL في كل مشروع عملت عليه.',
     },
   },
+  // Round 4: the questions a client asks before hiring. Titles stay within 65
+  // characters with the " | Belal Nagy" / " | بلال ناجي" suffix
+  // (tests/unit/registry.test.mjs), and every project fact in the bodies
+  // restates a case study. `minutes` is the English body at about 200 words
+  // a minute, rounded up.
+  'website-web-app-or-mobile-app': {
+    date: '2026-12-20',
+    minutes: 7,
+    tags: ['Planning', 'Web Apps', 'PWA', 'Mobile Apps'],
+    en: {
+      title: 'Website, Web App or Mobile App: Which Do You Need?',
+      description:
+        'A website, a web system, an installable web app or a store app? How to choose by what your customer has to do, with a real project behind each option.',
+    },
+    ar: {
+      title: 'موقع ولا ويب أبلكيشن ولا تطبيق موبايل: محتاج إيه؟',
+      description:
+        'موقع، ولا سيستم ويب، ولا ويب أبلكيشن بيتثبّت على الموبايل، ولا تطبيق على المتاجر؟ إزاي تختار على حسب اللي عميلك محتاج يعمله، ومع كل اختيار مشروع حقيقي.',
+    },
+  },
+  'online-learning-platform-checklist': {
+    date: '2026-12-20',
+    minutes: 6,
+    tags: ['LMS', 'E-learning', 'Planning', 'Arabic'],
+    en: {
+      title: 'Online Learning Platform: A Checklist Before a Quote',
+      description:
+        'The parts a real online learning platform needs, from enrollment and payment to certificates and reports, and what to answer before you ask for a quote.',
+    },
+    ar: {
+      title: 'منصة تعليمية أونلاين بتتكوّن من إيه قبل عرض السعر؟',
+      description:
+        'الأجزاء اللي أي منصة تعليمية أونلاين حقيقية محتاجاها، من التسجيل والدفع للشهادات والتقارير، والأسئلة اللي تجاوب عليها قبل ما تطلب عرض سعر.',
+    },
+  },
+  'medicta-live-app-takeover': {
+    date: '2026-12-20',
+    minutes: 6,
+    tags: ['Legacy Code', 'React Native', 'Mobile Apps', 'Case Study'],
+    en: {
+      title: 'Taking Over a Live App Without Stopping It: Medicta',
+      description:
+        'How I took over Medicta, a healthcare booking app live on Google Play with no handover, and rebuilt it screen by screen without ever taking it offline.',
+    },
+    ar: {
+      title: 'إزاي استلمت تطبيق شغال من غير ما أوقفه: Medicta',
+      description:
+        'إزاي استلمت Medicta، تطبيق حجز طبي شغال على Google Play من غير تسليم، وعدت بناءه شاشة شاشة ونزّلته على الآب ستور من غير ما يقف يوم واحد.',
+    },
+  },
 };
 
 // Newest first, so the index and the feed agree without either sorting again.

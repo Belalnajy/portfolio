@@ -45,6 +45,10 @@ test('names and comments are cleaned and bounded', () => {
 test('the target allowlist is every case study and article, plus the courses while /teaching is public', () => {
   for (const slug of CASE_STUDY_SLUGS) assert.ok(isTarget(`case:${slug}`), slug);
   for (const slug of BLOG_SLUGS) assert.ok(isTarget(`post:${slug}`), slug);
+  // Named, so an article dropped from the registry cannot pass unnoticed.
+  for (const slug of ['website-web-app-or-mobile-app', 'online-learning-platform-checklist', 'medicta-live-app-takeover']) {
+    assert.ok(isTarget(`post:${slug}`), slug);
+  }
   for (const thread of TEACHING_THREADS) assert.ok(isTarget(thread), thread);
   assert.ok([0, 2].includes(TEACHING_THREADS.length));
   assert.equal(TARGETS.size, CASE_STUDY_SLUGS.length + BLOG_SLUGS.length + TEACHING_THREADS.length);

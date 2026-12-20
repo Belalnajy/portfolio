@@ -9,6 +9,7 @@
 // everything would report success for a server that never started.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { BLOG_POSTS, BLOG_SLUGS } from '../../src/lib/blog.js';
 
 const BASE = (process.env.BASE_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
 const ORIGIN = 'https://www.belalnagy.com';
@@ -135,6 +136,82 @@ test('structured data parses and cannot close its own script tag', options, () =
     }
   }
   assert.deepEqual(problems, []);
+});
+
+// The articles (src/lib/blog.js). One registry feeds the index, the article
+// pages, their structured data, the sitemap, the feed and both llms files;
+// this follows every article through all of them.
+test('every article is on the index, in the sitemap, the feed and the llms files, with matching structured data', options, async () => {
+  const text = (html) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').trim();
+  const [llms, llmsFull, feed] = await Promise.all(['/llms.txt', '/llms-full.txt', '/feed.xml'].map((path) => get(path)));
+  const index = { en: await get('/blog'), ar: await get('/ar/blog') };
+  const problems = [];
+  assert.ok(BLOG_SLUGS.length >= 6, `${BLOG_SLUGS.length} articles`);
+
+  for (const slug of BLOG_SLUGS) {
+    const post = BLOG_POSTS[slug];
+    if (!llms.body.includes(`(${ORIGIN}/blog/${slug})`)) problems.push(`${slug}: not in llms.txt`);
+    if (!llmsFull.body.includes(`### ${post.en.title}`)) problems.push(`${slug}: not in llms-full.txt`);
+    if (!feed.body.includes(`<link>${ORIGIN}/blog/${slug}</link>`)) problems.push(`${slug}: not in the feed`);
+
+    for (const lang of ['en', 'ar']) {
+      const path = `${lang === 'ar' ? '/ar' : ''}/blog/${slug}`;
+      if (!index[lang].body.includes(`href="${path}"`)) problems.push(`${path}: not linked from the index`);
+      const page = pages.find((entry) => entry.path === path);
+      if (!page) {
+        problems.push(`${path}: not in the sitemap`);
+        continue;
+      }
+      const headings = [...page.body.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map(([, inner]) => text(inner));
+      if (headings.length !== 1 || headings[0] !== post[lang].title) problems.push(`${path}: h1 ${JSON.stringify(headings)}`);
+      const article = [...page.body.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+        .map(([, json]) => JSON.parse(json))
+        .find((block) => block['@type'] === 'BlogPosting');
+      if (!article) {
+        problems.push(`${path}: no BlogPosting`);
+        continue;
+      }
+      if (article.headline !== post[lang].title) problems.push(`${path}: headline`);
+      if (article.description !== post[lang].description) problems.push(`${path}: description`);
+      if (article.datePublished !== post.date) problems.push(`${path}: datePublished ${article.datePublished}`);
+      if (article.inLanguage !== lang) problems.push(`${path}: inLanguage ${article.inLanguage}`);
+      if (article.url !== `${ORIGIN}${path}`) problems.push(`${path}: url ${article.url}`);
+    }
+  }
+  assert.deepEqual(problems, []);
+  // In llms-full.txt an article's links are whole URLs, never site paths.
+  assert.doesNotMatch(llmsFull.body, /\]\(\//, 'a relative link in llms-full.txt');
+});
+
+test('links inside articles lead to pages in the same language', options, async () => {
+  const problems = [];
+  const targets = new Map();
+  for (const slug of BLOG_SLUGS) {
+    for (const prefix of ['', '/ar']) {
+      const path = `${prefix}/blog/${slug}`;
+      const { body } = pages.find((entry) => entry.path === path) ?? (await get(path));
+      const article = body.match(/<article[\s\S]*?<\/article>/)?.[0] ?? '';
+      for (const [, href] of article.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) {
+        if (prefix && !/^\/ar(\/|#|$)/.test(href)) problems.push(`${path}: ${href} leaves Arabic`);
+        if (!prefix && /^\/ar(\/|#|$)/.test(href)) problems.push(`${path}: ${href} leaves English`);
+        if (/\/#/.test(href) && prefix) problems.push(`${path}: ${href} would be redirected`);
+        targets.set(href.replace(/#.*$/, '') || '/', path);
+      }
+    }
+  }
+  const results = await inBatches([...targets], 8, async ([href, from]) => {
+    const { status } = await get(href);
+    return status === 200 ? null : `${status} ${href} (from ${from})`;
+  });
+  assert.deepEqual([...problems, ...results.filter(Boolean)], []);
+});
+
+test('every article has its reactions and comments thread', options, async () => {
+  for (const slug of BLOG_SLUGS) {
+    const { status } = await get(`/api/engage?target=post:${slug}`);
+    // 200 with storage on, 503 with it off; 400 would mean the thread is unknown.
+    assert.ok(status === 200 || status === 503, `post:${slug} answered ${status}`);
+  }
 });
 
 test('root-level routes still answer', options, async () => {

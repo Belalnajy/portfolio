@@ -10,6 +10,7 @@ import { CASE_STUDIES, CASE_STUDY_SLUGS, CLIENT_PROJECT_SLUGS, PROJECT_KINDS, CO
 import { COVER_META } from '../../src/lib/cover-meta.js';
 import { GALLERY_META } from '../../src/lib/gallery-meta.js';
 import { BLOG_POSTS, BLOG_SLUGS } from '../../src/lib/blog.js';
+import { proseLinks, proseParts, proseMarkdown, localHref } from '../../src/lib/blog-prose.js';
 import { FACTS } from '../../src/lib/facts.js';
 import en from '../../src/locales/en.js';
 import ar from '../../src/locales/ar.js';
@@ -157,4 +158,123 @@ test('every article in the blog registry has a bilingual body', async () => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(BLOG_POSTS[slug].date)) problems.push(`${slug}: date`);
   }
   assert.deepEqual(problems, []);
+});
+
+// The articles added for the questions a client asks before hiring. The
+// older three predate these rules (their descriptions run past 200
+// characters), so the length checks name the new ones.
+const CLIENT_ARTICLES = ['website-web-app-or-mobile-app', 'online-learning-platform-checklist', 'medicta-live-app-takeover'];
+
+const proseOf = (copy) => [
+  ...copy.intro,
+  ...copy.sections.flatMap(({ paragraphs, points = [] }) => [...paragraphs, ...points]),
+  ...copy.takeaway.paragraphs,
+];
+
+test('the blog lists the client-question articles with the older three, newest first', () => {
+  assert.ok(BLOG_SLUGS.length >= 6, `${BLOG_SLUGS.length} articles`);
+  for (const slug of CLIENT_ARTICLES) assert.ok(BLOG_SLUGS.includes(slug), slug);
+  const dates = BLOG_SLUGS.map((slug) => BLOG_POSTS[slug].date);
+  assert.deepEqual(dates, [...dates].sort().reverse());
+});
+
+test('every article has one title everywhere, short enough for a search result', async () => {
+  const problems = [];
+  const SUFFIX = { en: ' | Belal Nagy', ar: ' | بلال ناجي' };
+  for (const slug of BLOG_SLUGS) {
+    const post = (await import(inRepo('src/content/blog', `${slug}.js`))).default;
+    for (const lang of ['en', 'ar']) {
+      const card = BLOG_POSTS[slug][lang];
+      // The registry title is the <title>, the share card and the JSON-LD
+      // headline; the body title is the H1. They must be the same words.
+      if (post[lang].title !== card.title) problems.push(`${slug}.${lang}: the H1 differs from the registry title`);
+      const length = (card.title + SUFFIX[lang]).length;
+      if (length > 65) problems.push(`${slug}.${lang}: title is ${length} characters with the suffix`);
+      if (!post[lang].takeaway?.heading || !post[lang].takeaway.paragraphs?.length) problems.push(`${slug}.${lang}: no takeaway`);
+      if (post[lang].sections.some(({ heading, paragraphs }) => !heading || !Array.isArray(paragraphs))) problems.push(`${slug}.${lang}: a section without a heading or paragraphs`);
+    }
+    if (post.en.sections.length !== post.ar.sections.length) problems.push(`${slug}: the two languages have different sections`);
+    if (!Number.isInteger(BLOG_POSTS[slug].minutes) || !BLOG_POSTS[slug].tags?.length) problems.push(`${slug}: minutes or tags`);
+  }
+  for (const slug of CLIENT_ARTICLES) {
+    for (const lang of ['en', 'ar']) {
+      const { length } = BLOG_POSTS[slug][lang].description;
+      if (length < 120 || length > 165) problems.push(`${slug}.${lang}: description is ${length} characters`);
+    }
+  }
+  assert.deepEqual(problems, []);
+});
+
+test('links inside articles point at pages that exist, the same ones in both languages', async () => {
+  const known = new Set([
+    '/#contact',
+    '/services',
+    '/rescue',
+    '/work',
+    ...CASE_STUDY_SLUGS.map((slug) => `/case-study/${slug}`),
+    ...BLOG_SLUGS.map((slug) => `/blog/${slug}`),
+  ]);
+  const problems = [];
+  for (const slug of BLOG_SLUGS) {
+    const post = (await import(inRepo('src/content/blog', `${slug}.js`))).default;
+    const links = {};
+    for (const lang of ['en', 'ar']) {
+      links[lang] = proseOf(post[lang]).flatMap(proseLinks);
+      for (const href of links[lang]) {
+        if (!known.has(href)) problems.push(`${slug}.${lang}: ${href}`);
+        if (href === `/blog/${slug}`) problems.push(`${slug}.${lang}: links to itself`);
+      }
+      // Written by hand in two languages: a stray bracket would show on the page.
+      for (const paragraph of proseOf(post[lang])) {
+        const plain = proseParts(paragraph).filter((part) => typeof part === 'string').join('');
+        if (/\]\(|\[[^\]]*\]\s*\(/.test(plain)) problems.push(`${slug}.${lang}: a link that did not parse in "${paragraph.slice(0, 40)}…"`);
+      }
+    }
+    if ([...links.en].sort().join() !== [...links.ar].sort().join()) problems.push(`${slug}: the two languages link to different pages`);
+  }
+  // The new articles each end by pointing at the contact section, and send
+  // the reader to the work they are drawn from.
+  for (const slug of CLIENT_ARTICLES) {
+    const post = (await import(inRepo('src/content/blog', `${slug}.js`))).default;
+    for (const lang of ['en', 'ar']) {
+      if (!post[lang].takeaway.paragraphs.flatMap(proseLinks).includes('/#contact')) problems.push(`${slug}.${lang}: the closing does not link to contact`);
+      if (!proseOf(post[lang]).flatMap(proseLinks).some((href) => href.startsWith('/case-study/'))) problems.push(`${slug}.${lang}: no case study linked`);
+    }
+  }
+  // The two Opportunities Makers systems are private: described, never linked.
+  for (const slug of BLOG_SLUGS) {
+    const post = (await import(inRepo('src/content/blog', `${slug}.js`))).default;
+    for (const lang of ['en', 'ar']) {
+      for (const href of proseOf(post[lang]).flatMap(proseLinks)) {
+        if (/opptmakers/.test(href)) problems.push(`${slug}.${lang}: links ${href}`);
+      }
+    }
+  }
+  assert.deepEqual(problems, []);
+});
+
+test('article prose links are prefixed for the language being read', () => {
+  assert.equal(localHref('/case-study/medicta', ''), '/case-study/medicta');
+  assert.equal(localHref('/case-study/medicta', '/ar'), '/ar/case-study/medicta');
+  // The Arabic home is /ar, so its contact section is /ar#contact (home-anchor.js).
+  assert.equal(localHref('/#contact', ''), '/#contact');
+  assert.equal(localHref('/#contact', '/ar'), '/ar#contact');
+  assert.equal(localHref('https://example.com/x', '/ar'), 'https://example.com/x');
+
+  assert.deepEqual(proseParts('No links here.'), ['No links here.']);
+  assert.deepEqual(proseParts('See [Medicta](/case-study/medicta), then [write](/#contact).', '/ar'), [
+    'See ',
+    { label: 'Medicta', href: '/ar/case-study/medicta', external: false },
+    ', then ',
+    { label: 'write', href: '/ar#contact', external: false },
+    '.',
+  ]);
+  assert.deepEqual(proseParts('[Start](/rescue) here'), [{ label: 'Start', href: '/rescue', external: false }, ' here']);
+  // CSS selectors in the older articles are not links.
+  assert.deepEqual(proseParts('a [dir="rtl"] override (later)'), ['a [dir="rtl"] override (later)']);
+
+  assert.equal(
+    proseMarkdown('See [Medicta](/case-study/medicta) and [write](/#contact).', 'https://www.belalnagy.com'),
+    'See [Medicta](https://www.belalnagy.com/case-study/medicta) and [write](https://www.belalnagy.com/#contact).',
+  );
 });
