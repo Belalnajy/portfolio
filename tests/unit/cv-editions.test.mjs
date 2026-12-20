@@ -12,7 +12,7 @@ import { fillFacts } from '../../src/lib/facts.js';
 import { CV_FILES, cvFile } from '../../src/lib/cv-file.js';
 import {
   CV_SUMMARY, CV_EXPERIENCE, CV_TRAINING, CV_PROJECTS, CV_SKILLS, CV_MAIN_ROLES, CV_CERTIFICATIONS, CV_LABELS,
-  CV_SUMMARY_AR, CV_EXPERIENCE_AR, CV_TRAINING_AR, CV_PROJECTS_AR, CV_SKILLS_AR, CV_CERT_ISSUERS_AR, CV_EMPLOYMENT_IMPLIED_AR,
+  CV_SUMMARY_AR, CV_EXPERIENCE_AR, CV_TRAINING_AR, CV_PROJECTS_AR, CV_SKILLS_AR, CV_EMPLOYMENT_IMPLIED_AR,
   CV_HEADLINE, CV_HEADLINE_AR,
 } from '../../src/content/cv-pdf.js';
 
@@ -96,9 +96,8 @@ test('one job is still running, and ezSec is a year with no end, in both languag
   }
 });
 
-test('the Arabic edition has a title for every certificate it lists, and knows its exceptions', () => {
-  for (const key of CV_CERTIFICATIONS) assert.ok(ar.translation.certifications.items[key], key);
-  for (const key of Object.keys(CV_CERT_ISSUERS_AR)) assert.ok(CV_CERTIFICATIONS.includes(key), key);
+test('every certificate has its issued English name, which both editions print, and the Arabic exceptions are real entries', () => {
+  for (const key of CV_CERTIFICATIONS) assert.match(en.translation.certifications.items[key] ?? '', /^[\x20-\x7e]+$/, key);
   const keys = ar.translation.timeline.items.map((item) => item.key);
   for (const key of CV_EMPLOYMENT_IMPLIED_AR) assert.ok(keys.includes(key), key);
 });

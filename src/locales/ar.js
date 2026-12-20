@@ -640,24 +640,24 @@ const ar = {
           },
           {
             key: 'sf',
-            title: 'مطور ويب متكامل',
+            title: 'مطور Full-Stack',
             company: 'شركة S&F (السعودية)',
             location: 'عن بُعد، المملكة العربية السعودية',
             period: '07/2025 - الحالي',
             employment: 'دوام جزئي',
             description: [
-              'بناء وتطوير تطبيقات متكاملة باستخدام Django، Node.js، React.js، PostgreSQL',
+              'بناء وصيانة تطبيقات Full-Stack باستخدام Django, Node.js, React.js, PostgreSQL',
               'تصميم ونشر خدمات الـ Backend والـ RESTful APIs لتطبيقات الويب والموبايل',
               'تحسين أداء قواعد البيانات وضمان قابلية توسع التطبيقات'
             ]
           },
           {
             key: 'iti_instructor',
-            title: 'محاضر خارجي - تطوير واجهات المواقع',
+            title: 'محاضر خارجي - تطوير الواجهات (Front-End)',
             company: 'معهد تكنولوجيا المعلومات (ITI)',
             location: 'عن بُعد، مصر',
             period: '07/2025 - الحالي',
-            employment: 'عقد مؤقت',
+            employment: 'تعاقد',
             description: [
               'تدريس تطوير واجهات المواقع (HTML, CSS, JavaScript) لأكثر من {{students}} طالباً',
               'تصميم وتقديم جلسات برمجية عملية وإرشاد الطلاب في مشاريع حقيقية'
