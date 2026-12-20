@@ -30,7 +30,7 @@
  * or the system chromium/google-chrome on PATH.
  */
 import { execSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, writeFile, rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -204,6 +204,21 @@ const contactLine = [
 // Two rows: how to reach him, then where to see his work.
 const contactRows = [contactLine.slice(0, -3), contactLine.slice(-3)];
 
+// Roboto as three static files from @fontsource/roboto, inlined. Static on
+// purpose: Google Fonts serves Roboto as one variable font, and Chrome writes
+// a variable font into a PDF as Type 3 glyph drawings, which phone viewers
+// (Google Drive on Android) render slowly and blurred. A static face is
+// embedded as ordinary TrueType, sharp and selectable everywhere.
+const face = (file, weight, style) => {
+  const data = readFileSync(join(ROOT, 'node_modules', '@fontsource', 'roboto', 'files', file)).toString('base64');
+  return `  @font-face { font-family: Roboto; font-weight: ${weight}; font-style: ${style}; src: url(data:font/woff2;base64,${data}) format('woff2'); }`;
+};
+const fontFaces = [
+  face('roboto-latin-400-normal.woff2', 400, 'normal'),
+  face('roboto-latin-700-normal.woff2', 700, 'normal'),
+  face('roboto-latin-400-italic.woff2', 400, 'italic'),
+].join('\n');
+
 // Black on white, one reading order, real text and plain section names: it
 // prints on any printer, and an applicant-tracking system reads the same
 // words in the same order a person does. The look follows the CV the owner
@@ -215,9 +230,8 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8"/>
 <title>${esc(CONTACT.name)} - CV</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,700;1,400&display=block"/>
 <style>
+${fontFaces}
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font: 9.3pt/1.25 Roboto, Arial, 'Liberation Sans', Helvetica, sans-serif; color: #000; }
   a { color: inherit; text-decoration: none; }
@@ -318,9 +332,7 @@ const main = async () => {
   const browser = await launchBrowser();
   try {
     const page = await browser.newPage();
-    // The typeface comes from Google Fonts; without a connection the page
-    // falls back to Arial and the CV is still complete.
-    await page.setContent(html, { waitUntil: 'networkidle0', timeout: 60000 }).catch(() => page.setContent(html, { waitUntil: 'load' }));
+    await page.setContent(html, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     await mkdir(dirname(OUT_PDF), { recursive: true });
     await rm(OUT_PDF, { force: true });
