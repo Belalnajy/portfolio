@@ -11,7 +11,7 @@ export const FAQ_ITEMS = {
     {
       question: 'Who is Belal Nagy?',
       answer:
-        `Belal Nagy is a full-stack developer based in Alexandria, Egypt. He is currently a full-time Software Developer at Opportunities Makers Co., a consultancy in Saudi Arabia that handles company formation for foreign investors (working remotely), and co-founder of Indstrz, a B2B industrial procurement platform. He has delivered ${FACTS.projects} projects for ${FACTS.clients} clients across Egypt and the Gulf.`,
+        `Belal Nagy is a full-stack developer based in Alexandria, Egypt. He is currently a full-time Software Engineer at Opportunities Makers Co., a consultancy in Saudi Arabia that handles company formation for foreign investors (working remotely), and co-founder of Indstrz, a B2B industrial procurement platform. He has delivered ${FACTS.projects} projects for ${FACTS.clients} clients across Egypt and the Gulf.`,
     },
     {
       question: 'What technologies does Belal Nagy work with?',
@@ -31,7 +31,7 @@ export const FAQ_ITEMS = {
     {
       question: 'Is Belal Nagy available for hire?',
       answer:
-        'Yes, for freelance work. Alongside his full-time role as a Software Developer at Opportunities Makers Co., he takes freelance projects with a clear scope for clients in Egypt and the Gulf: full-stack builds from zero, AI and backend engineering, Arabic/RTL localization, and technical audits of existing code. The contact form on belalnagy.com is the easiest way to start.',
+        'Yes, for freelance work. Alongside his full-time role as a Software Engineer at Opportunities Makers Co., he takes freelance projects with a clear scope for clients in Egypt and the Gulf: full-stack builds from zero, AI and backend engineering, Arabic/RTL localization, and technical audits of existing code. The contact form on belalnagy.com is the easiest way to start.',
     },
     {
       question: 'What is Belal Nagy’s education?',
@@ -48,7 +48,7 @@ export const FAQ_ITEMS = {
     {
       question: 'من هو بلال ناجي؟',
       answer:
-        `بلال ناجي مطور Full-Stack من الإسكندرية، مصر. يعمل حالياً مطور برمجيات بدوام كامل في شركة صناع الفرص، شركة في السعودية متخصصة في تأسيس الشركات للمستثمرين الأجانب (عن بُعد)، وهو شريك مؤسس في Indstrz، منصة مشتريات صناعية B2B. سلّم ${FACTS.projects} مشروعاً لـ ${FACTS.clients} عميلاً في مصر والخليج.`,
+        `بلال ناجي مطور Full-Stack من الإسكندرية، مصر. يعمل حالياً مهندس برمجيات بدوام كامل في شركة صناع الفرص، شركة في السعودية متخصصة في تأسيس الشركات للمستثمرين الأجانب (عن بُعد)، وهو شريك مؤسس في Indstrz، منصة مشتريات صناعية B2B. سلّم ${FACTS.projects} مشروعاً لـ ${FACTS.clients} عميلاً في مصر والخليج.`,
     },
     {
       question: 'بلال ناجي بيشتغل بأنهي تقنيات؟',
@@ -68,7 +68,7 @@ export const FAQ_ITEMS = {
     {
       question: 'أقدر أتعامل مع بلال ناجي إزاي؟',
       answer:
-        'نعم، للعمل الحر. إلى جانب عمله بدوام كامل مطور برمجيات في شركة صناع الفرص، يأخذ بلال مشاريع فريلانس بنطاق واضح لعملاء في مصر والخليج: بناء منصات من الصفر، وهندسة الذكاء الاصطناعي والباك إند، والتعريب ودعم RTL، والمراجعة التقنية للأكواد القائمة. أسهل طريقة للبدء هي نموذج التواصل على belalnagy.com.',
+        'نعم، للعمل الحر. إلى جانب عمله بدوام كامل مهندس برمجيات في شركة صناع الفرص، يأخذ بلال مشاريع فريلانس بنطاق واضح لعملاء في مصر والخليج: بناء منصات من الصفر، وهندسة الذكاء الاصطناعي والباك إند، والتعريب ودعم RTL، والمراجعة التقنية للأكواد القائمة. أسهل طريقة للبدء هي نموذج التواصل على belalnagy.com.',
     },
     {
       question: 'إيه مؤهل بلال ناجي الدراسي؟',

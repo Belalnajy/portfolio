@@ -3,7 +3,7 @@ const content = {
     "title": "Opportunities Makers Platforms, Government Platforms and Compliance for Client Companies",
     "summary": "A second internal system for the same Saudi consultancy, for a new service: running its client companies' government platforms on a 3, 6 or 12 month subscription. Every platform gets its own column with a countdown to expiry, staff work through a task board with day counters, and management gets a monthly report per employee. It runs on its own subdomain and database, signs in with the same accounts as the main CRM, and is built for this one company rather than sold as a product.",
     "facts": {
-      "role": "Software developer, part-time",
+      "role": "Software Engineer, full-time",
       "scope": "Separate system: platforms table, subscriptions, labor contracts, tasks, alerts, reports",
       "audience": "The consultancy's compliance staff and management"
     },
@@ -42,7 +42,7 @@ const content = {
       "points": [
         "Requested and released within the same month",
         "Running next to the main CRM on the same server, without touching its data",
-        "Built and maintained on the same part-time engagement"
+        "Built and maintained in the same full-time role"
       ]
     }
   },
@@ -50,7 +50,7 @@ const content = {
     "title": "منصات صناع الفرص، نظام إدارة المنصات الحكومية والامتثال لشركات العملاء",
     "summary": "نظام داخلي تاني لنفس الشركة السعودية، لخدمة جديدة: إدارة المنصات الحكومية لشركات عملائها باشتراك 3 أو 6 شهور أو سنة. كل منصة ليها عمود فيه عداد للأيام الباقية على انتهائها، والموظفين بيشتغلوا على لوحة مهام بعدادات أيام، والإدارة بتطلع تقرير شهري لكل موظف. شغال على دومين فرعي وقاعدة بيانات لوحده، والدخول بنفس حسابات نظام العملاء، ومعمول مخصوص للشركة دي مش منتج للبيع.",
     "facts": {
-      "role": "مطور برمجيات، دوام جزئي",
+      "role": "مهندس برمجيات، دوام كامل",
       "scope": "نظام منفصل: جدول المنصات، الاشتراكات، عقود العمل، المهام، التنبيهات، التقارير",
       "audience": "فريق الامتثال في الشركة والإدارة"
     },
@@ -89,7 +89,7 @@ const content = {
       "points": [
         "اتطلب واترفع في نفس الشهر",
         "شغال جنب نظام العملاء على نفس السيرفر من غير ما يلمس بياناته",
-        "بنيته وبصيانته ضمن نفس تعاقد الدوام الجزئي"
+        "بنيته وبصيانته ضمن نفس شغلي بدوام كامل"
       ]
     }
   }

@@ -16,14 +16,14 @@ const en = {
         hire_me_b: 'Get a free project estimate',
         role_line: 'Software Engineer · Full-Stack Developer',
         now_label: 'Now',
-        now_value: 'Software Developer @ Opportunities Makers',
+        now_value: 'Software Engineer @ Opportunities Makers',
         location: 'Alexandria, Egypt · working worldwide',
         scroll: 'Scroll'
       },
       about: {
         bento: {
           now: 'Now',
-          now_value: 'Software Developer @ Opportunities Makers',
+          now_value: 'Software Engineer @ Opportunities Makers',
           now_meta: 'Remote · Kitchener, Canada',
           base: 'Based in',
           base_value: 'Alexandria, Egypt',
@@ -47,7 +47,7 @@ const en = {
           role: 'Full Stack Developer',
           location: 'Alexandria, Egypt'
         },
-        summary_p1: 'Full-stack developer based in <1>Alexandria, Egypt</1>. I work in Next.js, Laravel, NestJS, Node.js, Django and PostgreSQL. I am currently a full-time Software Developer at <3>Opportunities Makers Co. in Saudi Arabia</3>, working remotely.',
+        summary_p1: 'Full-stack developer based in <1>Alexandria, Egypt</1>. I work in Next.js, Laravel, NestJS, Node.js, Django and PostgreSQL. I am currently a full-time Software Engineer at <3>Opportunities Makers Co. in Saudi Arabia</3>, working remotely.',
         summary_p2: 'I am the sole developer on <1>Bilqalam Institute</1>, a production learning platform serving thousands of enrolled students. It handles student enrollment and management, billing and invoicing, and the admin reporting dashboards the institute runs on. I built it and I maintain it alone, in <3>Next.js and Laravel</3>.',
         summary_p3: 'I also built a multi-tenant LMS engine that runs as <1>three separately branded accredited platforms</1>, Injaz, HC Holding and Mada Education, on one hardened Django and PostgreSQL core. I co-founded Indstrz, a B2B industrial platform, and taught front-end development to <3>{{students}}+ students</3> as an external instructor at ITI. Arabic and RTL work goes into every project I ship, including the financial and data-heavy interfaces.'
       },
@@ -599,7 +599,7 @@ const en = {
         items: [
           {
             key: 'opptmakers',
-            title: 'Software Developer',
+            title: 'Software Engineer',
             company: 'Opportunities Makers Co. (Saudi Arabia)',
             location: 'Remote, Saudi Arabia',
             period: '07/2026 - Present',
@@ -1053,7 +1053,7 @@ const en = {
         updated: 'Last updated: December 2026',
         focus_title: 'Working on',
         focus: [
-          'Full-time Software Developer at Opportunities Makers Co. (Saudi Arabia, remote): building the internal client and transaction management platform for a consultancy that handles company formation for foreign investors',
+          'Full-time Software Engineer at Opportunities Makers Co. (Saudi Arabia, remote): building the internal client and transaction management platform for a consultancy that handles company formation for foreign investors',
           'Indstrz, the B2B industrial procurement platform I co-founded: RFQ workflows and the real-time negotiation engine',
           'Freelance projects for clients in Egypt and the Gulf, with a focus on Arabic-first platforms',
         ],

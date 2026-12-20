@@ -60,7 +60,7 @@ const ARABIC_PERSON_JSON_LD = {
   image: PERSON_IMAGE,
   jobTitle: 'مهندس برمجيات ومطور ويب متكامل (Full-Stack)',
   description:
-    `بلال ناجي مطور ويب متكامل من الإسكندرية، مصر. يعمل حالياً مطور برمجيات بدوام كامل في شركة صناع الفرص بالسعودية عن بُعد، وشارك في تأسيس منصة Indstrz. نفّذ ${FACTS.projects} مشروعاً لـ ${FACTS.clients} عميلاً في مصر والخليج بتقنيات Next.js، Laravel، NestJS، Node.js، Django، PostgreSQL، مع دعم العربية والـ RTL في كل مشروع، وتقييمات إيجابية 100% على منصة العمل الحر خمسات.`,
+    `بلال ناجي مطور ويب متكامل من الإسكندرية، مصر. يعمل حالياً مهندس برمجيات بدوام كامل في شركة صناع الفرص بالسعودية عن بُعد، وشارك في تأسيس منصة Indstrz. نفّذ ${FACTS.projects} مشروعاً لـ ${FACTS.clients} عميلاً في مصر والخليج بتقنيات Next.js، Laravel، NestJS، Node.js، Django، PostgreSQL، مع دعم العربية والـ RTL في كل مشروع، وتقييمات إيجابية 100% على منصة العمل الحر خمسات.`,
   worksFor: {
     '@type': 'Organization',
     name: 'Opportunities Makers Co.',

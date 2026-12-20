@@ -3,7 +3,7 @@ const content = {
     "title": "Opportunities Makers, an Internal CRM for Company Formation",
     "summary": "The internal client and transaction system for a Saudi consultancy that sets up companies for foreign investors. It holds the client files, moves every formation case through its stages, measures each employee's month, and keeps clients informed by SMS. Every employee gets their own permissions, ticked box by box. Arabic-first and fully RTL, built for this one company rather than sold as a product.",
     "facts": {
-      "role": "Software developer, part-time",
+      "role": "Software Engineer, full-time",
       "scope": "Clients and transactions, stages, staff performance, permissions, customer messaging",
       "audience": "The consultancy's management and staff, handling investor formation cases"
     },
@@ -40,11 +40,11 @@ const content = {
       ]
     },
     "outcome": {
-      "body": "In use as the consultancy's internal system for client files and formation cases. It is a system built for this one company, not a product on sale. I joined the company part-time in July 2026 and continue to build and maintain it, alongside a second system for the same company that manages its clients' government platforms.",
+      "body": "In use as the consultancy's internal system for client files and formation cases. It is a system built for this one company, not a product on sale. I joined the company in July 2026 and continue to build and maintain it, alongside a second system for the same company that manages its clients' government platforms.",
       "points": [
         "Running as the team's internal system of record",
         "Case status and each employee's month visible without chasing people",
-        "Built and maintained on an ongoing part-time engagement"
+        "Built and maintained as part of my full-time role there"
       ]
     }
   },
@@ -52,7 +52,7 @@ const content = {
     "title": "صناع الفرص، نظام داخلي لإدارة عملاء ومعاملات تأسيس الشركات",
     "summary": "النظام الداخلي لإدارة العملاء والمعاملات لشركة سعودية متخصصة في تأسيس الشركات للمستثمرين الأجانب. بيحتفظ بملفات العملاء، وبيمشّي كل معاملة تأسيس على مراحلها، وبيحسب شغل كل موظف في الشهر، وبيبلّغ العميل برسايل SMS. وكل موظف ليه صلاحيات بتتحدد بالتشيك بوكس. عربي أولاً وبدعم RTL كامل، ومعمول مخصوص للشركة دي مش منتج للبيع.",
     "facts": {
-      "role": "مطور برمجيات، دوام جزئي",
+      "role": "مهندس برمجيات، دوام كامل",
       "scope": "العملاء والمعاملات، المراحل، أداء الموظفين، الصلاحيات، رسايل العملاء",
       "audience": "إدارة الشركة والفريق اللي بيتابع معاملات تأسيس المستثمرين"
     },
@@ -89,11 +89,11 @@ const content = {
       ]
     },
     "outcome": {
-      "body": "شغال كنظام الشركة الداخلي لملفات العملاء ومعاملات التأسيس، وهو نظام معمول مخصوص للشركة دي مش منتج للبيع. انضممت للشركة بدوام جزئي في يوليو 2026 وبكمّل بناءه وصيانته، ومعاه نظام تاني لنفس الشركة بيدير المنصات الحكومية لعملائها.",
+      "body": "شغال كنظام الشركة الداخلي لملفات العملاء ومعاملات التأسيس، وهو نظام معمول مخصوص للشركة دي مش منتج للبيع. انضممت للشركة في يوليو 2026 وبكمّل بناءه وصيانته، ومعاه نظام تاني لنفس الشركة بيدير المنصات الحكومية لعملائها.",
       "points": [
         "شغال كمرجع داخلي للفريق",
         "حالة كل معاملة وشغل كل موظف في الشهر واضحين من غير ما حد يجري ورا حد",
-        "بنيته وبصيانته ضمن تعاقد دوام جزئي مستمر"
+        "بنيته وبصيانته ضمن شغلي بدوام كامل في الشركة"
       ]
     }
   }
