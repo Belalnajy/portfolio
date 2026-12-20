@@ -48,9 +48,9 @@ import { buildCv, CV_CERT_ISSUERS } from '../src/lib/cv.js';
 import { CASE_STUDIES } from '../src/lib/case-studies.js';
 import { fillFacts } from '../src/lib/facts.js';
 import {
-  CV_HEADLINE, CV_SUMMARY, CV_EXPERIENCE, CV_PROJECTS, CV_SKILLS, CV_MAIN_ROLES, CV_LEFT_OUT, CV_CERTIFICATIONS,
+  CV_HEADLINE, CV_SUMMARY, CV_EXPERIENCE, CV_PROJECTS, CV_SKILLS, CV_MAIN_ROLES, CV_LEFT_OUT, CV_CERTIFICATIONS, CV_TRAINING,
   CV_NAME_AR, CV_HEADLINE_AR, CV_SUMMARY_AR, CV_EXPERIENCE_AR, CV_PROJECTS_AR, CV_SKILLS_AR, CV_CERT_ISSUERS_AR,
-  CV_EMPLOYMENT_IMPLIED_AR, CV_LABELS,
+  CV_TRAINING_AR, CV_EMPLOYMENT_IMPLIED_AR, CV_LABELS,
 } from '../src/content/cv-pdf.js';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -99,6 +99,7 @@ const L = CV_LABELS[LANG];
 const HEADLINE = AR ? CV_HEADLINE_AR : CV_HEADLINE;
 const SUMMARY = AR ? CV_SUMMARY_AR : CV_SUMMARY;
 const BULLETS = AR ? CV_EXPERIENCE_AR : CV_EXPERIENCE;
+const TRAINING_COPY = AR ? CV_TRAINING_AR : CV_TRAINING;
 const PROJECT_COPY = AR
   ? CV_PROJECTS.map((project) => {
       const copy = CV_PROJECTS_AR[project.slug];
@@ -108,8 +109,11 @@ const PROJECT_COPY = AR
   : CV_PROJECTS;
 const SKILLS = AR ? CV_SKILLS.map(([, items], row) => [CV_SKILLS_AR[row][0], CV_SKILLS_AR[row][1] ?? items]) : CV_SKILLS;
 if (AR) {
-  const missing = Object.keys(CV_EXPERIENCE).filter((key) => !CV_EXPERIENCE_AR[key]);
-  if (missing.length) throw new Error(`cv-pdf.js: CV_EXPERIENCE_AR has no "${missing.join('", "')}"`);
+  const missing = [
+    ...Object.keys(CV_EXPERIENCE).filter((key) => !CV_EXPERIENCE_AR[key]),
+    ...Object.keys(CV_TRAINING).filter((key) => !CV_TRAINING_AR[key]),
+  ];
+  if (missing.length) throw new Error(`cv-pdf.js: the Arabic edition has no "${missing.join('", "')}"`);
 }
 
 const CONTACT = AR ? { ...cv.contact, name: CV_NAME_AR } : cv.contact;
@@ -132,8 +136,12 @@ const span = (period) => {
 };
 // Reverse-chronological, as recruiters and applicant-tracking systems expect:
 // the roles still running first, newest start first, then the finished ones.
+// Training programmes are education, wherever the timeline files them.
+const TRAINING = cv.experience
+  .filter((item) => CV_TRAINING[item.key] && !OMIT.has(item.key))
+  .map((item) => ({ ...item, ...TRAINING_COPY[item.key], employment: null, description: TRAINING_COPY[item.key].points }));
 const ROLES = cv.experience
-  .filter((item) => !OMIT.has(item.key) && !CV_LEFT_OUT.includes(item.key))
+  .filter((item) => !OMIT.has(item.key) && !CV_LEFT_OUT.includes(item.key) && !CV_TRAINING[item.key])
   .map((item) => ({ ...item, description: BULLETS[item.key] ?? item.description }));
 // The jobs in their own order; the rest newest first, those still running
 // ahead of those that have ended.
@@ -241,7 +249,7 @@ const list = (items) => `<ul>${items.map((item) => `<li>${rich(stop(item))}</li>
 // each role's dates beside its name (the grid puts them in their column).
 // Whether the title or the place already says what kind of engagement it is
 // ("Freelance Web Developer", "… Intern", "Remote, …"), so it is not repeated.
-// Arabic says it with other words than the label's («متدرب» for «تدريب»), so
+// Arabic says it with other words than the label's («مستقل» for «عمل حر»), so
 // that edition lists the entries by name (CV_EMPLOYMENT_IMPLIED_AR).
 const says = (title, location, employment, key) =>
   !employment ||
@@ -307,13 +315,13 @@ const contactRows = [contactLine.slice(0, -3), contactLine.slice(-3)];
 // AR_CSS. Its Arabic is set in Cairo, the site's own Arabic face; Roboto
 // comes first in the stack, so the Latin names and the figures are the same
 // letters as in the English edition. Cairo's letters want more room between
-// the lines than Roboto's, so the type is a touch smaller to keep two pages.
+// the lines than Roboto's, so the type is a touch smaller to keep it to two pages.
 const AR_CSS = `
-  body { font: 8.8pt/1.5 Roboto, Cairo, Arial, 'Liberation Sans', Helvetica, sans-serif; }
+  body { font: 9pt/1.5 Roboto, Cairo, Arial, 'Liberation Sans', Helvetica, sans-serif; }
   p, li { text-wrap: pretty; }
   h1 { font-size: 22pt; line-height: 1.35; }
   .role { font-size: 12.5pt; font-style: normal; margin: 0 0 5px; }
-  .contact { font-size: 9pt; }
+  .contact { font-size: 9.2pt; }
   h2 { font-size: 12pt; line-height: 1.45; padding-bottom: 0; margin: 7px 0 4px; }
   .entry { margin-bottom: 4px; }
   .side { text-align: left; }
@@ -369,7 +377,7 @@ const html = `<!doctype html>
   ${section(L.experience, EXPERIENCE.map(entry).join(''))}
   ${ADDITIONAL.length ? section(L.additional, ADDITIONAL.map(entry).join('')) : ''}
   ${PROJECTS_FIRST ? '' : section(L.projects, projectsHtml)}
-  ${section(L.education, EDUCATION.map((item) => entry({ ...item, employment: null, description: [item.description.join('. ')] })).join(''))}
+  ${section(L.education, [...TRAINING, ...EDUCATION.map((item) => ({ ...item, employment: null, description: [item.description.join('. ')] }))].map(entry).join(''))}
   ${section(L.certifications, certificationsHtml)}
 </body>
 </html>`;

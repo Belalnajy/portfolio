@@ -16,7 +16,7 @@
  * `{{students}}` are filled from facts.js.
  */
 
-export const CV_HEADLINE = 'Software Engineer | Full-Stack Developer';
+export const CV_HEADLINE = 'Full-Stack Software Engineer | Next.js, NestJS, React Native';
 
 export const CV_SUMMARY =
   'Full-stack software engineer who builds web platforms from zero and takes over production code that needs fixing. ' +
@@ -36,6 +36,21 @@ export const CV_LEFT_OUT = ['ezdk'];
 // The certificates worth a line, by their key in certifications.items, in
 // order. The introductory courses stay on the site's own list.
 export const CV_CERTIFICATIONS = ['web_dev', 'redhat', 'docker', 'python_django'];
+
+// Timeline entries that are training, not employment: on the CV they go under
+// Education, above the degree, named as the programme they were. With a
+// business degree, this is the line that says where the engineering was
+// learned. The dates and the place still come from the timeline.
+export const CV_TRAINING = {
+  iti_intern: {
+    title: 'Full-Stack Web Development Using Python',
+    company: 'Information Technology Institute (ITI)',
+    points: [
+      'Intensive training program: hands-on projects covering Python, Django, databases and front-end technologies.',
+      'Graduation project: a clinic management system with appointment scheduling, role-based dashboards and an **AI assistant**.',
+    ],
+  },
+};
 
 // Bullets for a timeline entry, by its `key` in the locale. An entry without
 // one here keeps the site's own description.
@@ -58,7 +73,6 @@ export const CV_EXPERIENCE = {
     'Taught front-end development (HTML, CSS, JavaScript) to **{{students}}+ students**.',
     'Designed and delivered practical coding sessions and real-world project guidance.',
   ],
-  iti_intern: ['Hands-on projects covering Python, Django, databases and front-end technologies.'],
   freelance: [
     'Delivered **{{projects}}+ projects for {{clients}}+ clients** across Egypt and the Gulf, with **100% positive client reviews** on Khamsat.',
     'Full builds from zero and takeovers of existing production code, every one multilingual and RTL-ready: learning platforms, a healthcare booking app, a gym management package and online stores.',
@@ -153,13 +167,25 @@ export const CV_SKILLS = [
 
 export const CV_NAME_AR = 'بلال ناجي';
 
-export const CV_HEADLINE_AR = 'مهندس برمجيات | مطور Full-Stack';
+export const CV_HEADLINE_AR = 'مهندس برمجيات Full-Stack | Next.js, NestJS, React Native';
 
 export const CV_SUMMARY_AR =
   'مهندس برمجيات Full-Stack يبني منصات الويب من الصفر ويستلم الأكواد العاملة في الإنتاج التي تحتاج إلى إصلاح. ' +
   '**أكثر من {{projects}} مشروعاً لأكثر من {{clients}} عميلاً** في مصر والخليج، **بتقييمات إيجابية 100% من العملاء**. ' +
   'المطور الوحيد لمنصة تعليمية تخدم **آلاف الطلاب المسجلين**، وباني محرك LMS واحد تعمل عليه **ثلاث منصات معتمدة**. ' +
   'واجهات عربية أولاً بدعم RTL في كل مشروع. يعمل عن بُعد مع فرق في السعودية وكندا ومصر.';
+
+// The ITI programme, under «التعليم» above the degree, as CV_TRAINING.
+export const CV_TRAINING_AR = {
+  iti_intern: {
+    title: 'تطوير الويب Full-Stack باستخدام Python',
+    company: 'معهد تكنولوجيا المعلومات (ITI)',
+    points: [
+      'برنامج تدريبي مكثف: مشاريع عملية تشمل Python و Django وقواعد البيانات وتقنيات الواجهات.',
+      'مشروع التخرج: نظام لإدارة العيادات يشمل جدولة المواعيد، ولوحات تحكم حسب الدور، و**مساعد ذكاء اصطناعي**.',
+    ],
+  },
+};
 
 export const CV_EXPERIENCE_AR = {
   opptmakers: [
@@ -180,7 +206,6 @@ export const CV_EXPERIENCE_AR = {
     'تدريس تطوير الواجهات (HTML, CSS, JavaScript) **لأكثر من {{students}} طالباً**.',
     'تصميم وتقديم جلسات برمجة عملية، وإرشاد الطلاب في مشاريع واقعية.',
   ],
-  iti_intern: ['مشاريع عملية تشمل Python و Django وقواعد البيانات وتقنيات الواجهات.'],
   freelance: [
     'تسليم **أكثر من {{projects}} مشروعاً لأكثر من {{clients}} عميلاً** في مصر والخليج، **بتقييمات إيجابية 100% من العملاء** على خمسات.',
     'بناء كامل من الصفر واستلام أكواد قائمة تعمل في الإنتاج، وكلها متعددة اللغات وجاهزة لـ RTL: منصات تعليمية، وتطبيق حجز طبي، وباقة لإدارة جيم، ومتاجر إلكترونية.',
@@ -252,9 +277,9 @@ export const CV_CERT_ISSUERS_AR = {
 };
 
 // Entries whose Arabic title or company already says what kind of engagement
-// it is («مطور ويب مستقل، عمل حر», «متدرب …»), so it is not added in brackets.
-// The English edition works this out from the words themselves.
-export const CV_EMPLOYMENT_IMPLIED_AR = ['freelance', 'iti_intern'];
+// it is («مطور ويب مستقل، عمل حر»), so it is not added in brackets. The
+// English edition works this out from the words themselves.
+export const CV_EMPLOYMENT_IMPLIED_AR = ['freelance'];
 
 // The words of the page itself: the section names and the few labels.
 export const CV_LABELS = {
