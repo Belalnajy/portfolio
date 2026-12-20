@@ -33,6 +33,7 @@ import { asArray } from '../lib/as-array';
 import { useTheme } from '../lib/useTheme';
 import { useTilt } from '../lib/use-tilt';
 import { CASE_STUDIES } from '../lib/case-studies';
+import { solutionForProject } from '../lib/solution-links';
 import Engagement from './engage/LazyEngagement';
 import { caseTarget } from '../lib/engage/shared';
 import { createI18nInstance, DEFAULT_LANGUAGE } from '../i18n';
@@ -96,6 +97,7 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
   // projects" goes to the full archive on /work, where every case study is
   // listed, not to the four-card section on the home page.
   const home = isArabic ? '/ar' : '';
+  const solution = solutionForProject(slug);
   const host = hostOf(appStoreUrl ? null : liveUrl);
   // Same event as the rows, cards and sheet (Projects.jsx), from this page.
   const trackLink = (type) => track('project_link', { project: slug, type, placement: 'case_study' });
@@ -467,6 +469,15 @@ const CaseStudyContent = ({ slug, narrative, image, mockups = [], liveUrl, appSt
                 <p className="text-sm md:text-base text-[rgb(var(--muted-foreground))] mt-1.5 max-md:mt-2 leading-relaxed max-w-xl">
                   {t('case_studies.cta_subtitle')}
                 </p>
+                {/* A project that is proof on a solution page leads to it once. */}
+                {solution && (
+                  <p className="text-sm text-[rgb(var(--muted-foreground))] mt-2 max-w-xl">
+                    {t('v4_solutions.from_case_study')}{' '}
+                    <a href={`${home}${solution.path}`} className="inline-flex items-center min-h-11 font-semibold text-[rgb(var(--primary))] hover:underline underline-offset-4">
+                      {t(`v4_solutions.pages.${solution.key}.name`)}
+                    </a>
+                  </p>
+                )}
               </div>
               <div className="cta-actions slide-2">
                 <a href={contactHref} className="cta-primary press">

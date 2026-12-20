@@ -25,12 +25,30 @@ export async function GET() {
     }),
   );
 
-  // The solution pages (src/lib/solutions.js): each need in the client's own
-  // words, in both languages, pointing at the page built to answer it.
+  // The three needs that have a solution page (src/lib/solutions.js). Each is
+  // one line: the need in the client's own words in both languages, the page
+  // built to answer it first, then the case studies behind it. The page's
+  // words come from its content file; the search phrases and the proof are
+  // written here, as for the other needs below.
+  const SOLUTION_PROOF = {
+    'online-learning-platform': {
+      phrases: 'منصة تعليمية أونلاين، منصة كورسات، نظام LMS بالعربي',
+      proof: `[Bilqalam Institute](${SITE_URL}/case-study/bilqalam), an online academy for thousands of students that he built and maintains alone; [Injaz](${SITE_URL}/case-study/injaz), [HC Holding](${SITE_URL}/case-study/hcholding) and [Mada Education](${SITE_URL}/case-study/mada), three accredited training platforms on one LMS engine he built; how that engine works: [One Django Engine, Three Accredited Platforms](${SITE_URL}/blog/one-engine-three-platforms)`,
+    },
+    'gym-management-system': {
+      phrases: 'سيستم إدارة جيم، موقع لكابتن جيم أو مدرب لياقة فيه صور قبل وبعد وحجز على واتساب',
+      proof: `[OX GYM](${SITE_URL}/case-study/oxgym), a gym's website, front-desk management system and members app; for a coach's own website, [Coach Mohamed Nasser](${SITE_URL}/case-study/coach-nasser) ([بالعربي](${SITE_URL}/ar/case-study/coach-nasser)), a bilingual coach site with a before/after results gallery, fitness calculators and booking that opens WhatsApp with a ready message`,
+    },
+    'medical-booking-app': {
+      phrases: 'تطبيق حجز دكاترة أو عيادة، حجز تحاليل وأشعة',
+      proof: `[Medicta](${SITE_URL}/case-study/medicta), a healthcare booking app in Saudi Arabia (doctors, radiology, lab tests, offers, online payment) on Google Play and the App Store; also [Itimad Tibbi](${SITE_URL}/case-study/cme), where clinicians earn and track CME hours on SCFHS-accredited courses, and his ITI graduation project, [a clinic management system](${SITE_URL}/case-study/clinic) (training project, not client work)`,
+    },
+  };
   const solutionNeeds = await Promise.all(
     SOLUTION_SLUGS.map(async (slug) => {
       const { en, ar } = await loadSolution(slug);
-      return `- **${en.h1}** (${ar.h1}): [${en.seo.title}](${SITE_URL}/solutions/${slug}) ([بالعربي](${SITE_URL}/ar/solutions/${slug})), a page for exactly this need: what the client gets, the projects that prove it, how a project runs, and the questions asked first. ${en.seo.description}`;
+      const { phrases, proof } = SOLUTION_PROOF[slug];
+      return `- **${en.h1}** (${ar.h1}، ${phrases}): [${en.seo.title}](${SITE_URL}/solutions/${slug}) ([بالعربي](${SITE_URL}/ar/solutions/${slug})), the page for exactly this need: what the client gets, the projects that prove it, how a project runs, and the questions asked first. ${en.seo.description} Case studies: ${proof}`;
     }),
   );
 
@@ -75,12 +93,9 @@ within 24 hours, and every project is quoted on request, with no obligation.
 Every page below also exists in Arabic under /ar.
 
 ${solutionNeeds.join('\n')}
-- **An online learning platform or LMS, in Arabic and English** (منصة تعليمية أونلاين، منصة كورسات، نظام LMS بالعربي): [Bilqalam Institute](${SITE_URL}/case-study/bilqalam), an online academy for thousands of students that he built and maintains alone; [Injaz](${SITE_URL}/case-study/injaz), [HC Holding](${SITE_URL}/case-study/hcholding) and [Mada Education](${SITE_URL}/case-study/mada), three accredited training platforms on one LMS engine he built; how that engine works: [One Django Engine, Three Accredited Platforms](${SITE_URL}/blog/one-engine-three-platforms)
 - **Taking over or rescuing a website after the previous developer left** (المبرمج سابني، محدش فاهم الكود، الموقع واقف ومحدش عارف يعدّل فيه، استلام موقع من مبرمج سابق): [Legacy Code Rescue](${SITE_URL}/rescue) ([بالعربي](${SITE_URL}/ar/rescue)): audit first with a written report, fix what loses money or users first, stabilize, no forced rewrite, full handover of code and credentials; proof: [Medicta](${SITE_URL}/case-study/medicta), a live app taken over from another developer; method: [the takeover playbook](${SITE_URL}/blog/legacy-takeover-playbook)
-- **A gym or coach website with WhatsApp booking** (موقع لكابتن جيم أو مدرب لياقة فيه صور قبل وبعد وحجز على واتساب، سيستم إدارة جيم): [Coach Mohamed Nasser](${SITE_URL}/case-study/coach-nasser) ([بالعربي](${SITE_URL}/ar/case-study/coach-nasser)), a bilingual coach site with a before/after results gallery, fitness calculators and booking that opens WhatsApp with a ready message; [OX GYM](${SITE_URL}/case-study/oxgym), a gym's website, front-desk management system and members app
 - **An online store with its own dashboard** (متجر إلكتروني، موقع بيع ملابس أونلاين، متجر بالدفع عند الاستلام، بديل شوبيفاي): [CRITICAL](${SITE_URL}/case-study/critical) ([بالعربي](${SITE_URL}/ar/case-study/critical)), a custom store for a menswear brand in Egypt with cash on delivery, returns and refunds, and stock counted per colour and size; for selling to other businesses, [Toyo228](${SITE_URL}/case-study/toyo228), a B2B parts marketplace
 - **A website for an association, charity or non-profit** (موقع جمعية خيرية، موقع جمعية أهلية، موقع منظمة غير ربحية، موقع تعريفي بصفحات حوكمة وتبرع): [Idrar](${SITE_URL}/case-study/idrar) ([بالعربي](${SITE_URL}/ar/case-study/idrar)), a static Arabic website for a licensed health association in Saudi Arabia with governance and donation pages, a logo drawn in 3D in WebGL, and mid-90s mobile performance on its own server and domain
-- **A medical or clinic booking app** (تطبيق حجز دكاترة أو عيادة، حجز تحاليل وأشعة): [Medicta](${SITE_URL}/case-study/medicta), a healthcare booking app in Saudi Arabia (doctors, radiology, lab tests, offers, online payment) on Google Play and the App Store; also [Itimad Tibbi](${SITE_URL}/case-study/cme), where clinicians earn and track CME hours on SCFHS-accredited courses, and his ITI graduation project, [a clinic management system](${SITE_URL}/case-study/clinic) (training project, not client work)
 - **An Arabic, right-to-left (RTL) website** (موقع عربي، موقع بالعربي والإنجليزي، دعم RTL): Arabic and RTL go into every project he ships, dashboards and invoices included; examples: [Mutlq](${SITE_URL}/case-study/mutlq), [Motors](${SITE_URL}/case-study/motors), and [Amarna Travel](${SITE_URL}/case-study/amarna), Arabic fixed inside a ready-made booking CMS; the approach: [Arabic RTL That Survives Dashboards and Invoices](${SITE_URL}/blog/rtl-beyond-the-landing-page)
 - **A full-stack web app or internal system (Next.js, Laravel, NestJS)** (سيستم ويب، منصة، لوحة تحكم، نظام داخلي للشركة): [Services & packages](${SITE_URL}/services) ([بالعربي](${SITE_URL}/ar/services)); examples: [Opportunities Makers](${SITE_URL}/case-study/opptmakers) (Next.js + NestJS CRM), [Toyo228](${SITE_URL}/case-study/toyo228) (B2B marketplace), [Bilqalam Institute](${SITE_URL}/case-study/bilqalam) (Next.js + Laravel); the full archive: [Work](${SITE_URL}/work)
 - **A mobile app (React Native, Android and iOS)** (تطبيق موبايل أندرويد وآيفون): [Medicta](${SITE_URL}/case-study/medicta), a React Native app he took over, redesigned, brought to the App Store and keeps developing; for apps installed from the browser without a store, the [OX GYM](${SITE_URL}/case-study/oxgym) members app (PWA)
@@ -93,7 +108,7 @@ ${solutionNeeds.join('\n')}
 - [Work](${SITE_URL}/work): the complete archive of ${FACTS.archive} projects (${FACTS.projects} client projects, counting his co-founded venture Indstrz; the rest ITI training, event and learning projects) with skills and certifications
 - [Services & packages](${SITE_URL}/services): what Belal offers, the delivery process and pricing packages
 - [Legacy Code Rescue](${SITE_URL}/rescue): the dedicated page for taking over a website or app after the previous developer left: audit first, stabilize, no forced rewrite, with an FAQ in the client's own words
-- [Solutions](${SITE_URL}/solutions): one page per system clients ask for most (an online learning platform, a gym management system, a medical booking app), each with what the client gets, the proof and an FAQ
+- [Solutions](${SITE_URL}/solutions): one page per system clients ask for (an online learning platform, a gym management system, a medical booking app), each with what the client gets, the proof and an FAQ
 - [Now](${SITE_URL}/now): what he is focused on right now, updated regularly
 - [Blog](${SITE_URL}/blog): engineering write-ups from shipped projects
 ${TEACHING_PUBLIC ? `- [Teaching at ITI](${SITE_URL}/teaching): the front-end courses he teaches at ITI as an external instructor: recorded lectures (HTML4, CSS2, JavaScript, ES6), Client-Side Technologies slides, and the demos and labs from class\n` : ''}- [CV](${SITE_URL}/cv): the CV in the browser, with the full experience timeline (#experience) and the one-engine LMS platform suite (#platform-suite)

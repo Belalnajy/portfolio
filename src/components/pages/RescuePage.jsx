@@ -171,6 +171,13 @@ const RescueContent = () => {
         <p className="text-[rgb(var(--muted-foreground))] leading-relaxed max-w-2xl mx-auto">
           {t('rescue_page.cta_body')}
         </p>
+        {/* For the visitor whose project does not exist yet. */}
+        <Link
+          href={`${home}/solutions`}
+          className="inline-flex items-center gap-2 min-h-11 mt-3 text-sm font-semibold text-[rgb(var(--muted-foreground))] hover:text-[rgb(var(--primary))] transition-colors">
+          {t('v4_solutions.from_rescue')}
+          <Arrow aria-hidden="true" className="text-xs shrink-0" />
+        </Link>
       </Reveal>
     </div>
   );
