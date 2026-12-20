@@ -14,6 +14,7 @@ import {
 import ProcessSteps from './ProcessSteps';
 import { useTranslation } from 'react-i18next';
 import { asArray } from '../lib/as-array';
+import SolutionsLinks from './solutions/SolutionsLinks';
 
 const Services = () => {
   const { t, i18n } = useTranslation();
@@ -102,6 +103,10 @@ const Services = () => {
             </Reveal>
           ))}
         </ul>
+
+        {/* The same offer as finished things, in the client's words: the
+            solution pages (/solutions). */}
+        <SolutionsLinks />
 
         {/* How I work — six steps, one line each. #process keeps old links
             working. */}

@@ -4,6 +4,7 @@ import { BLOG_POSTS, BLOG_SLUGS } from '../../lib/blog';
 import { SITE_URL } from '../../lib/site';
 import { FACTS } from '../../lib/facts';
 import { TEACHING_PUBLIC } from '../../lib/teaching';
+import { SOLUTION_SLUGS, loadSolution } from '../../lib/solutions';
 
 export const dynamic = 'force-static';
 
@@ -21,6 +22,15 @@ export async function GET() {
       // figure, so only the uncounted ones are marked "not client work".
       const counted = COUNTED_KINDS.includes(CASE_STUDIES[slug].kind);
       return `- [${CASE_STUDIES[slug].name}](${SITE_URL}/case-study/${slug})${kind ? ` (${kind}${counted ? '' : ', not client work'})` : ''}: ${narrative.en.summary}`;
+    }),
+  );
+
+  // The solution pages (src/lib/solutions.js): each need in the client's own
+  // words, in both languages, pointing at the page built to answer it.
+  const solutionNeeds = await Promise.all(
+    SOLUTION_SLUGS.map(async (slug) => {
+      const { en, ar } = await loadSolution(slug);
+      return `- **${en.h1}** (${ar.h1}): [${en.seo.title}](${SITE_URL}/solutions/${slug}) ([بالعربي](${SITE_URL}/ar/solutions/${slug})), a page for exactly this need: what the client gets, the projects that prove it, how a project runs, and the questions asked first. ${en.seo.description}`;
     }),
   );
 
@@ -64,6 +74,7 @@ freelance, directly with the client, alongside his full-time job; he replies
 within 24 hours, and every project is quoted on request, with no obligation.
 Every page below also exists in Arabic under /ar.
 
+${solutionNeeds.join('\n')}
 - **An online learning platform or LMS, in Arabic and English** (منصة تعليمية أونلاين، منصة كورسات، نظام LMS بالعربي): [Bilqalam Institute](${SITE_URL}/case-study/bilqalam), an online academy for thousands of students that he built and maintains alone; [Injaz](${SITE_URL}/case-study/injaz), [HC Holding](${SITE_URL}/case-study/hcholding) and [Mada Education](${SITE_URL}/case-study/mada), three accredited training platforms on one LMS engine he built; how that engine works: [One Django Engine, Three Accredited Platforms](${SITE_URL}/blog/one-engine-three-platforms)
 - **Taking over or rescuing a website after the previous developer left** (المبرمج سابني، محدش فاهم الكود، الموقع واقف ومحدش عارف يعدّل فيه، استلام موقع من مبرمج سابق): [Legacy Code Rescue](${SITE_URL}/rescue) ([بالعربي](${SITE_URL}/ar/rescue)): audit first with a written report, fix what loses money or users first, stabilize, no forced rewrite, full handover of code and credentials; proof: [Medicta](${SITE_URL}/case-study/medicta), a live app taken over from another developer; method: [the takeover playbook](${SITE_URL}/blog/legacy-takeover-playbook)
 - **A gym or coach website with WhatsApp booking** (موقع لكابتن جيم أو مدرب لياقة فيه صور قبل وبعد وحجز على واتساب، سيستم إدارة جيم): [Coach Mohamed Nasser](${SITE_URL}/case-study/coach-nasser) ([بالعربي](${SITE_URL}/ar/case-study/coach-nasser)), a bilingual coach site with a before/after results gallery, fitness calculators and booking that opens WhatsApp with a ready message; [OX GYM](${SITE_URL}/case-study/oxgym), a gym's website, front-desk management system and members app
@@ -82,6 +93,7 @@ Every page below also exists in Arabic under /ar.
 - [Work](${SITE_URL}/work): the complete archive of ${FACTS.archive} projects (${FACTS.projects} client projects, counting his co-founded venture Indstrz; the rest ITI training, event and learning projects) with skills and certifications
 - [Services & packages](${SITE_URL}/services): what Belal offers, the delivery process and pricing packages
 - [Legacy Code Rescue](${SITE_URL}/rescue): the dedicated page for taking over a website or app after the previous developer left: audit first, stabilize, no forced rewrite, with an FAQ in the client's own words
+- [Solutions](${SITE_URL}/solutions): one page per system clients ask for most (an online learning platform, a gym management system, a medical booking app), each with what the client gets, the proof and an FAQ
 - [Now](${SITE_URL}/now): what he is focused on right now, updated regularly
 - [Blog](${SITE_URL}/blog): engineering write-ups from shipped projects
 ${TEACHING_PUBLIC ? `- [Teaching at ITI](${SITE_URL}/teaching): the front-end courses he teaches at ITI as an external instructor: recorded lectures (HTML4, CSS2, JavaScript, ES6), Client-Side Technologies slides, and the demos and labs from class\n` : ''}- [CV](${SITE_URL}/cv): the CV in the browser, with the full experience timeline (#experience) and the one-engine LMS platform suite (#platform-suite)

@@ -138,6 +138,82 @@ test('structured data parses and cannot close its own script tag', options, () =
   assert.deepEqual(problems, []);
 });
 
+// The solution pages (src/lib/solutions.js): each answers one client need on
+// one page, so each must say it once (one H1, the page's own title), list
+// its questions where a visitor can read them, and tell search engines the
+// same thing it shows.
+test('each solution page has one H1, and its structured data repeats what it shows', options, async () => {
+  const index = pages.filter((page) => /^(\/ar)?\/solutions$/.test(page.path));
+  const solutions = pages.filter((page) => /^(\/ar)?\/solutions\/[a-z-]+$/.test(page.path));
+  assert.equal(index.length, 2, 'the index, in both languages, is in the sitemap');
+  assert.equal(solutions.length, 6, 'three pages in two languages are in the sitemap');
+
+  // What a visitor can read: the markup without its scripts (the page's data
+  // rides along in one, and must not be what makes a question "visible").
+  const text = (html) =>
+    html
+      .replace(/<script[\s\S]*?<\/script>/g, '')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&#x27;|&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, '&');
+  const problems = [];
+  for (const { path, body } of [...index, ...solutions]) {
+    const h1 = [...body.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)];
+    if (h1.length !== 1) problems.push(`${path}: ${h1.length} <h1>`);
+    const title = attr(body, /<title>([^<]*)<\/title>/) ?? '';
+    if (text(title).length > 65) problems.push(`${path}: title is ${text(title).length} characters`);
+    if (!/opengraph-image/.test(attr(body, /<meta property="og:image" content="([^"]*)"/) ?? '')) problems.push(`${path}: no card of its own`);
+    // Both calls to action end in the form on the page.
+    if (!body.includes('id="contact"')) problems.push(`${path}: no contact form on the page`);
+  }
+  for (const { path, body } of index) {
+    for (const page of solutions.filter((solution) => solution.path.startsWith('/ar') === path.startsWith('/ar'))) {
+      if (!body.includes(`href="${page.path}"`)) problems.push(`${path}: does not link to ${page.path}`);
+    }
+    if (!body.includes(`href="${path.replace('/solutions', '/rescue')}"`)) problems.push(`${path}: does not link to the rescue page`);
+  }
+  for (const { path, body } of solutions) {
+    const blocks = [...body.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
+    const service = blocks.find((block) => block['@type'] === 'Service');
+    const faq = blocks.find((block) => block['@type'] === 'FAQPage');
+    if (!blocks.some((block) => block['@type'] === 'BreadcrumbList')) problems.push(`${path}: no BreadcrumbList`);
+    if (!service) problems.push(`${path}: no Service`);
+    else {
+      if (service.provider?.['@id'] !== `${ORIGIN}/#person`) problems.push(`${path}: the Service is not his`);
+      if (text(body.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '') !== service.name) problems.push(`${path}: the Service is not named as the H1`);
+    }
+    if (!faq) problems.push(`${path}: no FAQPage`);
+    else {
+      if (faq.mainEntity.length < 5 || faq.mainEntity.length > 6) problems.push(`${path}: ${faq.mainEntity.length} questions`);
+      const visible = text(body);
+      for (const { name, acceptedAnswer } of faq.mainEntity) {
+        if (!visible.includes(name)) problems.push(`${path}: question not on the page: ${name}`);
+        if (!visible.includes(acceptedAnswer.text)) problems.push(`${path}: answer not on the page: ${name}`);
+      }
+    }
+    // Proof leads somewhere: at least two case studies are linked.
+    const prefix = path.startsWith('/ar') ? '/ar' : '';
+    const studies = new Set([...body.matchAll(new RegExp(`href="${prefix}/case-study/([a-z0-9_-]+)"`, 'g'))].map(([, slug]) => slug));
+    if (studies.size < 2) problems.push(`${path}: ${studies.size} case studies linked`);
+  }
+  assert.deepEqual(problems, []);
+});
+
+test('the solution pages are in llms.txt and linked from /services', options, async () => {
+  const llms = (await get('/llms.txt')).body;
+  for (const path of ['/solutions', '/solutions/online-learning-platform', '/solutions/gym-management-system', '/solutions/medical-booking-app']) {
+    assert.ok(llms.includes(`${ORIGIN}${path})`), `llms.txt names ${path}`);
+  }
+  for (const prefix of ['', '/ar']) {
+    const services = (await get(`${prefix}/services`)).body;
+    for (const slug of ['online-learning-platform', 'gym-management-system', 'medical-booking-app']) {
+      assert.ok(services.includes(`href="${prefix}/solutions/${slug}"`), `${prefix}/services links to ${slug}`);
+    }
+    assert.ok(services.includes(`href="${prefix}/solutions"`), `${prefix}/services links to the index`);
+  }
+});
+
 // The articles (src/lib/blog.js). One registry feeds the index, the article
 // pages, their structured data, the sitemap, the feed and both llms files;
 // this follows every article through all of them.

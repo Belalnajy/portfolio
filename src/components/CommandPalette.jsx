@@ -11,6 +11,7 @@ import { homeAnchor } from '../lib/home-anchor';
 import { TEACHING_PUBLIC } from '../lib/teaching';
 import { cvFile } from '../lib/cv-file';
 import { openBookCall } from '../lib/book-call';
+import { SOLUTION_LINKS } from '../lib/solution-links';
 
 /**
  * ⌘K / Ctrl+K command palette: jump to any section, open any case study,
@@ -82,6 +83,13 @@ const CommandPalette = () => {
       { id: 'suite', label: t('nav.suite'), href: `${home}/cv#platform-suite` },
       { id: 'work', label: t('nav.projects'), href: `${home}/work` },
       { id: 'services', label: t('nav.services'), href: `${home}/services` },
+      // The solution pages: their index, then each one by the thing it builds.
+      { id: 'solutions', label: t('v4_solutions.nav'), href: `${home}/solutions` },
+      ...SOLUTION_LINKS.map((link) => ({
+        id: `solution-${link.key}`,
+        label: t(`v4_solutions.pages.${link.key}.name`),
+        href: `${home}${link.path}`,
+      })),
       { id: 'now', label: t('nav.now'), href: `${home}/now` },
       { id: 'blog', label: t('nav.blog'), href: `${home}/blog` },
       ...(TEACHING_PUBLIC ? [{ id: 'teaching', label: t('nav.teaching'), href: `${home}/teaching` }] : []),

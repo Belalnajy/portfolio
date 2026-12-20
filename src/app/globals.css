@@ -7833,3 +7833,102 @@ button[lang='ar'][aria-label^='عربي'] {
   }
 }
 /* === /v4:call === */
+
+/* === v4:solutions === */
+/* ---------------------------------------------------------------------------
+   The solution pages (components/pages/SolutionPage.jsx, SolutionsIndexPage.jsx,
+   components/solutions/*). They are built from what the site already has: the
+   case study's opening stage (.cs-stage), the section planes and headings,
+   the card surface, the FAQ and the call-to-action slab. Only what is theirs
+   alone is here: the hero's two columns, the headline's size beside a
+   picture, and the room the stage needs.
+   --------------------------------------------------------------------------- */
+
+/* The offer and, from 1024px, the proof project's screen beside it. Below
+   that the screen follows the text: the headline and the two actions are the
+   first screen of a phone. */
+.sol-hero-grid {
+  display: grid;
+  gap: 3.5rem;
+}
+@media (min-width: 64rem) {
+  .sol-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+    gap: 3.5rem;
+    align-items: center;
+  }
+}
+@media (min-width: 80rem) {
+  .sol-hero-grid {
+    gap: 4.5rem;
+  }
+}
+
+/* A headline that shares its row: smaller than the page-wide display size
+   (.text-display-lg), so the client's phrase stays within three lines. On
+   phones `.type-h1` sets it, as on every inner page. */
+@media (min-width: 48rem) {
+  .sol-title {
+    font-size: clamp(2.25rem, 1.1rem + 2.4vw, 3.25rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  [dir='rtl'] .sol-title {
+    line-height: 1.4;
+  }
+}
+
+/* The stage: the phone stands off the cover's bottom corner, so the block
+   reserves that overhang itself (nothing below is pushed when it loads). */
+.sol-stage {
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+  margin-bottom: 2.25rem;
+}
+@media (min-width: 64rem) {
+  .sol-stage {
+    max-width: none;
+    margin-bottom: 1.5rem;
+  }
+}
+
+/* The arrow of a card leans towards where the card leads. */
+.sol-card-arrow {
+  transition: transform 0.25s var(--ease-out);
+}
+@media (hover: hover) {
+  .sol-card:hover .sol-card-arrow {
+    transform: translateX(3px);
+  }
+  [dir='rtl'] .sol-card:hover .sol-card-arrow {
+    transform: translateX(-3px);
+  }
+  .sol-card {
+    transition: border-color 0.25s ease, transform 0.25s var(--ease-out);
+  }
+  .sol-card:hover {
+    border-color: rgb(var(--accent) / 0.45);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sol-card,
+  .sol-card-arrow,
+  .sol-card:hover .sol-card-arrow {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* The links on /services (components/solutions/SolutionsLinks.jsx). */
+.sol-links {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 48rem) {
+  .sol-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+/* === /v4:solutions === */
