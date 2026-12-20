@@ -19,6 +19,8 @@
  *   --omit <keys>       timeline entries to leave out, by their `key` in the
  *                       locale (e.g. sf,ezsec), comma-separated
  *   --projects <slugs>  the projects to list, in order, comma-separated
+ *   --phone <number>    a phone number for the contact line. The CV the site
+ *                       serves carries none, because anyone can download it.
  *
  * Needs a Chromium for the PDF step. It looks for playwright-core (install
  * with `npm i -D playwright-core` if missing) and an executable from, in
@@ -36,6 +38,9 @@ import { buildCv } from '../src/lib/cv.js';
 import { CASE_STUDIES } from '../src/lib/case-studies.js';
 import { fillFacts } from '../src/lib/facts.js';
 import { CV_HEADLINE, CV_SUMMARY, CV_EXPERIENCE, CV_PROJECTS, CV_SKILLS } from '../src/content/cv-pdf.js';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { FaEnvelope, FaPhoneAlt, FaMapMarkerAlt, FaLinkedin, FaGithub, FaLink, FaExternalLinkAlt } from 'react-icons/fa';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_PDF = join(ROOT, 'public', 'Belal_Nagy_CV.pdf');
@@ -47,10 +52,11 @@ const option = (name) => {
 const listOption = (name) => option(name)?.split(',').map((item) => item.trim()).filter(Boolean);
 const OMIT = new Set(listOption('omit') ?? []);
 const ONLY_PROJECTS = listOption('projects');
+const PHONE = option('phone');
 const OUT_PDF = option('out') ? resolve(option('out').replace(/^~(?=\/)/, process.env.HOME ?? '~')) : SITE_PDF;
 // A cut-down copy must never replace the CV the site serves.
-if ((OMIT.size || ONLY_PROJECTS) && OUT_PDF === SITE_PDF) {
-  console.error('--omit and --projects make a one-off copy: say where to write it with --out <file>.');
+if ((OMIT.size || ONLY_PROJECTS || PHONE) && OUT_PDF === SITE_PDF) {
+  console.error('--omit, --projects and --phone make a one-off copy: say where to write it with --out <file>.');
   process.exit(1);
 }
 
@@ -125,101 +131,117 @@ const section = (title, body) => `
     ${body}
   </section>`;
 
-const list = (items) => `<ul>${items.map((item) => `<li>${rich(item)}</li>`).join('')}</ul>`;
+// Every bullet ends the same way, whichever file it came from.
+const stop = (text) => (/[.!?]$/.test(text.replace(/\*+$/, '')) ? text : `${text}.`);
+const list = (items) => `<ul>${items.map((item) => `<li>${rich(stop(item))}</li>`).join('')}</ul>`;
 
-// One entry: what and where on the first line with its dates at the end, the
-// place and the kind of engagement under it, then what was done. All of it
-// plain text in reading order, so a parser reads it as a person does.
+// One entry, laid out as in the owner's earlier CV: what and where at the
+// start, the dates and the place in a narrow column at the end, and the
+// bullets under the title. In the markup the dates come straight after the
+// title, before the bullets, so a parser that reads the text in order finds
+// each role's dates beside its name (the grid puts them in their column).
+// Whether the title or the place already says what kind of engagement it is
+// ("Freelance Web Developer", "… Intern", "Remote, …"), so it is not repeated.
+const says = (title, location, employment) =>
+  !employment || `${title} ${location}`.toLowerCase().includes(employment.toLowerCase().slice(0, 6));
+
 const entry = ({ title, company, period, location, employment, description }) => `
   <div class="entry">
-    <div class="entry-head">
-      <div class="what"><strong>${esc(title)}</strong>${company ? `, ${esc(company)}` : ''}</div>
-      <div class="when">${esc(dates(period))}</div>
-    </div>
-    <div class="where">${esc([location, employment && !location.includes(employment) ? employment : null].filter(Boolean).join(' · '))}</div>
-    ${list(description)}
+    <p class="what"><strong>${esc(title)}${says(title, location, employment) ? '' : ` (${esc(employment)})`}${company ? ',' : ''}</strong>${company ? ` ${esc(company)}` : ''}</p>
+    <div class="side"><p>${esc(dates(period))}</p><p>${esc(location)}</p></div>
+    <div class="body">${list(description)}</div>
   </div>`;
+
+const icon = (Icon, size = 9) => renderToStaticMarkup(createElement(Icon, { size, 'aria-hidden': true }));
 
 const projectsHtml = PROJECTS.map((project) => {
   const links = projectLinks(project);
   return `
   <div class="entry">
-    <div class="entry-head">
-      <div class="what"><strong>${esc(project.name)}</strong><span class="kind"> | ${esc(project.what)}</span></div>
-      <div class="when">${links.map(([label, url]) => `<a href="${esc(url)}">${esc(label)}</a>`).join(' · ')}</div>
+    <p class="what"><strong>${esc(project.name)},</strong> ${esc(project.what)}</p>
+    <div class="side">${links.map(([label, url]) => `<p><a href="${esc(url)}">${esc(label)} <span class="ext">${icon(FaExternalLinkAlt, 7)}</span></a></p>`).join('')}</div>
+    <div class="body">
+      ${list(project.points)}
+      <p class="stack"><strong>Stack</strong> — ${esc(project.stack)}</p>
     </div>
-    ${list(project.points)}
-    <p class="stack"><span class="label">Stack:</span> ${esc(project.stack)}</p>
   </div>`;
 }).join('');
 
 const skillsHtml = CV_SKILLS.map(
-  ([label, items]) => `<p class="skill"><span class="label">${esc(label)}:</span> ${esc(items)}</p>`,
+  ([label, items]) => `<p class="skill"><strong>${esc(label)}</strong> — ${esc(items)}</p>`,
 ).join('');
 
 const certificationsHtml = `<ul class="tight">${CERTIFICATIONS.map(
-  ({ title, issuer, year }) => `<li>${esc(title)}${issuer ? `, ${esc(issuer)}` : ''}${year ? ` (${esc(year)})` : ''}</li>`,
+  ({ title, issuer, year }) => `<li><strong>${esc(title)}</strong>${issuer ? `, ${esc(issuer)}` : ''}${year ? ` (${esc(year)})` : ''}</li>`,
 ).join('')}</ul>`;
 
+// The addresses are written out, not hidden behind a word like "LinkedIn":
+// a parser, and a printed page, only have the text.
 const contactLine = [
-  esc(CONTACT.location),
-  `<a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>`,
-  ...[CONTACT.site, CONTACT.linkedin, CONTACT.github].map((url) => `<a href="https://${esc(url)}">${esc(url)}</a>`),
-].join('<span class="sep"> | </span>');
+  [FaEnvelope, `<a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>`],
+  ...(PHONE ? [[FaPhoneAlt, `<a href="tel:${esc(PHONE.replace(/[^+\d]/g, ''))}">${esc(PHONE)}</a>`]] : []),
+  [FaMapMarkerAlt, esc(CONTACT.location)],
+  [FaLinkedin, `<a href="https://${esc(CONTACT.linkedin)}">${esc(CONTACT.linkedin)}</a>`],
+  [FaGithub, `<a href="https://${esc(CONTACT.github)}">${esc(CONTACT.github)}</a>`],
+  [FaLink, `<a href="https://${esc(CONTACT.site)}">${esc(CONTACT.site)}</a>`],
+].map(([Icon, text]) => `<span class="item">${icon(Icon)} ${text}</span>`);
+// Two rows: how to reach him, then where to see his work.
+const contactRows = [contactLine.slice(0, -3), contactLine.slice(-3)];
 
-// Black on white, one column, a system sans-serif, real text and plain
-// section names: it prints on any printer, and an applicant-tracking system
-// reads the same order and the same words a person does. No tables, columns,
-// icons or coloured chips: each of them is something a parser can trip on.
-// Bold is the only emphasis, on the few words a skimming eye should catch.
+// Black on white, one reading order, real text and plain section names: it
+// prints on any printer, and an applicant-tracking system reads the same
+// words in the same order a person does. The look follows the CV the owner
+// used before (a centred name over a row of contacts, heavy rules under the
+// section names, the dates in a column at the end); bold is the only
+// emphasis, on the few words a skimming eye should catch.
 const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
 <title>${esc(CONTACT.name)} - CV</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,700;1,400&display=block"/>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font: 9.4pt/1.38 Arial, 'Liberation Sans', Helvetica, sans-serif; color: #000; }
+  body { font: 9.3pt/1.25 Roboto, Arial, 'Liberation Sans', Helvetica, sans-serif; color: #000; }
   a { color: inherit; text-decoration: none; }
-  header { text-align: center; padding-bottom: 8px; border-bottom: 1.5px solid #000; }
-  h1 { font-size: 23pt; line-height: 1.15; letter-spacing: 0.6px; text-transform: uppercase; }
-  .role { font-size: 11pt; font-weight: 700; letter-spacing: 0.3px; margin: 3px 0 5px; }
-  .contact { font-size: 9pt; }
-  .sep { color: #666; }
+  header { text-align: center; margin-bottom: 4px; }
+  h1 { font-size: 23pt; line-height: 1.2; font-weight: 700; }
+  .role { font-size: 13.5pt; font-style: italic; margin: 1px 0 8px; }
+  .contact { font-size: 9.6pt; line-height: 1.45; }
+  .contact .item { white-space: nowrap; margin: 0 6px; }
+  .contact svg, .ext svg { vertical-align: -1px; }
   h2 {
-    font-size: 10.5pt; text-transform: uppercase; letter-spacing: 1.3px;
-    border-bottom: 1px solid #000; padding-bottom: 2px; margin: 10px 0 5px;
+    font-size: 13pt; font-weight: 700; text-transform: uppercase; line-height: 1.2;
+    border-bottom: 2.2px solid #000; padding-bottom: 1px; margin: 11px 0 5px;
     break-after: avoid; page-break-after: avoid;
   }
-  p { margin-bottom: 2px; }
-  .entry { margin-bottom: 6.5px; break-inside: avoid; page-break-inside: avoid; }
+  .entry {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 22px;
+    margin-bottom: 6px; break-inside: avoid; page-break-inside: avoid;
+  }
   .entry:last-child { margin-bottom: 0; }
-  .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-  .what { min-width: 0; font-size: 9.8pt; }
-  .kind { font-size: 9.2pt; }
-  .when { white-space: nowrap; font-weight: 700; font-size: 9pt; }
-  .where { font-style: italic; color: #333; font-size: 9pt; margin-bottom: 1.5px; }
-  ul { margin-left: 15px; }
-  li { margin-bottom: 1.2px; }
-  ul.tight { columns: 2; column-gap: 28px; }
-  ul.tight li { margin-bottom: 0.5px; break-inside: avoid; }
-  .label { font-weight: 700; }
-  .stack { font-size: 9pt; color: #222; margin: 1px 0 0 15px; }
-  .skill { margin-bottom: 2px; }
+  .what, .body { grid-column: 1; }
+  .side { grid-column: 2; grid-row: 1 / span 2; text-align: right; color: #222; white-space: nowrap; }
+  ul { margin-left: 26px; }
+  ul.tight { margin-left: 15px; columns: 2; column-gap: 28px; }
+  ul.tight li { break-inside: avoid; }
+  .stack { margin-left: 26px; }
+  .skill { margin-bottom: 4px; }
 </style>
 </head>
 <body>
   <header>
     <h1>${esc(CONTACT.name)}</h1>
     <div class="role">${esc(CV_HEADLINE)}</div>
-    <div class="contact">${contactLine}</div>
+    <div class="contact">${contactRows.map((row) => `<div>${row.join(' ')}</div>`).join('')}</div>
   </header>
 
-  ${section('Summary', `<p>${rich(CV_SUMMARY)}</p>`)}
+  ${section('Profile', `<p>${rich(CV_SUMMARY)}</p>`)}
   ${section('Skills', skillsHtml)}
   ${section('Experience', EXPERIENCE.map(entry).join(''))}
   ${section('Projects', projectsHtml)}
-  ${section('Education', EDUCATION.map((item) => entry({ ...item, company: null, location: `${item.company}, ${item.location}`, description: [item.description.join('. ')] })).join(''))}
+  ${section('Education', EDUCATION.map((item) => entry({ ...item, employment: null, description: [item.description.join('. ')] })).join(''))}
   ${section('Certifications', certificationsHtml)}
 </body>
 </html>`;
@@ -279,7 +301,10 @@ const main = async () => {
   const browser = await launchBrowser();
   try {
     const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: 'load' });
+    // The typeface comes from Google Fonts; without a connection the page
+    // falls back to Arial and the CV is still complete.
+    await page.setContent(html, { waitUntil: 'networkidle0', timeout: 60000 }).catch(() => page.setContent(html, { waitUntil: 'load' }));
+    await page.evaluate(() => document.fonts.ready);
     await mkdir(dirname(OUT_PDF), { recursive: true });
     await rm(OUT_PDF, { force: true });
     await page.pdf({
