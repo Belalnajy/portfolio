@@ -16,7 +16,8 @@
  *   node scripts/generate-cv.mjs --out ~/cv.pdf --omit sf --projects bilqalam,medicta,oxgym
  *
  * The two editions are one design and one set of facts: the Arabic one is
- * the same page mirrored for right to left, set in Cairo beside Roboto.
+ * the same page mirrored for right to left, set in Cairo beside Roboto (both
+ * from static files in node_modules/@fontsource, see `fontFaces`).
  * After a change to the CV's content, regenerate both.
  *
  * With no options but --lang it writes the CV the site serves. The other
@@ -37,7 +38,7 @@
  * or the system chromium/google-chrome on PATH.
  */
 import { execSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, writeFile, rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -302,6 +303,28 @@ const contactLine = [
 // Two rows: how to reach him, then where to see his work.
 const contactRows = [contactLine.slice(0, -3), contactLine.slice(-3)];
 
+// Roboto as three static files from @fontsource/roboto, inlined. Static on
+// purpose: Google Fonts serves Roboto as one variable font, and Chrome writes
+// a variable font into a PDF as Type 3 glyph drawings, which phone viewers
+// (Google Drive on Android) render slowly and blurred. A static face is
+// embedded as ordinary TrueType, sharp and selectable everywhere.
+//
+// The Arabic edition adds Cairo, the site's own Arabic face, the same way:
+// the static Arabic files of @fontsource/cairo at the two weights the sheet
+// uses, never the variable font Google Fonts serves.
+const face = (file, weight, style, family = 'Roboto') => {
+  const data = readFileSync(join(ROOT, 'node_modules', '@fontsource', family.toLowerCase(), 'files', file)).toString('base64');
+  return `  @font-face { font-family: ${family}; font-weight: ${weight}; font-style: ${style}; src: url(data:font/woff2;base64,${data}) format('woff2'); }`;
+};
+const fontFaces = [
+  face('roboto-latin-400-normal.woff2', 400, 'normal'),
+  face('roboto-latin-700-normal.woff2', 700, 'normal'),
+  face('roboto-latin-400-italic.woff2', 400, 'italic'),
+  ...(AR
+    ? [face('cairo-arabic-400-normal.woff2', 400, 'normal', 'Cairo'), face('cairo-arabic-700-normal.woff2', 700, 'normal', 'Cairo')]
+    : []),
+].join('\n');
+
 // Black on white, one reading order, real text and plain section names: it
 // prints on any printer, and an applicant-tracking system reads the same
 // words in the same order a person does. The look follows the CV the owner
@@ -316,8 +339,19 @@ const contactRows = [contactLine.slice(0, -3), contactLine.slice(-3)];
 // comes first in the stack, so the Latin names and the figures are the same
 // letters as in the English edition. Cairo's letters want more room between
 // the lines than Roboto's, so the type is a touch smaller to keep it to two pages.
+//
+// "rlig" 0 switches off Cairo's ligatures (it has many: لا, ـصر, ـثر, ـلى …).
+// A ligature is one glyph for two letters, and text extractors hand those two
+// letters back in the wrong order: with them on, MuPDF and the reader used to
+// check this file returned «بالل» for «بلال», «رشكة» for «شركة», «مرص» for
+// «مصر», so a keyword search or an applicant-tracking system found almost
+// none of the words. With them off every glyph is one letter and the text
+// comes out as written. The price is the lam-alef: it is drawn as its two
+// letters joined at the baseline, the Kufic form, which suits Cairo's
+// geometry but is not the crossed لا of a text face. Delete that one line to
+// have the crossed form back (and the extraction problem with it).
 const AR_CSS = `
-  body { font: 9pt/1.5 Roboto, Cairo, Arial, 'Liberation Sans', Helvetica, sans-serif; }
+  body { font: 9pt/1.5 Roboto, Cairo, Arial, 'Liberation Sans', Helvetica, sans-serif; font-feature-settings: "rlig" 0; }
   p, li { text-wrap: pretty; }
   h1 { font-size: 22pt; line-height: 1.35; }
   .role { font-size: 12.5pt; font-style: normal; margin: 0 0 5px; }
@@ -334,9 +368,8 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8"/>
 <title>${esc(CONTACT.name)} - ${esc(L.title)}</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${AR ? 'family=Cairo:wght@400;700&' : ''}family=Roboto:ital,wght@0,400;0,700;1,400&display=block"/>
 <style>
+${fontFaces}
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font: 9.3pt/1.25 Roboto, Arial, 'Liberation Sans', Helvetica, sans-serif; color: #000; }
   a { color: inherit; text-decoration: none; }
@@ -444,9 +477,7 @@ const main = async () => {
   const browser = await launchBrowser();
   try {
     const page = await browser.newPage();
-    // The typeface comes from Google Fonts; without a connection the page
-    // falls back to Arial and the CV is still complete.
-    await page.setContent(html, { waitUntil: 'networkidle0', timeout: 60000 }).catch(() => page.setContent(html, { waitUntil: 'load' }));
+    await page.setContent(html, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     await mkdir(dirname(OUT_PDF), { recursive: true });
     await rm(OUT_PDF, { force: true });

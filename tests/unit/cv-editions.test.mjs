@@ -4,7 +4,7 @@
 // in src/content/cv-pdf.js so one cannot be changed without the other.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import en from '../../src/locales/en.js';
 import ar from '../../src/locales/ar.js';
@@ -109,5 +109,16 @@ test('each language is handed its own file, and both files are in public/', () =
   assert.equal(cvFile(undefined).name, CV_FILES.en);
   for (const name of Object.values(CV_FILES)) {
     assert.ok(existsSync(fileURLToPath(new URL(`../../public/${name}`, import.meta.url))), `public/${name} is missing: run npm run cv / cv:ar`);
+  }
+});
+
+test('both PDFs are two pages and embed their fonts as outlines, never as Type 3 drawings', () => {
+  // A variable font goes into a Chrome PDF as Type 3 glyph drawings, which
+  // phone viewers render slowly and blurred: the generator inlines static
+  // faces instead. This fails if a variable font finds its way back in.
+  for (const name of Object.values(CV_FILES)) {
+    const bytes = readFileSync(fileURLToPath(new URL(`../../public/${name}`, import.meta.url))).toString('latin1');
+    assert.equal((bytes.match(/\/Subtype\s*\/Type3/g) ?? []).length, 0, `${name}: Type 3 fonts`);
+    assert.equal((bytes.match(/\/Type\s*\/Page[^s]/g) ?? []).length, 2, `${name}: not two pages`);
   }
 });
