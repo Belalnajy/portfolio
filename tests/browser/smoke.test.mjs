@@ -498,3 +498,53 @@ test('on a phone, Watch opens the lecture in Drive instead of the inline player'
   assert.equal(frames, 0, 'no inline player on a phone');
   assert.deepEqual(errors, []);
 });
+
+// The solution pages (/solutions/*). What only a browser shows: they hydrate
+// without an error in either language and on a blocked storage, nothing runs
+// off the side of a phone, the language switch lands on the twin, the
+// WhatsApp action gets its address once the page is alive, an answer opens,
+// and a proof card leads to its case study.
+test('a solution page hydrates cleanly, fits a phone and its actions work', { skip }, async () => {
+  for (const path of [
+    '/solutions',
+    '/ar/solutions',
+    '/solutions/online-learning-platform',
+    '/ar/solutions/gym-management-system',
+    '/solutions/medical-booking-app',
+  ]) {
+    const { page, errors, close } = await open(path, { mobile: true, blockStorage: path === '/solutions/medical-booking-app' });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const headings = await page.evaluate(() => document.querySelectorAll('h1').length);
+    await close();
+    assert.deepEqual(errors, [], path);
+    assert.equal(overflow, 0, `${path}: horizontal scroll`);
+    assert.equal(headings, 1, `${path}: one h1`);
+  }
+
+  const english = '/solutions/gym-management-system';
+  const { page, errors, close } = await open(english, { mobile: true });
+  // Attached after hydration, with the page's own message and never the bare number.
+  const whatsapp = await page.$eval('header a[target="_blank"]', (a) => a.getAttribute('href'));
+  assert.match(whatsapp ?? '', /^https:\/\/wa\.me\/\d+\?text=.*gym/i);
+
+  // An answer is in the page from the start, and opens on a press.
+  const summary = await page.$('#faq details summary');
+  await summary.evaluate((el) => el.click());
+  await settle(500);
+  assert.equal(await page.$eval('#faq details', (el) => el.open), true, 'the first question opens');
+
+  await pressLanguageSwitch(page, 'ar');
+  let snapshot = await state(page);
+  assert.equal(snapshot.url, `/ar${english}`);
+  assertLanguage(snapshot, 'ar', `${english} -> ar`);
+
+  // The whole proof card is the link to the case study, in the page's language.
+  const card = await page.$('#proof li a[href^="/ar/case-study/"]');
+  assert.ok(card, 'a proof card links to a case study');
+  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), card.evaluate((el) => el.click())]);
+  await settle();
+  snapshot = await state(page);
+  assert.match(snapshot.url, /^\/ar\/case-study\/oxgym/);
+  await close();
+  assert.deepEqual(errors, []);
+});

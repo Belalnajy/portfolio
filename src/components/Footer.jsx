@@ -34,6 +34,7 @@ const Footer = () => {
       { name: t('nav.suite'), href: `${home}/cv#platform-suite` },
       { name: t('nav.projects'), href: `${home}/work` },
       { name: t('nav.services'), href: `${home}/services` },
+      { name: t('v4_solutions.nav'), href: `${home}/solutions` },
       { name: t('nav.now'), href: `${home}/now` },
       { name: t('nav.blog'), href: `${home}/blog` },
       ...(TEACHING_PUBLIC ? [{ name: t('nav.teaching'), href: `${home}/teaching` }] : []),
