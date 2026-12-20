@@ -7538,9 +7538,13 @@ button[lang='ar'][aria-label^='عربي'] {
   font-weight: 500;
   color: rgb(var(--muted-foreground));
 }
-/* The visitor's own clock, when it differs from Cairo's. */
+/* The visitor's own clock, when it differs from Cairo's. The brighter copper
+   in the dark theme: the darker one is 4.4:1 on a chosen chip's tint. */
 .call-time-local {
   font-weight: 600;
+  color: rgb(var(--accent-vivid));
+}
+:root[data-theme='light'] .call-time-local {
   color: rgb(var(--accent));
 }
 .call-note-label {
