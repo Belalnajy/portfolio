@@ -12,6 +12,8 @@ import WhatsAppButton from './WhatsAppButton';
 import FloatingActions from './FloatingActions';
 import DarkModeToggle from './DarkModeToggle';
 import MobileTabBar from './MobileTabBar';
+import BookCallHost from './BookCallHost';
+import { cvFile } from '../lib/cv-file';
 import dynamic from 'next/dynamic';
 
 // Neither is needed to paint or to hydrate the page: the FAQ panel carries a
@@ -45,7 +47,7 @@ const ShellContent = ({ children }) => {
     isVisible: false,
   });
 
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   // Installable PWA: register the hand-written service worker (public/sw.js)
   // once per page load. Production only — caching dev builds only confuses.
@@ -99,15 +101,17 @@ const ShellContent = ({ children }) => {
   };
 
   const downloadCV = async () => {
+    // The Arabic pages hand out the Arabic edition.
+    const file = cvFile(i18n.language);
     try {
-      const response = await fetch('/Belal_Nagy_CV.pdf');
+      const response = await fetch(file.href);
       if (!response.ok) throw new Error('Failed to download CV');
 
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'Belal_Nagy_CV.pdf';
+      a.download = file.name;
       track('cv_download');
       document.body.appendChild(a);
       a.click();
@@ -168,6 +172,8 @@ const ShellContent = ({ children }) => {
           </aside>
           <DarkModeToggle />
           <CommandPalette />
+          {/* The "Book a call" sheet: nothing until a button asks for it. */}
+          <BookCallHost />
         </div>
       </SiteContext.Provider>
     </MotionProvider>

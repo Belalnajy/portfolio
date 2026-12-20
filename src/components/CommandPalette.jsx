@@ -9,6 +9,8 @@ import { switchLanguage } from '../lib/language';
 import { useEscapeLayer } from '../lib/useEscapeLayer';
 import { homeAnchor } from '../lib/home-anchor';
 import { TEACHING_PUBLIC } from '../lib/teaching';
+import { cvFile } from '../lib/cv-file';
+import { openBookCall } from '../lib/book-call';
 
 /**
  * ⌘K / Ctrl+K command palette: jump to any section, open any case study,
@@ -97,10 +99,11 @@ const CommandPalette = () => {
     }));
 
     const actions = [
+      { id: 'call', label: t('v4_call.entry.title'), call: true, group: 'actions', icon: <FaBolt /> },
       {
         id: 'cv',
         label: t('cmdk.download_cv'),
-        href: '/Belal_Nagy_CV.pdf',
+        href: cvFile(i18n.language).href,
         download: true,
         group: 'actions',
         icon: <FaBolt />,
@@ -118,7 +121,7 @@ const CommandPalette = () => {
     ];
 
     return [...sections, ...caseStudies, ...actions];
-  }, [t, isArabic]);
+  }, [t, isArabic, i18n.language]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -137,6 +140,10 @@ const CommandPalette = () => {
     }
     if (item.language) {
       switchLanguage(item.language);
+      return;
+    }
+    if (item.call) {
+      openBookCall('palette');
       return;
     }
     // A section of this same page is a hash change, not a reload, so the

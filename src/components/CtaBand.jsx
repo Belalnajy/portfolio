@@ -7,6 +7,7 @@ import Reveal from './Reveal';
 import { whatsappUrl } from './WhatsAppButton';
 import { brandColor } from '../lib/brand-colors';
 import { useTilt } from '../lib/use-tilt';
+import BookCallButton from './BookCallButton';
 
 /**
  * A call-to-action band between home sections: one line of copy, then
@@ -71,6 +72,8 @@ const CtaBand = ({ copy }) => {
                 {t('packages.cta')}
                 <Arrow aria-hidden="true" className="text-xs shrink-0" />
               </a>
+              {/* The quiet third action: ask for a short call instead. */}
+              <BookCallButton placement={`band_${copy}`} />
             </div>
           </div>
         </div>

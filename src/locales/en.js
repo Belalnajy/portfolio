@@ -1506,6 +1506,84 @@ const en = {
       v3_sections: {
         review_more: 'Read the full review',
         review_less: 'Show less'
+      },
+      // v4 "call" stream: the "Book a call" sheet (components/BookCall.jsx)
+      // and the WhatsApp message it writes (lib/book-call.js).
+      v4_call: {
+        entry: {
+          title: 'Book a call',
+          hint: 'Pick a day and a time. I confirm on WhatsApp.',
+          quiet: 'Or book a short call'
+        },
+        title: 'Book a short call',
+        subtitle: 'Four quick answers. Your request reaches me on WhatsApp and I confirm the time.',
+        close: 'Close the call booking',
+        topic: {
+          legend: 'What is the call about?',
+          short: 'what the call is about',
+          error: 'Choose what the call is about.',
+          options: {
+            platform: 'A new platform or system',
+            mobile: 'A mobile app',
+            rescue: 'Taking over a stuck project',
+            other: 'Something else'
+          }
+        },
+        note: {
+          label: 'One line about it',
+          optional: 'optional',
+          placeholder: 'e.g. a booking system for a clinic'
+        },
+        day: {
+          legend: 'Which day suits you?',
+          short: 'a day',
+          error: 'Choose a day.'
+        },
+        window: {
+          legend: 'What time of day?',
+          short: 'a time of day',
+          error: 'Choose a time of day.',
+          cairo: 'Cairo time',
+          yours: 'your time',
+          day_before: 'the day before',
+          day_after: 'the next day',
+          options: {
+            morning: 'Morning',
+            afternoon: 'Afternoon',
+            evening: 'Evening'
+          }
+        },
+        name: {
+          legend: 'Your name',
+          short: 'your name',
+          error: 'Write your name.',
+          placeholder: 'So I know who is calling'
+        },
+        missing: 'Still needed: {{list}}.',
+        promise: 'This is a request, not a confirmed booking. I confirm the exact time by reply, and I reply within 24 hours.',
+        submit: 'Request the call on WhatsApp',
+        no_whatsapp: 'No WhatsApp?',
+        use_form: 'Use the contact form',
+        sent: {
+          title: 'One step left: press send',
+          body: 'WhatsApp opens with your request written out. Send it there and I will confirm the time by reply, within 24 hours.',
+          preview: 'Your message',
+          again: 'Open WhatsApp',
+          done: 'Done'
+        },
+        message: {
+          greeting: "Hi Belal, I found you through your portfolio and I'd like to book a short call.",
+          about: 'About',
+          note: 'Note',
+          day: 'Day',
+          time: 'Time',
+          my_time: 'My time',
+          name: 'Name',
+          cairo: 'Cairo time',
+          comma: ',',
+          day_before: 'the day before',
+          day_after: 'the next day'
+        }
       }
     }
 };

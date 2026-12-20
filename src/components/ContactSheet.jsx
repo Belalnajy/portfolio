@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { m, AnimatePresence, useReducedMotion, useDragControls } from 'framer-motion';
-import { FaWhatsapp } from 'react-icons/fa';
+import { FaWhatsapp, FaCalendarAlt } from 'react-icons/fa';
 import { FiHelpCircle, FiEdit3, FiMail, FiChevronRight, FiX } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 import { track } from '@vercel/analytics';
@@ -11,6 +11,7 @@ import { useEscapeLayer } from '../lib/useEscapeLayer';
 import { useFocusTrap } from '../lib/useFocusTrap';
 import { homeAnchor } from '../lib/home-anchor';
 import { showChrome } from '../lib/scroll-chrome';
+import { openBookCall } from '../lib/book-call';
 
 const EMAIL = 'belalnajy9@gmail.com';
 const SPRING = { type: 'spring', stiffness: 420, damping: 40 };
@@ -86,6 +87,17 @@ const ContactSheet = ({ open, onClose }) => {
           <FaWhatsapp />
         </span>
       ),
+    },
+    {
+      // Asking for a short call: this sheet closes and the booking one opens.
+      key: 'call',
+      onClick: () => {
+        onClose();
+        openBookCall('mobile_sheet');
+      },
+      title: t('v4_call.entry.title'),
+      hint: t('v4_call.entry.hint'),
+      icon: <FaCalendarAlt />,
     },
     {
       key: 'faq',
