@@ -47,8 +47,13 @@ const BlogContent = () => {
         {BLOG_SLUGS.map((slug, index) => {
           const post = BLOG_POSTS[slug];
           const copy = (isArabic && post.ar) || post.en;
+          // The first two cards are in the first viewport: they rise without
+          // fading (see Reveal), so the largest text on the page is painted
+          // before any JavaScript. Faded in, a card was the page's LCP and
+          // waited for hydration.
+          const firstScreen = index < 2;
           return (
-            <Reveal as="article" y={24} delay={revealDelay(index)}
+            <Reveal as="article" y={24} rise={firstScreen} delay={firstScreen ? undefined : revealDelay(index - 2)}
               key={slug}>
               <Link
                 href={`${home}/blog/${slug}`}

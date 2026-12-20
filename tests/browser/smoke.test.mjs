@@ -116,7 +116,8 @@ const pressLanguageSwitch = async (page, target) => {
 };
 
 test('blog dates hydrate cleanly west of UTC', { skip }, async () => {
-  for (const path of ['/blog', '/ar/blog', '/blog/legacy-takeover-playbook', '/cv', '/testimonials']) {
+  // The last two are articles with links and a list in the prose.
+  for (const path of ['/blog', '/ar/blog', '/blog/legacy-takeover-playbook', '/cv', '/testimonials', '/blog/online-learning-platform-checklist', '/ar/blog/medicta-live-app-takeover']) {
     const { errors, close } = await open(path, { timezone: 'America/Los_Angeles' });
     await close();
     assert.deepEqual(errors, [], path);
@@ -140,6 +141,7 @@ test('the language switch navigates to the twin page, keeping query and hash', {
     ['/work?utm_source=x#projects', '/ar/work?utm_source=x#projects'],
     ['/case-study/oxgym', '/ar/case-study/oxgym'],
     ['/blog/legacy-takeover-playbook', '/ar/blog/legacy-takeover-playbook'],
+    ['/blog/website-web-app-or-mobile-app', '/ar/blog/website-web-app-or-mobile-app'],
     ['/cv', '/ar/cv'],
     ...(TEACHING_PUBLIC ? [['/teaching', '/ar/teaching']] : []),
   ];
