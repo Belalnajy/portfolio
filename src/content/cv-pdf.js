@@ -27,11 +27,12 @@ export const CV_SUMMARY =
 // The jobs, in the order they are listed under Experience. Everything else on
 // the timeline that is work goes under Additional Experience, newest first,
 // so the page does not read as six jobs held at once.
-export const CV_MAIN_ROLES = ['opptmakers', 'ezsec', 'sf'];
+export const CV_MAIN_ROLES = ['opptmakers', 'ezsec'];
 
 // Timeline entries the CV leaves out: a one-month internship from 2022 says
-// nothing that the projects do not say better.
-export const CV_LEFT_OUT = ['ezdk'];
+// nothing that the projects do not say better, and the owner asked for the
+// part-time S&F role to stay off the CV (it is still on the site's timeline).
+export const CV_LEFT_OUT = ['ezdk', 'sf'];
 
 // The certificates worth a line, by their key in certifications.items, in
 // order. The introductory courses stay on the site's own list.
