@@ -22,7 +22,7 @@ export const CV_SUMMARY =
   'Full-stack software engineer who builds web platforms from zero and takes over production code that needs fixing. ' +
   '**{{projects}}+ projects for {{clients}}+ clients** across Egypt and the Gulf, with **100% positive client reviews**. ' +
   'Sole developer of a learning platform serving **thousands of enrolled students**, and builder of one LMS engine that runs **three accredited platforms**. ' +
-  'Arabic-first, RTL interfaces in every project. Works remotely with teams in Saudi Arabia, Canada and Egypt.';
+  'Arabic-first, RTL interfaces in every project. Has worked remotely with teams in Saudi Arabia, Canada and Egypt.';
 
 // The jobs, in the order they are listed under Experience. Everything else on
 // the timeline that is work goes under Additional Experience, newest first,
@@ -62,8 +62,8 @@ export const CV_EXPERIENCE = {
     'Permissions set per employee, box by box. Stack: **Next.js, React, NestJS, PostgreSQL**, Tailwind CSS, Docker.',
   ],
   ezsec: [
-    'Build, maintain and ship software products **end to end** in a fully remote team at a Canadian cybersecurity company.',
-    'Handle the **DevOps** side: deploying to production servers, configuring environments and keeping services running.',
+    'Built, maintained and shipped software products **end to end** in a fully remote team at a Canadian cybersecurity company.',
+    'Handled the **DevOps** side: deploying to production servers, configuring environments and keeping services running.',
   ],
   indstrz: [
     'Co-founded a B2B industrial procurement platform, **selected for the Venture Ready Program** implemented by Plug and Play with support from GIZ Egypt and ITIDA.',
@@ -173,7 +173,7 @@ export const CV_SUMMARY_AR =
   'مهندس برمجيات Full-Stack يبني منصات الويب من الصفر ويستلم الأكواد العاملة في الإنتاج التي تحتاج إلى إصلاح. ' +
   '**أكثر من {{projects}} مشروعاً لأكثر من {{clients}} عميلاً** في مصر والخليج، **بتقييمات إيجابية 100% من العملاء**. ' +
   'المطور الوحيد لمنصة تعليمية تخدم **آلاف الطلاب المسجلين**، وباني محرك LMS واحد تعمل عليه **ثلاث منصات معتمدة**. ' +
-  'واجهات عربية أولاً بدعم RTL في كل مشروع. يعمل عن بُعد مع فرق في السعودية وكندا ومصر.';
+  'واجهات عربية أولاً بدعم RTL في كل مشروع. عمل عن بُعد مع فرق في السعودية وكندا ومصر.';
 
 // The ITI programme, under «التعليم» above the degree, as CV_TRAINING.
 export const CV_TRAINING_AR = {

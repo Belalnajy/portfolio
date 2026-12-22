@@ -24,7 +24,7 @@ const en = {
         bento: {
           now: 'Now',
           now_value: 'Software Engineer @ Opportunities Makers',
-          now_meta: 'Remote · Kitchener, Canada',
+          now_meta: 'Remote · Saudi Arabia',
           base: 'Based in',
           base_value: 'Alexandria, Egypt',
           base_meta: 'working worldwide',
@@ -616,12 +616,12 @@ const en = {
             title: 'Software Engineer',
             company: 'ezSec Inc (Canada)',
             location: 'Remote, Kitchener, Canada',
-            period: '2026',
+            period: '01/2026 - 12/2026',
             employment: 'Remote',
             description: [
-              'Working remotely as a Software Engineer at a Canadian cybersecurity company that builds easy-to-use security solutions',
-              'Building, maintaining, and shipping software products end-to-end within a fully remote team',
-              'Handling DevOps tasks: deploying finished software to production servers, configuring environments, and keeping services running'
+              'Worked remotely as a Software Engineer at a Canadian cybersecurity company that builds easy-to-use security solutions',
+              'Built, maintained, and shipped software products end-to-end within a fully remote team',
+              'Handled DevOps tasks: deploying finished software to production servers, configuring environments, and keeping services running'
             ]
           },
           {
@@ -1359,7 +1359,7 @@ const en = {
         player_note_phone: 'On a phone the video opens in Drive, or in the Drive app if you have it.'
       },
       cv: {
-        pdf_profile: 'Full-stack software engineer based in Alexandria, Egypt, working remotely with companies in Saudi Arabia, Canada and Egypt. Experienced in building web platforms from zero and taking over existing codebases that need fixing, using Next.js, React, NestJS, Laravel, Django and PostgreSQL. Sole developer of Bilqalam Institute, a production learning platform serving thousands of enrolled students, and builder of a multi-tenant LMS engine that runs three separately branded accredited platforms: Injaz, HC Holding and Mada Education. Co-founder of Indstrz, a B2B industrial procurement platform. Arabic-first, RTL interfaces in every project.',
+        pdf_profile: 'Full-stack software engineer based in Alexandria, Egypt, who has worked remotely with companies in Saudi Arabia, Canada and Egypt. Experienced in building web platforms from zero and taking over existing codebases that need fixing, using Next.js, React, NestJS, Laravel, Django and PostgreSQL. Sole developer of Bilqalam Institute, a production learning platform serving thousands of enrolled students, and builder of a multi-tenant LMS engine that runs three separately branded accredited platforms: Injaz, HC Holding and Mada Education. Co-founder of Indstrz, a B2B industrial procurement platform. Arabic-first, RTL interfaces in every project.',
         title: 'Curriculum vitae',
         subtitle: 'The same facts as the site, on one printable page.',
         download: 'Download PDF',

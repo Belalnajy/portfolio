@@ -82,18 +82,17 @@ test('the headline names the same stack in both editions', () => {
   assert.match(CV_HEADLINE_AR, /^مهندس برمجيات/);
 });
 
-test('one job is still running, and ezSec is a year with no end, in both languages', () => {
+test('the full-time job is still running, and ezSec ran from January to December 2026, in both languages', () => {
   for (const [language, bundle, present] of [['en', en, 'Present'], ['ar', ar, 'الحالي']]) {
     const timeline = bundle.translation.timeline.items;
     const role = (key) => timeline.find((item) => item.key === key);
     assert.match(role('opptmakers').period, new RegExp(`${present}$`), language);
-    assert.equal(role('ezsec').period, '2026', language);
+    assert.equal(role('ezsec').period, '01/2026 - 12/2026', language);
     // Of the jobs listed under Experience, the full-time one comes first.
     assert.equal(CV_MAIN_ROLES[0], 'opptmakers');
   }
-  for (const bullet of [...CV_EXPERIENCE.ezsec, ...CV_EXPERIENCE_AR.ezsec]) {
-    assert.doesNotMatch(bullet, /\b(left|until|former|previous)\b|سابق|غادر|ترك|حتى عام/i, bullet);
-  }
+  // A finished job is told in the past tense.
+  for (const bullet of CV_EXPERIENCE.ezsec) assert.match(bullet, /^(Built|Handled)\b/, bullet);
 });
 
 test('every certificate has its issued English name, which both editions print, and the Arabic exceptions are real entries', () => {
