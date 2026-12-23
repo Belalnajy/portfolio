@@ -84,7 +84,8 @@ const FEATURED_ORDER = [
  * shows up without touching this file.
  */
 const ARCHIVE_ORDER = [
-  'opptmakers', 'opptmakers-platforms', 'bilqalam', 'medicta', 'critical',
+  'opptmakers', 'opptmakers-platforms', 'opptmakers-portals', 'opptmakers-apps',
+  'opptmakers-website', 'bilqalam', 'medicta', 'critical',
   'idrar', 'coach-nasser', 'toyo228',
   'injaz', 'hcholding', 'mada', 'mutlq', 'indstrz', 'sonomedix', 'kmbc',
   'rabzan', 'manqla', 'sems', 'nextstop', 'quotemate', 'dmagni', 'cme',

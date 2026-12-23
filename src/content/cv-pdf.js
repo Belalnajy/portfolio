@@ -57,10 +57,10 @@ export const CV_TRAINING = {
 // one here keeps the site's own description.
 export const CV_EXPERIENCE = {
   opptmakers: [
-    'Build and maintain the two internal systems the consultancy runs its day on: a **client and transaction CRM** and a **government-platforms compliance system**, both Arabic-first and fully RTL.',
-    'CRM: a stages board with an owner and a waiting time on every card, monthly statements per employee in PDF and Excel, **QR-verified employee certificates**, internal chat with voice notes and SMS to clients.',
-    'Compliance system: a column per government platform (Qiwa, Muqeem, Mudad, GOSI and more) with a countdown to expiry, a task board and a monthly report per employee; **requested and released within the same month**.',
-    'Permissions set per employee, box by box. Stack: **Next.js, React, NestJS, PostgreSQL**, Tailwind CSS, Docker.',
+    'Build and maintain everything the consultancy runs on: an internal **CRM with sales, contracts and suppliers**, a **government-platforms compliance system**, client and supplier portals, and the public website; all Arabic-first and fully RTL.',
+    'CRM: sales pipeline with quotes and **contract templates rendered to PDF**, stages board, monthly statements per employee, supplier payments and statements, **QR-verified certificates**, reports emailed to the owner.',
+    '**Client portal** where investors follow their company formation and download released documents; all four systems ship as **installable PWAs** with a mobile layout, no app store.',
+    'Permissions set per employee, box by box; 80+ database migrations released with a backup before each. Stack: **Next.js, React, NestJS, PostgreSQL**, Tailwind CSS, Docker, Caddy.',
   ],
   ezsec: [
     'Built, maintained and shipped software products **end to end** in a fully remote team at a Canadian cybersecurity company.',
@@ -190,10 +190,10 @@ export const CV_TRAINING_AR = {
 
 export const CV_EXPERIENCE_AR = {
   opptmakers: [
-    'بناء وصيانة النظامين الداخليين اللذين تدير بهما شركة الاستشارات عملها اليومي: **نظام CRM للعملاء والمعاملات** و**نظام الامتثال على المنصات الحكومية**، وكلاهما عربي أولاً وبدعم RTL كامل.',
-    'نظام CRM: لوحة مراحل تعرض كل بطاقة فيها المسؤول ومدة الانتظار، وكشوف شهرية لكل موظف بصيغة PDF و Excel، و**شهادات موظفين موثقة برمز QR**، ومحادثات داخلية برسائل صوتية، ورسائل SMS للعملاء.',
-    'نظام الامتثال: عمود لكل منصة حكومية (قوى، مقيم، مدد، التأمينات وغيرها) مع عداد تنازلي حتى الانتهاء، ولوحة مهام، وتقرير شهري لكل موظف؛ **من الطلب إلى الإطلاق في الشهر نفسه**.',
-    'صلاحيات محددة لكل موظف، خانة بخانة. التقنيات: **Next.js, React, NestJS, PostgreSQL**, Tailwind CSS, Docker.',
+    'بناء وصيانة كل ما تعمل عليه شركة الاستشارات: **نظام CRM داخلي يشمل المبيعات والعقود والموردين**، و**نظام الامتثال على المنصات الحكومية**، وبوابتا العميل والمورد، والموقع العام؛ وكلها عربية أولاً وبدعم RTL كامل.',
+    'نظام CRM: مسار مبيعات بعروض أسعار و**قوالب عقود تصدر PDF**، ولوحة مراحل، وكشوف شهرية لكل موظف، ودفعات الموردين وكشوف حساباتهم، و**شهادات موثقة برمز QR**، وتقارير تصل المالك بالبريد.',
+    '**بوابة العميل** يتابع منها المستثمر تأسيس شركته وينزّل مستنداته المتاحة؛ والأنظمة الأربعة تُثبَّت **كتطبيقات PWA** بتصميم للجوال، بلا متجر تطبيقات.',
+    'صلاحيات محددة لكل موظف، خانة بخانة؛ وأكثر من 80 ترحيلاً لقاعدة البيانات بنسخة احتياطية قبل كل إصدار. التقنيات: **Next.js, React, NestJS, PostgreSQL**, Tailwind CSS, Docker, Caddy.',
   ],
   ezsec: [
     'بناء وصيانة وإطلاق منتجات برمجية **من البداية إلى النهاية** ضمن فريق يعمل عن بُعد بالكامل في شركة كندية للأمن السيبراني.',

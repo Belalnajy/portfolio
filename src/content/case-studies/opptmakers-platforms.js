@@ -34,11 +34,12 @@ const content = {
         "Dashboard of platforms that expired or expire within 5 and 10 days, subscriptions and contracts running out, and client status, each employee seeing only their own clients",
         "Two tickers across every page: platform news fetched automatically, and platforms about to expire",
         "Monthly report per employee: tasks completed and for which client, number of clients, total and average task days, with Excel export and printing",
-        "Platforms managed from the settings: add, rename, reorder or hide, and every platform becomes a column"
+        "Platforms managed from the settings: add, rename, reorder or hide, and every platform becomes a column",
+        "Installs on a phone as its own app, with a bottom bar and cards in place of the wide table"
       ]
     },
     "outcome": {
-      "body": "Live on its own subdomain since October 2026, with the first half released on the 19th and the rest on the 29th. It is an internal system built for this one company and its compliance service, not a product on sale.",
+      "body": "Live on its own subdomain since October 2026, with the first half released on the 19th and the rest on the 29th, and installable as a phone app since December. It is an internal system built for this one company and its compliance service, not a product on sale.",
       "points": [
         "Requested and released within the same month",
         "Running next to the main CRM on the same server, without touching its data",
@@ -81,11 +82,12 @@ const content = {
         "لوحة تحكم فيها المنصات اللي خلصت أو هتخلص خلال 5 أيام أو 10 أيام، والاشتراكات والعقود اللي قربت تخلص، وحالة العملاء، وكل موظف بيشوف عملاءه هو بس",
         "شريطين فوق كل الصفحات: أخبار المنصات بتتجاب أوتوماتيك، والمنصات اللي قربت تنتهي",
         "تقرير شهري لكل موظف: المهام اللي خلصها ولأنهي عميل، وعدد العملاء، وإجمالي ومتوسط أيام المهام، مع تصدير Excel وطباعة",
-        "إدارة المنصات من الإعدادات: إضافة أو تغيير اسم أو ترتيب أو إخفاء، وكل منصة بتبقى عمود"
+        "إدارة المنصات من الإعدادات: إضافة أو تغيير اسم أو ترتيب أو إخفاء، وكل منصة بتبقى عمود",
+        "بيتسطب على الموبايل كتطبيق لوحده، بشريط سفلي وكروت بدل الجدول العريض"
       ]
     },
     "outcome": {
-      "body": "شغال على دومينه الفرعي من أكتوبر 2026، النص الأول اترفع يوم 19 والباقي يوم 29. وهو نظام داخلي معمول مخصوص للشركة دي ولخدمة الامتثال بتاعتها، مش منتج للبيع.",
+      "body": "شغال على دومينه الفرعي من أكتوبر 2026، النص الأول اترفع يوم 19 والباقي يوم 29، ومن ديسمبر بيتسطب كتطبيق على الموبايل. وهو نظام داخلي معمول مخصوص للشركة دي ولخدمة الامتثال بتاعتها، مش منتج للبيع.",
       "points": [
         "اتطلب واترفع في نفس الشهر",
         "شغال جنب نظام العملاء على نفس السيرفر من غير ما يلمس بياناته",

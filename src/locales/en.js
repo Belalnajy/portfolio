@@ -91,16 +91,16 @@ const en = {
         },
         items: {
           opptmakers: {
-            impact: 'Permissions per employee, box by box',
-            title: 'Opportunities Makers: Client & Transaction CRM',
-            desc: 'An internal system for a Saudi consultancy that sets up companies for foreign investors. It holds the client files, moves every formation case through its stages, measures each employee\'s month and keeps clients informed by SMS, with permissions set per employee. Arabic-first, fully RTL, and built for this one company.',
+            impact: 'From first enquiry to delivered company, in one system',
+            title: 'Opportunities Makers: CRM, Sales & Suppliers',
+            desc: 'The internal system a Saudi consultancy runs on. It sets up companies for foreign investors, and this is where the work happens: the sales pipeline and contracts, formation cases through their stages, suppliers and their payments, each employee\'s month, and reports to the owner, with permissions set per employee. Arabic-first, fully RTL, and built for this one company.',
             features: [
               'Client and transaction management with Excel import and export',
-              'Stages board with an owner per stage and days waited on every card',
-              'Monthly transactions per employee with PDF and Excel statements',
+              'Sales pipeline with follow-up tasks, price quotes and contract templates with locked clauses',
+              'Suppliers section with payments, statements and a commissions calculator',
+              'Stages board, client journeys by contract type and a My Transactions page per employee',
               'Permissions per employee as checkboxes, with ready templates',
-              'Certificates with QR verification, complaints, archive and returned cases',
-              'SMS to clients: welcome, payment reminders and a closing message'
+              'Monthly and weekly reports emailed to the owner, and SMS to clients'
             ]
           },
           'opptmakers-platforms': {
@@ -114,6 +114,45 @@ const en = {
               'Task board with a counter since creation and another since work started',
               'Dashboard alerts, a news ticker and an expiry ticker',
               'Monthly report per employee with Excel export and printing'
+            ]
+          },
+          'opptmakers-portals': {
+            impact: 'The client reads the status instead of asking for it',
+            title: 'Opportunities Makers: Client & Supplier Portals',
+            desc: 'Two outward-facing portals for the same consultancy, each on its own subdomain. An investor signs in with a contract number and mobile number and follows the company formation step by step, with the documents the team has released. An outside agent sees the transactions sent to them and their statement. Both read from the internal system, so nothing is entered twice.',
+            features: [
+              'Journey timeline derived from the live transaction status',
+              'Document vault with a visibility rule per document type',
+              'Arabic and English, switchable by the client',
+              'Supplier transactions as cards with progress and a statement of account',
+              'Own subdomain per audience, with every other path a 404',
+              'Sign-in attempt limits and SMS invitations with open counts'
+            ]
+          },
+          'opptmakers-apps': {
+            impact: 'Four apps, no app store',
+            title: 'Opportunities Makers: Installable Apps',
+            desc: 'The consultancy\'s four systems rebuilt for the phone and installable from the browser as four separate apps, each with its own icon. Tables become cards, a bottom bar replaces the side menu, and the desktop the staff use all day is untouched. No client data is ever cached on the device.',
+            features: [
+              'Staff CRM, compliance system, client portal and supplier portal as separate apps',
+              'Bottom navigation built from the pages each user is allowed to open',
+              'Cards in place of wide tables below desktop width',
+              'Install guide for Android, iPhone and desktop inside each system',
+              'Service worker that stores an offline page only',
+              'Same release reaches desktop and phone at once'
+            ]
+          },
+          'opptmakers-website': {
+            impact: 'From request to the main domain in eight days',
+            title: 'Opportunities Makers: Company Website',
+            desc: 'The public website of the same consultancy, rebuilt in Arabic and English around the question a foreign investor asks first: what do I do, and in what order. A gold-wave identity, an interactive five-step journey, a package comparison, a page for the founding consultant, and a request form that lands in the company\'s own sales pipeline.',
+            features: [
+              'Five-step investor journey with three starting points',
+              'Arabic and English pages with matching structure and hreflang',
+              'Package comparison, service by service',
+              'Animated page for the founding consultant, with an English edition',
+              'Request form that creates a prospect in the internal sales system',
+              'Static build served from the company\'s server, with structured data and sitemap'
             ]
           },
           bilqalam: {
@@ -605,9 +644,9 @@ const en = {
             period: '07/2026 - Present',
             employment: 'Full-time',
             description: [
-              'Building the internal client and transaction management platform for a consultancy that handles company formation for foreign investors in Saudi Arabia',
+              'Building everything a consultancy for foreign investors in Saudi Arabia runs on: its internal CRM with sales and suppliers, a compliance system, client and supplier portals, and the public website',
               'Arabic-first, fully RTL interface with access scoped per employee',
-              'Step-by-step tracking of each formation case from first request to issued documents',
+              'Step-by-step tracking of each formation case, visible to the client through a portal and installable as phone apps',
               'Next.js and React on the front, NestJS and PostgreSQL behind it, Tailwind CSS throughout'
             ]
           },
